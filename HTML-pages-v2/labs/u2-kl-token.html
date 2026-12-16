@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два KL-оценщика: k1 против k3</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.62}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.22;font-weight:700}
+h1{font-size:31px;margin:0 0 10px}
+h2{font-size:22px;margin:34px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:#2c3a5c;margin-bottom:18px}
+.muted{color:var(--muted)}
+code,.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em}
+.formula{background:#fff;border-left:4px solid var(--reward);padding:12px 14px;margin:0 0 16px;
+  overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15.5px}
+.track{display:block;width:100%;height:auto;margin:2px 0 26px}
+table{border-collapse:collapse;width:100%;margin:6px 0 18px;background:#fff;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#efece4;font-weight:600}
+td.n{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+tr.sum td{background:#fbfaf7;font-weight:700}
+.neg{color:#b4483b}.pos{color:#0e6f6d}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 16px;margin:18px 0}
+.widget-title{font-family:Georgia,serif;font-size:19px;margin:0 0 12px}
+.switch{display:inline-flex;border:1px solid var(--accent);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.switch button{font:inherit;font-size:15px;font-weight:600;border:0;background:#fff;color:#0e6f6d;
+  padding:8px 18px;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--accent);color:#fff}
+input[type=range]{width:100%;height:28px;accent-color:var(--accent);cursor:pointer}
+label{display:block;font-weight:600;margin-bottom:6px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+button:focus-visible,input[type=range]:focus-visible,summary:focus{outline:3px solid var(--accent);outline-offset:2px}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.stat{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf7}
+.stat b{display:block;font-size:23px;font-family:Georgia,serif}
+.stat span{font-size:13.5px;color:var(--muted)}
+.note{border-left:4px solid var(--accent);background:#fff;padding:12px 14px;margin:14px 0 0}
+.note b{color:#0e6f6d}
+.check{border-top:2px solid var(--line);margin-top:38px;padding-top:20px}
+details{margin-top:12px}
+summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:600;color:#0e6f6d;
+  border:1px solid var(--accent);border-radius:8px;background:#f2fbfa;display:inline-block}
+summary::-webkit-details-marker{display:none}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:10px}
+.q{font-weight:600}
+footer{margin-top:40px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:420px){
+  body{font-size:16px} h1{font-size:25px} .lead{font-size:17px} main{padding:20px 12px 56px}
+  table{font-size:13px} th,td{padding:5px 4px} .switch button{padding:7px 12px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition:none!important}}
+/* ── Разбор формул ─────────────────────────────── */
+.fsec{border-top:2px solid var(--line);margin-top:38px;padding-top:4px}
+.fblock{background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+.fblock > summary{cursor:pointer;list-style:none;display:block;margin:0;padding:12px 16px;
+  background:#fbfaf7;border:0;border-radius:0;color:var(--ink);font-weight:400;font-size:16px}
+.fblock > summary b{font-family:Georgia,"Times New Roman",serif;color:#0e6f6d}
+.fblock > summary .fb-cap{color:var(--muted)}
+.fblock > summary::-webkit-details-marker{display:none}
+.fblock > summary::before{content:"\25B8\00A0";color:var(--accent)}
+.fblock[open] > summary::before{content:"\25BE\00A0"}
+.fblock > summary:hover{background:#f2fbfa}
+.fblock > summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock .fb-body{padding:2px 16px 14px;border-top:1px dashed var(--line)}
+.fblock pre{background:#f7f5f0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;
+  line-height:1.5;margin:12px 0}
+.fblock .fb-lb{font-size:13px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+  color:#0e6f6d;margin:12px 0 2px}
+.fblock .fb-t{color:#0e6f6d}
+.fblock ul{margin:2px 0 12px;padding-left:20px}
+.fblock li{margin:3px 0;font-size:15px}
+.fblock p{font-size:15.5px;margin:0 0 10px}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/03-ppo/3.3.html">← К уроку 3.3</a>
+<main>
+
+<h1>Два KL-оценщика: k1 против k3</h1>
+<p class="lead">«Вычти β·KL из награды» — одна строчка в спецификации и два очень разных чисел в коде. На одном и том же ответе один оценщик даёт <span class="num">−0,4</span>, другой — <span class="num">+0,185</span>. Разберём, почему знак у первого не обязан быть положительным и что это делает с политикой.</p>
+
+<svg class="track" viewBox="0 0 640 46" role="img" aria-label="Трек rollout раздела: разметка сравнений, модель наград, PPO с KL-штрафом, переоптимизация, стеки. Активен третий этап.">
+  <line x1="30" y1="23" x2="610" y2="23" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="175" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="320" cy="23" r="12" fill="#1ab3b0"/>
+  <circle cx="465" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="610" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <text x="30" y="45" text-anchor="middle" font-size="11" fill="#6b7280">сравнения</text>
+  <text x="175" y="45" text-anchor="middle" font-size="11" fill="#6b7280">RM</text>
+  <text x="320" y="45" text-anchor="middle" font-size="11" fill="#16213e">PPO + KL</text>
+  <text x="465" y="45" text-anchor="middle" font-size="11" fill="#6b7280">overopt</text>
+  <text x="610" y="45" text-anchor="middle" font-size="11" fill="#6b7280">стеки</text>
+</svg>
+
+<h2>Один штраф, две формулы</h2>
+<p>В классическом RLHF штраф считается <strong>на каждом токене</strong>: политика π сравнивается с замороженной reference π<sub>ref</sub> (это SFT-модель), а полученное число входит в токенную награду с коэффициентом β. Обозначим логарифмическое отношение вероятностей токену <span class="num">d<sub>t</sub> = log π(a<sub>t</sub>|·) − log π<sub>ref</sub>(a<sub>t</sub>|·)</span>. Тогда два самых частых в кодовых базах оценщика:</p>
+<div class="formula">k1<sub>t</sub> = d<sub>t</sub>                                  ← «сырое» лог-отношение<br>
+k3<sub>t</sub> = e<sup>−d<sub>t</sub></sup> − 1 + d<sub>t</sub>                     ← неотрицательная оценка KL-дивергенции</div>
+<p>Оба — несмещённые оценки одного и того же 𝔼<sub>a∼π</sub>[log π/π<sub>ref</sub>] при правильном усреднении по выборке. Но <strong>на конкретной траектории</strong> они ведут себя по-разному принципиально: k1 — просто сумма логарифмов, она может быть любого знака; k3 — сумма заведомо неотрицательных слагаемых (функция e<sup>−d</sup>−1+d достигает минимума 0 ровно при d = 0), поэтому её сумма никогда не отрицательна.</p>
+
+<h2>Пять токенов, где всё видно</h2>
+<p>Ниже — фрагмент ответа политики: пять токенов с уже посчитанными <span class="num">d<sub>t</sub></span>. Токены 1, 3 и 5 политика слегка полюбила сильнее reference (+0,1), второй чуть отпустила (−0,2), а четвёртый — сильный отход вниз (−0,5). Переключатель A/B показывает, как из одной и той же таблицы получаются два разных штрафа.</p>
+
+<table>
+  <caption class="muted" style="text-align:left;padding-bottom:6px">Токенный фрагмент: d<sub>t</sub> = log π − log π<sub>ref</sub></caption>
+  <thead><tr><th>токен t</th><th>d<sub>t</sub></th><th>k1<sub>t</sub></th><th>k3<sub>t</sub> = e<sup>−d</sup>−1+d</th></tr></thead>
+  <tbody>
+    <tr><td>«Ответ»</td><td class="n">+0,1</td><td class="n">+0,1000</td><td class="n">0,004837</td></tr>
+    <tr><td>«корректно»</td><td class="n">−0,2</td><td class="n">−0,2000</td><td class="n">0,021403</td></tr>
+    <tr><td>«и»</td><td class="n">+0,1</td><td class="n">+0,1000</td><td class="n">0,004837</td></tr>
+    <tr><td>«подробно»</td><td class="n">−0,5</td><td class="n">−0,5000</td><td class="n">0,148721</td></tr>
+    <tr><td>«.»</td><td class="n">+0,1</td><td class="n">+0,1000</td><td class="n">0,004837</td></tr>
+    <tr class="sum"><td>Σ по ответу</td><td class="n">−0,4</td><td class="n neg">−0,4000</td><td class="n pos">+0,184636</td></tr>
+  </tbody>
+</table>
+
+<div class="card">
+  <p class="widget-title">A/B: какой оценщик подставлен в награду</p>
+  <div class="switch" role="group" aria-label="Выбор оценщика KL">
+    <button type="button" id="bk1" aria-pressed="true">A · k1</button>
+    <button type="button" id="bk3" aria-pressed="false">B · k3</button>
+  </div>
+  <label for="beta">Коэффициент штрафа β = <span id="betaval" class="num">0,02</span></label>
+  <input type="range" id="beta" min="0" max="0.2" step="0.005" value="0.02" aria-valuetext="β = 0,02">
+  <div class="scale"><span>0</span><span>0,02 — рецепт InstructGPT</span><span>0,2</span></div>
+
+  <div class="out" aria-live="polite">
+    <div class="stat"><b id="sumkl">−0,4000</b><span>Σ kl<sub>t</sub> по ответу</span></div>
+    <div class="stat"><b id="pen">−0,0080</b><span>штраф β · Σ kl</span></div>
+    <div class="stat"><b id="rew">2,5080</b><span>итоговая награда r − β·Σkl, r = 2,5</span></div>
+  </div>
+  <p class="muted" id="explain" style="margin:10px 0 0;font-size:15px">k1: штраф <b>отрицательный</b>, значит вычитание отрицательного числа <b>добавляет</b> к награде +0,008 — политика получила бонус за то, что отошла от reference.</p>
+</div>
+
+<div class="note">
+  <p style="margin:0 0 8px"><b>Что заметить.</b> Ответ явно отличается от reference — последний токен ушёл на −0,5, суммарное расхождение немаленькое. Однако k1 считает его как <b>−0,4</b>: три маленьких «люблю сильнее» (+0,1 × 3) складываются в плюс и перекрывают одно большое «не люблю». То есть k1 измеряет не «насколько мы разошлись», а <b>средное смещение логвероятностей со знаком</b> — и умеет превращать штраф в премию. k3 на тех же данных даёт <b>+0,184636</b> и всегда ≥ 0: отклонение в любую сторону стоит денег, причём за сильное отклонение (d = −0,5) он берёт 0,1487 — примерно треть всей суммы одним токеном.</p>
+  <p style="margin:0"><b>Вывод.</b> При r = 2,5 и β = 0,02 разность итоговых наград невелика — 2,508 против 2,4963, около 0,5% масштаба. Но знак ошибки систематический: на ответах, где политика в среднем «отпускает» reference, k1 стабильно платит бонус, и PPO начинает целенаправленно искать такие ответы. Отсюда правило: для мониторинга KL годится любой оценщик, для члена награды — только неотрицательный (k3 или явный симметричный вариант), иначе регулятор перестаёт быть ограничением и становится направлением оптимизации.</p>
+</div>
+
+<h2>Почему это вообще появилось в p-token'е</h2>
+<p>Награда RM ставится один раз — на последний токен. Если бы на этом всё заканчивалось, credit assignment внутри ответа был бы крайне разреженным и шумным. Перетокеновый KL-член превращает редкий сигнал в плотный поток: каждый токен получает собственный вклад преимущества, дисперсия падает. Плата — смещение цели: политика штрафуется за <em>любое</em> отклонение от reference, включая полезное. Выбор оценщика — это не вопрос точности формулы, а вопрос того, насколько честно реализовано ограничение. Ошибка в знаке на длинном прогоне не «усреднится» — она задаст вектор оптимизации.</p>
+
+<div class="check">
+  <h2>Мини-самопроверка</h2>
+  <p class="q">В логах обучения видно: средний по батчу KL-член, посчитанный как среднее d<sub>t</sub>, устойчиво уходит в минус, а длина ответов растёт. Что это говорит о политике и почему тот же прогон на k3 выглядел бы как «KL растёт»?</p>
+  <details>
+    <summary>Показать ответ</summary>
+    <div class="ans"><p>Отрицательное среднее d<sub>t</sub> означает, что политика в среднем присваивает своим токенам <em>меньшие</em> логвероятности, чем reference, — типичный признак размывания распределения: масса растекается по более длинным и «осторожным» продолжениям, каждый отдельный токен становится менее вероятен. Знаковый оценщик это видит как отрицательное число и даже вознаграждает; k3 видит те же отклонения как сумму положительных вкладов e<sup>−d</sup>−1+d и показывает рост. Практический вывод: в метрики кладите оба числа, а в награду — только неотрицательный оценщик; отдельно держите среднюю длину ответа, потому что именно связка «длина растёт + KL-знак отрицательный» — классический профиль деградации, а не улучшения.</p></div>
+  </details>
+</div>
+
+<div class="fsec">
+<h2>Разбор формул</h2>
+<p class="muted">Полные разборы четырёх формул темы: обе оценки KL (k1 и k3), итоговая награда ответа с KL-штрафом и перетокеновый KL-пенальти. Числа примеров (s2-s2) дословно из журнала верификации.</p>
+<details class="fblock">
+<summary><b>Оценка KL k1: лог-отношение на выборке</b> — <span class="fb-cap">несмещённая оценка, которая на одном ответе может дать отрицательный штраф</span></summary>
+<div class="fb-body">
+<pre>d_t = k1_t = log π_φ(a_t | ·) − log π_SFT(a_t | ·) ,   Σk1 = Σ_t k1_t</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>d_t — лог-отношение политик на выбранном токене; вещественное, любого знака</li>
+<li>k1_t — та же величина, имя оценки в реализациях (TRL и др.)</li>
+<li>Σk1 — сумма по токенам ответа; оценка накопленного KL траектории</li></ul>
+<p><b class="fb-t">Смысл.</b> Μатематическое ожидание k1 по действиям из π_φ в точности равно KL(π_φ‖π_SFT) ≥ 0 — оценка несмещена. Но на ОДНОЙ выборке (один ответ) она знакопеременна: там, где политика стала увереннее reference, k1 положительный; где осторожнее — отрицательный. Поэтому Σk1 конкретного ответа может быть отрицательной, и тогда «штраф» увеличивает награду; дисперсия высока и симметрична вокруг KL.</p>
+<p><b class="fb-t">Границы применимости.</b> Как обучение — корректно (в среднем); как награда отдельного ответа — допускает вознаграждение за расхождение, если расхождение «в безопасную сторону».</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) удивляться отрицательному KL в логах прогона — на уровне батча это норма при малых β; (2) использовать Σk1 одного ответа как метру «насколько ушли» — для метрик нужен k3 или явный KL.</p>
+<p><b class="fb-t">Числовой пример.</b> (s2-s2) Логвероятности политики (−0,5; −1,2; −0,3; −2,0; −0,8), reference (−0,6; −1,0; −0,4; −1,5; −0,9): d = (+0,1; −0,2; +0,1; −0,5; +0,1), Σk1 = −0,4 — отрицательная, несмотря на «настоящий» неотрицательный KL.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Оценка KL k3: неотрицательная несмещённая оценка</b> — <span class="fb-cap">каждый токен добавляет к штрафу число ≥ 0 — бонуса за отход от reference не бывает</span></summary>
+<div class="fb-body">
+<pre>k3_t = e^(−d_t) + d_t − 1 ,   где d_t = log π_φ(a_t|·) − log π_SFT(a_t|·)</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>d_t — лог-отношение политик на токене (как в k1)</li>
+<li>e^(−d_t) — обратное отношение вероятностей π_SFT/π_φ на выбранном токене</li>
+<li>−1 и +d_t — линейная коррекция, делающая оценку неотрицательной и несмещённой</li></ul>
+<p><b class="fb-t">Смысл.</b> Функция f(d) = e^(−d) + d − 1 неотрицательна для всех d (следствие неравенства e^x ≥ 1 + x при x = −d) и обращается в 0 только при d = 0. Её математическое ожидание по π_φ тоже равно KL(π_φ‖π_SFT) — то есть k3 несмещён, как k1, но НЕ знакопеременен: каждый токен добавляет к штрафу неотрицательное число. Малые |d|: k3 ≈ d²/2 (квадратичный режим); большие положительные d (политика резко увереннее ref) растут экспоненциально — сильный локальный штраф за резкие сдвиги.</p>
+<p><b class="fb-t">Границы применимости.</b> При очень больших d оценка имеет большую дисперсию (экспонента редких событий); численно считают через expm1: k3 = expm1(−d) + d.</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) считать k3 оценкой симметричной KL — это по-прежнему оценка направленной KL(π_φ‖π_SFT); (2) путать k3 с квадратом k1: k3 ≈ k1²/2 только при малых отклонениях.</p>
+<p><b class="fb-t">Числовой пример.</b> (s2-s2) Для d = (+0,1; −0,2; +0,1; −0,5; +0,1): вклады 0,00484; 0,02140; 0,00484; 0,14872; 0,00484; Σk3 ≈ 0,18464 (против Σk1 = −0,4 того же ответа). Проверка через expm1 совпала.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Итоговая награда ответа с KL-штрафом</b> — <span class="fb-cap">одна строка — вся цена узды; выбор оценщика решает, штраф это или бонус</span></summary>
+<div class="fb-body">
+<pre>R(y) = r_RM(x, y) − β · Σ_t KL_t</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>R(y) — фактическая награда эпизода, поступающая в advantage/GAE</li>
+<li>r_RM(x, y) — сырая оценка модели наград</li>
+<li>β — коэффициент узды (в примере 0,02)</li>
+<li>Σ_t KL_t — накопленная оценка KL по токенам (k1 или k3 — выбор влияет на знак!)</li></ul>
+<p><b class="fb-t">Смысл.</b> Политика получает награду, урезанную на «расстояние», пройденное от reference. Какой оценщик выбрать — вопрос не только математики: с k1 короткий штраф может оказаться бонусом, с k3 — никогда. На практике GAE размазывает эту величину по токенам, но итоговый баланс эпизода определяется именно этой разностью.</p>
+<p><b class="fb-t">Границы применимости.</b> При β·ΣKL ≫ r_RM обучение вырождается в «не двигайся»; при β·ΣKL ≈ 0 — в чистую максимизацию RM (путь к Goodhart).</p>
+<p><b class="fb-t">Типовые ошибки.</b> менять оценщик KL посреди прогона — шкала награды скачком сдвигается, кривые становятся несопоставимы.</p>
+<p><b class="fb-t">Числовой пример.</b> (s2-s2) r_RM = 2,5, β = 0,02: при k1 R = 2,5 − 0,02·(−0,4) = 2,508 (штраф стал бонусом!); при k3 R = 2,5 − 0,02·0,18464 = 2,4963. Разница маленькая, направление — принципиальное.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Перетокеновый KL-пенальти (награда на токен)</b> — <span class="fb-cap">RM-награда приходит на последний токен, KL-штраф — с каждого токена</span></summary>
+<div class="fb-body">
+<pre>r_t = r_RM(x, y) · [t = T] − β · ( log π_φ(a_t | x, a_&lt;t) − log π_SFT(a_t | x, a_&lt;t) )</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>t — индекс токена в ответе, 1…T</li>
+<li>a_t — t-й токен ответа; a_&lt;t — префикс ответа до него</li>
+<li>[t = T] — индикатор: 1 на последнем токене, иначе 0 (сюда приходит скаляр RM)</li>
+<li>β — коэффициент штрафа (0,02 в рецепте)</li>
+<li>log π_φ(a_t|·) − log π_SFT(a_t|·) — лог-отношение политик на выбранном токене (оценка k1)</li></ul>
+<p><b class="fb-t">Смысл.</b> Скалярная награда эпизода распределяется по токенам так, чтобы у каждого токена был собственный сигнал преимущества: разреженное «+r_RM в конце» плюс плотный поток «−β·KL_t везде». Плотный член радикально снижает дисперсию credit assignment (каждый токен получает градиент), но смещает цель: штрафуется любое отклонение от reference, включая полезное. Реализуется как модификация награды до GAE; при γ = 1, λ ≈ 0,95 (дефолты TRL) преимущество токена аккумулирует будущий член RM и накопленный штраф.</p>
+<p><b class="fb-t">Границы применимости.</b> Смещение приемлемо при малых KL-бюджетах; при больших β или длинных ответах сумма штрафов начинает доминировать над наградой, длина обрезается искусственно.</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) ставить RM-награду каждому токену вместо последнего — взрыв масштаба награды в T раз; (2) использовать знаковую оценку k1 без контроля — суммарный штраф может стать отрицательным и превратиться в бонус (см. блоки выше).</p>
+<p><b class="fb-t">Числовой пример.</b> отдельного верифицированного примера нет; расчёт итоговой награды — в блоке «Итоговая награда ответа с KL-штрафом» выше.</p>
+</div>
+</details>
+</div>
+
+<footer>
+  Раздел 2 дисциплины «Обучение с подкреплением для LLM». Числа виджета сверены с журналом верификации (s2-s2): Σk1 = −0,4; Σk3 ≈ 0,184636; итоговые награды 2,508 / 2,4963 при r = 2,5 и β = 0,02 (β = 0,02 — значение рецепта InstructGPT, arXiv:2203.02155, прил. C; пометка журнала — вторичная сводка, сверить с PDF перед лекцией).
+</footer>
+
+<script>
+(function(){
+  var D=[0.1,-0.2,0.1,-0.5,0.1], R=2.5;
+  var beta=document.getElementById('beta'), betaval=document.getElementById('betaval');
+  var bk1=document.getElementById('bk1'), bk3=document.getElementById('bk3');
+  var sumEl=document.getElementById('sumkl'), penEl=document.getElementById('pen'),
+      rewEl=document.getElementById('rew'), exp=document.getElementById('explain');
+  var mode='k1';
+  function f(v,n){ return v.toFixed(n===undefined?4:n).replace('.',','); }
+  function sums(){
+    var s1=0,s3=0;
+    for(var i=0;i<D.length;i++){ s1+=D[i]; s3+=Math.exp(-D[i])-1+D[i]; }
+    return [s1,s3];
+  }
+  function trim(v,n){ return v.toFixed(n).replace('.',',').replace(/(,\d*?)0+$/,'$1').replace(/,$/,''); }
+  function render(){
+    var b=parseFloat(beta.value), s=sums(), cur=(mode==='k1')?s[0]:s[1];
+    betaval.textContent=trim(b,3);
+    beta.setAttribute('aria-valuetext','β = '+trim(b,3));
+    sumEl.textContent=(cur>=0?'+':'−')+f(Math.abs(cur),4);
+    sumEl.className=cur<0?'neg':'pos';
+    var pen=b*cur;
+    penEl.textContent=(pen>0?'−':(pen<0?'+':''))+f(Math.abs(pen),4);
+    penEl.className=pen>0?'neg':'pos';
+    var rw=R-pen;
+    rewEl.textContent=f(rw,4);
+    if(mode==='k1'){
+      exp.innerHTML= cur<0
+        ? 'k1: штраф <b>отрицательный</b> ('+f(cur,4)+'), значит вычитание отрицательного числа <b>добавляет</b> к награде +'+f(Math.abs(pen),4)+' — политика получила бонус за то, что отошла от reference.'
+        : 'k1: на этих d<sub>t</sub> сумма стала неотрицательной ('+f(cur,4)+'), штраф работает как обычный штраф −'+f(pen,4)+'.';
+    } else {
+      exp.innerHTML='k3: сумма <b>всегда ≥ 0</b> ('+f(cur,6)+'), поэтому штраф −'+f(pen,4)+' только отнимает от награды — бонуса за отход от reference не бывает ни при каком β.';
+    }
+  }
+  function setMode(m){
+    mode=m;
+    bk1.setAttribute('aria-pressed', m==='k1'?'true':'false');
+    bk3.setAttribute('aria-pressed', m==='k3'?'true':'false');
+    render();
+  }
+  bk1.addEventListener('click',function(){setMode('k1');});
+  bk3.addEventListener('click',function(){setMode('k3');});
+  beta.addEventListener('input',render);
+})();
+</script>
+</main>
+</body>
+</html>

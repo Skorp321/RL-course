@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сколько стоит один шаг GRPO</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px; line-height:1.55;
+}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(1.5rem,5.5vw,2.1rem);margin:0 0 10px}
+h2{font-size:clamp(1.15rem,4.5vw,1.45rem);margin:34px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:1.06rem}
+.muted{color:var(--muted)} .small{font-size:.92rem}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);padding:8px 14px}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.metric{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}
+.metric .k{display:block;font-size:.78rem;color:var(--muted)}
+.metric .v{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.metric.hot .v{color:#b97c14}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.stack>i{display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#fff;font-style:normal;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.dotk{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.note{border-left:4px solid var(--reward);padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin:14px 0}
+/* секция «Разбор формул» */
+.fblock{margin:12px 0}
+.fblock summary b{color:var(--ink)}
+.fblock h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.92rem;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;overflow-x:auto;margin:6px 0 10px}
+.fblock ul{margin:4px 0 10px;padding-left:20px}
+.fblock li{margin:0 0 5px}
+.fblock .fex{border-left:4px solid var(--reward);background:var(--paper);border-radius:0 10px 10px 0;
+  padding:8px 12px;margin:10px 0 2px;font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.card table,.stepper table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/07-agentic-rl/7.4.html">← К уроку 7.4</a>
+<main>
+<h1>Сколько стоит один шаг GRPO</h1>
+
+<!-- сигнатурный трек rollout: генерация длинного хвоста -->
+<svg class="track" viewBox="0 0 420 60" role="img" aria-label="Трек rollout: короткие промпты, длинные генерации">
+  <line x1="30" y1="30" x2="390" y2="30" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="30" r="8" fill="#1ab3b0"/>
+  <circle cx="140" cy="30" r="11" fill="#1ab3b0"/>
+  <circle cx="260" cy="30" r="14" fill="#1ab3b0"/>
+  <circle cx="390" cy="30" r="17" fill="#e8a33d"/>
+  <text x="30" y="55" text-anchor="middle" font-size="11" fill="#6b7280">промпт</text>
+  <text x="140" y="55" text-anchor="middle" font-size="11" fill="#6b7280">ход 1</text>
+  <text x="260" y="55" text-anchor="middle" font-size="11" fill="#6b7280">ход 2</text>
+  <text x="390" y="55" text-anchor="middle" font-size="11" fill="#6b7280">хвост</text>
+</svg>
+
+<p class="lead">Прежде чем обещать «дообучим модель RL», посчитайте деньги. Один шаг GRPO —
+это не один проход по данным, а целая партия генераций: каждый промпт порождает G ответов,
+и все они должны быть сгенерированы токен за токеном. Двигайте размер промптной партии —
+и смотрите, как быстро учебный стенд превращается в месячный кластерный бюджет.</p>
+
+<h2>Формула в одну строку</h2>
+<p>Полезная прикидка из раздела 5.9 лекции: <span class="num">токенов за шаг =
+B<sub>p</sub> × G × L<sub>ср</sub></span>, где B<sub>p</sub> — число промптов, G — число
+роллаутов на промпт, L<sub>ср</sub> — средняя полная длина роллаута. Делим на суммарный
+throughput генерации пула — получаем wall-clock шага; умножаем на размер пула — GPU-часы.
+Фиксируем конфигурацию (параметры оценки ST-5.02): G = 8, средняя полная длина роллаута
+L<sub>ср</sub> = 8192 токена — это промпт 1024 плюс всё, что нарастает в ходе rollout
+(генерация политики и возвращённые наблюдения среды), пул 64 × H100. Скорость decode одной
+последовательности на H100 — порядка 15 ток/с, но continuous batching поднимает суммарный
+выход до ≈ 500 ток/с на GPU, то есть ≈ 32 000 ток/с на пул — именно он задаёт время.</p>
+
+<div class="note"><strong>Почему это работает даже без JavaScript:</strong> ниже показана
+контрольная точка B<sub>p</sub> = 512 — ровно те числа, что верифицированы двойным расчётом.</div>
+
+<h2>Интерактив: крутите размер партии</h2>
+<div class="card">
+  <label for="bp"><strong>Размер промптной партии B<sub>p</sub></strong>:
+    <output id="bpOut" for="bp">512</output> промптов × G = 8 роллаутов</label>
+  <input type="range" id="bp" min="256" max="1024" step="128" value="512"
+         aria-label="Размер промптной партии от 256 до 1024">
+  <div class="metrics">
+    <div class="metric"><span class="k">токенов за шаг</span><span class="v" id="mTok">33 554 432</span></div>
+    <div class="metric"><span class="k">wall-clock шага</span><span class="v" id="mSec">≈ 1049 с (17,5 мин)</span></div>
+    <div class="metric hot"><span class="k">GPU-часов на шаг</span><span class="v" id="mGpu">≈ 18,6</span></div>
+    <div class="metric hot"><span class="k">за 300 шагов</span><span class="v" id="mTot">≈ 5592 GPU-ч</span></div>
+  </div>
+  <p class="small muted" style="margin-bottom:4px">Из чего складывается полная длина роллаута L<sub>ср</sub> = 8192 и где доля генерации ≈ 80 %:</p>
+  <div class="stack" aria-hidden="true">
+    <i style="width:12.5%;background:#6b7280">промпт 1024</i>
+    <i style="width:87.5%;background:#1ab3b0">генерация политики + наблюдения среды ≈ 7168 — всё время занимает decode</i>
+  </div>
+  <p class="small muted">Оценка доли генерации в одноходовом приближении: промпт 1024 + генерация 4096 токенов,
+  то есть 4096 / 5120 = 80 %. В multi-turn эпизодах контекст дополнительно наращивается наблюдениями —
+  поэтому средняя полная длина доходит до 8192.</p>
+  <p class="legend"><span><span class="dotk" style="background:#6b7280"></span>промпт (prefill, дёшево)</span>
+  <span><span class="dotk" style="background:#1ab3b0"></span>генерация (decode, memory-bound — дорого)</span></p>
+  <table style="margin-top:14px">
+    <thead><tr><th>B<sub>p</sub></th><th>токенов</th><th>шаг</th><th>GPU-ч/шаг</th><th>300 шагов</th></tr></thead>
+    <tbody id="tbl">
+      <tr><td>256</td><td>16 777 216</td><td>≈ 524 с</td><td>≈ 9,3</td><td>≈ 2796</td></tr>
+      <tr><td><strong>512</strong></td><td><strong>33 554 432</strong></td><td><strong>≈ 1049 с</strong></td><td><strong>≈ 18,6</strong></td><td><strong>≈ 5592</strong></td></tr>
+      <tr><td>768</td><td>50 331 648</td><td>≈ 1573 с</td><td>≈ 28,0</td><td>≈ 8389</td></tr>
+      <tr><td>1024</td><td>67 108 864</td><td>≈ 2097 с</td><td>≈ 37,3</td><td>≈ 11 185</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Что заметить</h2>
+<ul>
+  <li><strong>Время шага определяет генерация rollout, а не обучение.</strong> Decode —
+      memory-bound: каждый следующий токен требует прогона KV-кэша, и примерно 80 % токенов
+      роллаута — именно генерация (см. оценку 4096 / 5120 выше). Оптимизатор и обратный проход
+      на фоне 17 минут декода — единицы процентов wall-clock. Отсюда архитектура фреймворков:
+      colocated-режим verl гоняет те же
+      GPU то в трейн, то в генерацию, а асинхронные системы (AReaL, до 2,77× ускорения —
+      по данным авторов) убирают простой ожидания самого длинного роллаута.</li>
+  <li><strong>Зависимость линейна по всем трём множителям.</strong> Удвоили B<sub>p</sub> —
+      удвоили цену. Удвоили среднюю длину — тоже удвоили (проверьте ползунком: 1024 против 512
+      даёт ровно ×2). Поэтому контроль длины рассуждения — вопрос не эстетики, а денег.</li>
+  <li><strong>«300 шагов» — это уже ≈ 5592 GPU-часа</strong>: больше семи месяцев непрерывной
+      работы одного H100 (5592 / 24 ≈ 233 суток) на одном лишь гиперпараметрическом
+      эксперименте. Именно поэтому смета GPU-часов по
+      этой формуле — обязательный пункт защиты итогового проекта.</li>
+  <li><strong>Нулевые группы бесплатны дважды</strong>: если вся группа из G=8 даёт одинаковую
+      награду, advantage нулевой — вы заплатили полную стоимость генерации за нулевой градиент
+      (см. долю таких групп в разделе 4).</li>
+</ul>
+
+<h2>Мини-самопроверка</h2>
+<details>
+  <summary>Вопрос: асинхронный rollout (по типу AReaL) ускоряет шаг вдвое, хотя общее число
+  токенов не меняется. Куда тогда делась стоимость — и куда она переехала?</summary>
+  <p>Никуда не делась: GPU-часы на произведённый токен примерно те же, падает именно
+  простой — очередь ожидания, пока синхронный цикл ждёт самый длинный вывод и переключает
+  воркеров между фазами train/generate. Экономия wall-clock и доли простаивающих GPU.
+  Переехала цена в статистику: данные приходят от более старой версии политики
+  (off-policyness), смещение оценки advantage становится явным гиперпараметром staleness,
+  и расплата идёт качеством обновления, а не железом. Бесплатного обеда нет — он просто
+  меняет валюту.</p>
+</details>
+
+<h2>Разбор формул</h2>
+<p class="small muted">Формулы раздела 5 в развёрнутом виде: обозначения, смысл, как читать
+формулу слева направо, где она перестаёт работать и где её чаще всего применяют неправильно.
+Числовые примеры верифицированы двойным расчётом (журнал ST-5.02).</p>
+
+<details class="fblock">
+<summary><b>Стоимость партии rollout'ов: токены → секунды → GPU-часы</b> — смета RLVR-шага</summary>
+<pre>N_токенов = P · G · L̄                                  [токенов]
+
+T_wall    = N_токенов / (v · M)                        [секунд]
+
+H_шаг     = T_wall · M / 3600                          [GPU·часов]
+
+H_итог    = S · H_шаг                                  [GPU·часов]</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>P</b> — число промптов в шаге обучения, целое (пример: 512 шт); на странице обозначено B_p</li>
+<li><b>G</b> — число rollout'ов (свёрстанных ответов) на промпт, целое (пример: 8 шт); совпадает по букве с размером группы GRPO</li>
+<li><b>L̄</b> — средняя длина одного rollout'а, токенов (пример: 8192); <b>N_токенов</b> — общий объём генерации шага</li>
+<li><b>v</b> — throughput генерации на один GPU, токенов/с (пример: 500 ток/с); <b>M</b> — размер rollout-пула, GPU (пример: 64 шт); v·M — суммарный throughput пула</li>
+<li><b>T_wall</b> — wall-clock время генерации одного шага, секунд; <b>3600</b> — перевод секунд в часы (с/ч)</li>
+<li><b>H_шаг</b> — стоимость одного шага, GPU·часов; <b>S</b> — число шагов обучения (пример: 300); <b>H_итог</b> — полная смета, GPU·часов</li>
+</ul>
+<h4>Смысл</h4>
+<p>Главный расход RLVR-цикла — генерация (memory-bound decode), и её стоимость домножается
+на три множителя: сколько промптов × сколько ответов на промпт × какой длины. Делим токены
+на суммарный throughput пула — получаем wall-clock; умножаем на размер пула — GPU-часы.
+Полезное следствие сокращения: H_шаг = N_токенов/(v·3600) не зависит от M — пул меняет
+только wall-clock, а не общее число GPU-часов. Удвоение средней длины удваивает стоимость:
+управление длиной рассуждения — вопрос денег, а не эстетики.</p>
+<h4>Как читать</h4>
+<p>Цепочка единиц: [шт]·[шт]·[токен/шт] = токены; токены / ([токен/(с·GPU)]·[GPU]) = секунды;
+[с]·[GPU]/[с/ч] = GPU·ч. Проверка сокращения M: 33 554 432 / (500·3600) = 18,6 GPU·ч — тот же
+ответ, что полным путём.</p>
+<h4>Границы применимости</h4>
+<p>Оценка «примерная» (формулировка лекции): не учитывает время трейнинга, ресхардинга весов,
+простоя в синхронном цикле (узкое место — самый длинный вывод), очередей песочниц; v зависит
+от размера модели, батчинга и движка (vLLM/SGLang); для async-систем (AReaL) wall-clock
+перестает быть простой величиной.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>забыть множитель G (оценка занижается в G раз);</li>
+<li>делить на throughput одного GPU, не умножая обратно на M;</li>
+<li>путать GPU-часы с wall-clock часами;</li>
+<li>экстраполировать на другую длину без пересчёта (стоимость линейна по L̄).</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.02, второй метод сверки — токены/(скорость·3600),
+статус OK): при P = 512, G = 8, L̄ = 8192, v = 500 ток/с на GPU, M = 64 GPU:
+N = 33 554 432 токена; T_wall ≈ 1048,6 с; H_шаг ≈ 18,6 GPU-ч; за S = 300 шагов
+H_итог ≈ 5592 GPU-ч (в лекции округлено до «порядка 5600»); при удвоении L̄ — ×2.</div>
+</details>
+
+<details class="fblock">
+<summary><b>Дисперсия награды внутри группы</b> — диагностика Echo Trap</summary>
+<pre>σ_g² = (1/G) · Σ_{i=1..G} (r_i − r̄)²
+
+r̄ = (1/G) · Σ_{i=1..G} r_i</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>σ_g²</b> — дисперсия наград внутри одной группы (G роллаутов одного промпта); неотрицательная, в квадратах единиц награды</li>
+<li><b>r_i</b> — финальная награда траектории i; <b>r̄</b> — средняя награда по группе</li>
+<li><b>G</b> — размер группы (роллаутов на промпт)</li>
+</ul>
+<h4>Смысл</h4>
+<p>Падение σ_g² к нулю при растущей средней награде — сигнатура Echo Trap: агент
+переобучается на локально вознаграждаемых паттернах и вся группа начинает выдавать одно и
+то же. Мониторинг дисперсии награды внутри группы — обязательный дашборд наравне с лоссом.
+Нулевая дисперсия означает также нулевой групповой advantage: такие задачи не дают градиента.
+Стабилизирующий StarPO-S фильтрует траектории по вариативности.</p>
+<h4>Как читать</h4>
+<p>Для каждого промпта батча посчитать σ_g² по G наградам → агрегировать по батчу и строить
+кривую σ_g²(step); отдельно считать долю задач с σ_g² = 0. Рост доли нулевых — сигнал к
+отбору данных по сложности.</p>
+<h4>Границы применимости</h4>
+<p>Информативно только при G ≥ 2; при бинарной награде σ_g² пропорциональна
+p̂(1−p̂)·G/(G−1) и полностью определяется числом успехов; низкая дисперсия сама по себе не
+доказывает Echo Trap — возможен честный «потолок сложности».</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>радоваться нулевой дисперсии как «стабильности обучения»;</li>
+<li>путать дисперсию наград с дисперсией возврата G_t;</li>
+<li>не считать долю нулевых групп вовсе (тогда половина шагов даёт молчаливый нулевой градиент).</li>
+</ul>
+<div class="fex"><b>Числовой пример:</b> верифицированного примера нет.</div>
+</details>
+
+<details class="fblock">
+<summary><b>Надёжность агента: pass^k</b> — вероятность серии успехов подряд</summary>
+<pre>pass^k = P( задание решено успешно во всех k подряд прогонах )
+
+при независимых прогонах с постоянной вероятностью p:  pass^k = p^k</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>pass^k</b> — вероятность успешного выполнения одного и того же задания k раз подряд; безразмерная, [0; 1]</li>
+<li><b>k</b> — число повторных прогонов одного задания, целое ≥ 1 (в τ-bench фигурирует k = 8)</li>
+<li><b>p</b> — вероятность успеха одного прогона (по сути pass@1 для этого задания)</li>
+<li><b>I_j</b> — индикатор успеха j-го прогона (1/0); формально pass^k = P(I₁ = 1 ∧ … ∧ I_k = 1)</li>
+</ul>
+<h4>Смысл</h4>
+<p>Средняя точность (pass@1) скрывает ненадёжность: агент, решающий задачу «через раз», на
+однократной оценке выглядит хорошо, но для продакшена важна вероятность серии успехов
+подряд. Пропасть между pass@1 и pass^8 — это и есть скрытая ненадёжность агентов. Формула
+p^k — иллюстративное следствие определения при независимости прогонов; реальные прогоны
+коррелированы, и степень падения pass^k относительно p^k сама по себе диагностична.</p>
+<h4>Как читать</h4>
+<p>Зафиксировать задание → прогнать k раз одним протоколом → доля заданий, успешных во всех
+k прогонах, и есть оценка pass^k; сопоставлять с pass@1 той же модели.</p>
+<h4>Границы применимости</h4>
+<p>Мультипликативная форма p^k требует независимости и одинаковости прогонов — при
+стохастической среде (симулятор пользователя) и temperature &gt; 0 это сильное допущение;
+оценка требует k·n прогонов, что дорого; порядок оценки в оригинале τ-bench использует
+несмещённую оценку по комбинациям исходов, а не прямое p^k.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>читать pass^8 как (pass@1)⁸ и удивляться несовпадению (авторские числа τ-bench: pass@1 &lt; 50 %,
+а pass^8 ≈ 25 % — при независимости из p = 0,5 вышло бы ≈ 0,4 %, значит успехи сильно
+скоррелированы);</li>
+<li>сравнивать pass^k моделей при разных k;</li>
+<li>оценивать pass^k на тех же прогонах, что и pass@1, без повторов.</li>
+</ul>
+<div class="fex"><b>Числовой пример:</b> верифицированного примера в журнале нет; из лекции
+с атрибуцией «по данным авторов»: GPT-4-агенты решают менее 50 % задач, pass^8 ≈ 25 %.</div>
+</details>
+
+<p class="small muted" style="margin-top:26px">Страница курса «Обучение с подкреплением для LLM»,
+раздел 5.9. Контрольные числа (B<sub>p</sub>=512: 33 554 432 токена, ≈1049 с, ≈18,6 GPU-ч/шаг,
+≈5592 GPU-ч за 300 шагов) — из журнала верификации, ST-5.02; пересчёт двумя методами
+(токены/(скорость·3600) и прямой подсчёт).</p>
+</main>
+
+<script>
+(function(){
+  var G=8, L=8192, POOL=64, THR=POOL*500; // 32000 ток/с суммарно
+  function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"\u00A0"); }
+  function calc(Bp){
+    var tok=Bp*G*L, sec=tok/THR, gpu=sec/3600*POOL, tot=gpu*300;
+    document.getElementById('bpOut').textContent=Bp;
+    document.getElementById('mTok').textContent=fmt(tok);
+    document.getElementById('mSec').textContent='≈ '+fmt(sec)+' с ('+(sec/60).toFixed(1).replace('.',',')+' мин)';
+    document.getElementById('mGpu').textContent='≈ '+gpu.toFixed(1).replace('.',',');
+    document.getElementById('mTot').textContent='≈ '+fmt(tot)+' GPU-ч';
+  }
+  var sl=document.getElementById('bp');
+  sl.addEventListener('input',function(){ calc(parseInt(sl.value,10)); });
+  calc(parseInt(sl.value,10));
+})();
+</script>
+</body>
+</html>

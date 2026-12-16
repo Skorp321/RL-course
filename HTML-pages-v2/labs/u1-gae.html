@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAE: обобщённая оценка преимущества — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,sans-serif;margin:0;padding:24px 14px}
+main{max-width:760px;margin:0 auto}
+h1,h2{font-family:Georgia,'Times New Roman',serif;line-height:1.25}
+h1{font-size:1.85rem;margin:.2em 0 .25em}
+h2{font-size:1.3rem;margin-top:1.9em}
+.crumb{color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+.lead{font-size:1.05rem;margin:.4em 0 0}
+.track{display:block;width:100%;height:auto;margin:10px 0 16px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fffdf9;padding:16px 18px;margin:22px 0}
+.formula{font-family:Georgia,'Times New Roman',serif;font-size:1.08rem;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[disabled]{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:.95rem}
+table{border-collapse:collapse;width:100%;background:#fff;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+th{font-weight:600;background:#f2efe8}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.counter{color:var(--muted);font-size:.95rem;margin-left:auto}
+.js span.rv{visibility:hidden}
+.js span.rv.shown{visibility:visible}
+.js span.rv.shown.hl{background:#dff2f1;border-radius:4px;padding:1px 4px}
+.js div.rv{display:none}
+.js div.rv.shown{display:block}
+.js div.rv.shown.hl{background:#eff8f7;border-left:3px solid var(--accent);padding:6px 10px;border-radius:0 8px 8px 0}
+div.rv{margin:6px 0}
+.takeaway{border-left:4px solid var(--reward);background:#fff;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}
+details.answer{margin-top:16px}
+details.answer summary{display:inline-block;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;list-style:none}
+details.answer summary::-webkit-details-marker{display:none}
+details.answer summary:hover{border-color:var(--accent)}
+details.answer[open] summary{margin-bottom:10px}
+.answer-body{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:14px 0}
+.fblock summary{cursor:pointer;padding:12px 16px;border-radius:12px}
+.fblock summary:hover b{color:var(--accent)}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock[open] summary{border-bottom:1px dashed var(--line);margin-bottom:4px}
+.fblock .fb{padding:2px 16px 14px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.92rem;line-height:1.5;background:#efebe3;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.fblock ul{margin:8px 0;padding-left:22px}
+.fblock li{margin:4px 0}
+.fblock code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.9em;background:#efebe3;border-radius:4px;padding:1px 4px}
+.fblock p{margin:8px 0}
+.fb-h{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px}
+footer{margin:34px 0 8px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:420px){ body{padding:16px 8px} h1{font-size:1.5rem} th,td{padding:5px 4px;font-size:.92rem} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/02-policy-gradient/2.6.html">← К уроку 2.6</a>
+<main>
+<p class="crumb">Обучение с подкреплением для LLM · раздел 1</p>
+<h1>GAE: обобщённая оценка преимущества</h1>
+<svg class="track" viewBox="0 0 640 44" role="presentation" aria-hidden="true">
+  <line x1="30" y1="22" x2="610" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="22" r="8" fill="#1ab3b0"/>
+  <circle cx="175" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="320" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="465" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="610" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+</svg>
+<p class="lead">Разберём на числах, как единственная финальная награда «размазывается» по токенам ответа: два крайних оценщика преимущества и сглаживающий компромисс между ними — GAE.</p>
+
+<h2>Проблема: награда одна, а токенов много</h2>
+<p>В RLHF-пост-тренинге ответ получает один скаляр — на последнем шаге. Формула градиента политики умножает лог-производную каждого токена на скаляр: при положительной награде усиливаются <em>все</em> токены ответа, при отрицательной — все подавляются. Локальной информации о том, какой именно токен был удачным, в такой оценке нет, а дисперсия огромна: если весь батч получает награду около +5, градиент тонет в шуме.</p>
+<p>Крайние оценщики преимущества A(s,a) = Q(s,a) − V(s) известны. <strong>Монте-Карло</strong> Âₜ = Gₜ − V(sₜ) несмещён, но тащит внутри себя всю случайность хвоста траектории. <strong>TD-остаток</strong> δₜ = rₜ + γV(sₜ₊₁) − V(sₜ) малошумный, но смещён ошибками критика: если критик неточен, его ошибка входит в оценку напрямую.</p>
+
+<h2>GAE как ручка «смещение ↔ дисперсия»</h2>
+<p>GAE (Generalized Advantage Estimation) экспоненциально взвешивает TD-остатки будущего:</p>
+<div class="formula">Âₜ = Σₗ (γλ)ˡ · δₜ₊ₗ ,&nbsp;&nbsp; эквивалентно рекурсии Âₜ = δₜ + γλ · Âₜ₊₁</div>
+<p>При λ = 0 остаётся чистый TD-остаток, при λ = 1 — монте-карловская оценка; на практике λ держат в диапазоне 0,9–0,98. Эта ось — общая для всех методов курса: PPO платит отдельным критиком и GAE, GRPO отказывается от критика и берёт baseline средним по группе сэмплов.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Интерактив: эпизод из трёх токенов</h2>
+<p>Мини-эпизод: ответ из трёх токенов (t = 0, 1, 2), награда только на последнем шаге r = (0; 0; 1), критик на всех состояниях говорит V = 0,5, после последнего токена состояние терминальное (V = 0). Дисконт γ = 1 — стандарт для коротких ответов LLM: обесценивать поздние токены нет причины. Сглаживание λ = 0,5, значит γλ = 0,5.</p>
+<p><strong>Что заметить:</strong> TD-остатки ненулевые только у последнего токена, но через рекурсию кредит плавно «стекает» назад: Â убывает в 2 раза на каждый шаг в прошлое, тогда как монте-карло отдаёт первому токену сразу 0,5.</p>
+
+<table>
+<thead>
+<tr><th>t</th><th>rₜ</th><th>V(sₜ)</th><th>V(sₜ₊₁)</th><th>δₜ</th><th>Âₜ (GAE)</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>0,5</td><td>0,5</td>
+<td><span class="rv" data-step="3">0</span></td>
+<td><span class="rv" data-step="6"><strong>0,125</strong></span></td></tr>
+<tr><td>1</td><td>0</td><td>0,5</td><td>0,5</td>
+<td><span class="rv" data-step="2">0</span></td>
+<td><span class="rv" data-step="5"><strong>0,25</strong></span></td></tr>
+<tr><td>2</td><td>1</td><td>0,5</td><td>0</td>
+<td><span class="rv" data-step="1"><strong>0,5</strong></span></td>
+<td><span class="rv" data-step="4"><strong>0,5</strong></span></td></tr>
+</tbody>
+</table>
+
+<div class="controls">
+<button type="button" id="btnPrev">← Назад</button>
+<button type="button" id="btnNext">Далее →</button>
+<span class="counter" id="counter">Таблица заполнена целиком</span>
+</div>
+<p class="note">Без включённого JavaScript таблица показана сразу целиком; со скриптом строки открываются по одному — темп задаёте вы, автоматического переключения нет.</p>
+
+<div class="rv" data-step="1"><strong>Шаг 1.</strong> Идём справа налево: δ₂ = r₂ + γV(s₃) − V(s₂) = 1 + 1·0 − 0,5 = <strong>0,5</strong>. Только последний токен «увиден» TD-остатком: награда пришла именно здесь.</div>
+<div class="rv" data-step="2"><strong>Шаг 2.</strong> δ₁ = 0 + 1·0,5 − 0,5 = <strong>0</strong>: критик не заподозрил улучшения — промежуточная награды нет, а V следующего состояния такое же.</div>
+<div class="rv" data-step="3"><strong>Шаг 3.</strong> δ₀ = 0 + 1·0,5 − 0,5 = <strong>0</strong>. Итого вектор TD-остатков δ = (0; 0; 0,5).</div>
+<div class="rv" data-step="4"><strong>Шаг 4.</strong> Запускаем рекурсию GAE: Â₂ = δ₂ = <strong>0,5</strong>.</div>
+<div class="rv" data-step="5"><strong>Шаг 5.</strong> Â₁ = δ₁ + γλ·Â₂ = 0 + 0,5·0,5 = <strong>0,25</strong>.</div>
+<div class="rv" data-step="6"><strong>Шаг 6–7.</strong> Â₀ = δ₀ + γλ·Â₁ = 0 + 0,5·0,25 = <strong>0,125</strong>. Для сравнения: возврат G₀ = 1, монте-карловская оценка преимущества первого токена G₀ − V(s₀) = 1 − 0,5 = <strong>0,5</strong> — вчетверо больше GAE-оценки.</div>
+
+<div class="takeaway"><strong>Вывод.</strong> При малом λ мы доверяем критику и почти не кредитруем ранние токены; при λ → 1 кредит доходит до начала ответа, но вместе с шумом всей траектории. Крутя λ, вы выбираете точку на оси «смещение ошибок критика ↔ дисперсия выборки».</div>
+</div>
+
+<h2>Что с этим делают алгоритмы</h2>
+<p>Преимущество — «валюта» кредитования: среднее преимущество по политике всегда нулевое, поэтому оптимизация по Â не может накрутить себе уровень награды, только перераспределить вероятность между действиями. В реализациях Â перед подстановкой в лосс часто стандартизуют по батчу — это не теория, но без этого размер шага скачет вместе с масштабом наград. Симптом плохого критика в логах: advantage-оценки систематически одного знака на длинных участках ответа.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Мини-самопроверка</h2>
+<p>Коллега поставил в эксперименте λ = 0 и удивился: у первого токена длинного верного решения advantage почти нулевой, хотя ответ в итоге засчитан верно. Почему это ожидаемо и за что он расплачивается?</p>
+<details class="answer">
+<summary>Показать ответ</summary>
+<div class="answer-body">
+<p>При λ = 0 оценка Âₜ вырождается в TD-остаток δₜ, а у ранних токенов промежуточной награды нет и V следующего состояния почти равно текущему — остаток близок к нулю. Расплата — полная зависимость кредитования от точности критика: если критик реально не различает «хороший префикс» и «плохой», вклад ранних токенов просто исчезнет из градиента. Подняв λ ближе к 1, коллега вернёт кредит первым токенам, но заплатит за это дисперсией всей траектории.</p>
+</div>
+</details>
+</div>
+
+<h2>Разбор формул</h2>
+<p>Справочник по формулам этой страницы: формула, символы, смысл, границы применимости, типовые ошибки и (где есть) верифицированный числовой пример.</p>
+
+<details class="fblock">
+<summary><b>Функция преимущества и её нулевое среднее</b> — валюта кредитования токенов</summary>
+<div class="fb">
+<pre>A^π(s,a) = Q^π(s,a) − V^π(s)
+V^π(s) = 𝔼_{a ∼ π(·|s)}[ Q^π(s,a) ]
+𝔼_{a ∼ π}[ A^π(s,a) ] = 0</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>A^π(s,a)</code> — преимущество действия a в состоянии s при политике π: на сколько действие лучше среднего; скаляр любого знака</li>
+<li><code>Q^π(s,a)</code> — ценность пары «состояние–действие»</li>
+<li><code>V^π(s)</code> — ценность состояния; по определению равна среднему от Q по действиям, выбираемым политикой</li>
+<li><code>𝔼_{a ∼ π(·|s)}[·]</code> — ожидание по действию, выбранному из распределения политики в состоянии s</li>
+<li><code>π(·|s)</code> — распределение политики по всем действиям при данном состоянии</li>
+<li><code>= 0</code> (третья строка) — следствие линейности: среднее от (Q − среднее Q) по самому этому распределению равно нулю</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>A измеряет именно относительное качество действия: оптимизация по A не может «накрутить» себе уровень награды — только перераспределить вероятность между действиями внутри состояния. Это естественная валюта кредитования токенов: токен с A &gt; 0 лучше типичного продолжения из этого префикса, с A &lt; 0 — хуже.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>подставить определение V^π(s) = 𝔼_a[Q^π(s,a)] в 𝔼_a[A] = 𝔼_a[Q] − V = 0 — два хода.</p>
+<div class="fb-h">Границы применимости</div>
+<p>тождество верно для любой политики и любого состояния; на практике A неизвестна и заменяется оценками (TD-остаток, GAE), которые нулевого среднего уже не гарантируют, если критик смещён.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) думать, что A — это «хорошесть» токена вообще (она всегда относительна к состоянию и политике); (2) перепутать порядок вычитания: A = Q − V, а не V − Q; (3) переносить свойство нулевого среднего на шумные эмпирические оценки Â.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>TD-остаток</b> — одношаговая оценка преимущества через критика</summary>
+<div class="fb">
+<pre>δₜ = rₜ + γ · V^π(sₜ₊₁) − V^π(sₜ)
+𝔼[δₜ] = A^π(sₜ, aₜ)   (если критик точен)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>δₜ</code> — TD-остаток (temporal difference) шага t; скаляр любого знака, одношаговая оценка преимущества</li>
+<li><code>rₜ</code> — фактическая награда, полученная на шаге t</li>
+<li><code>γ</code> — дисконт (в генерации обычно 1)</li>
+<li><code>V^π(sₜ₊₁)</code> — ценность следующего состояния по текущему критику (ожидаемое продолжение после выбранного действия)</li>
+<li><code>V^π(sₜ)</code> — ценность текущего состояния по критику</li>
+<li><code>aₜ</code> — фактически выбранное действие (входит в A справа: δ оценивает именно его)</li>
+<li><code>𝔼[·]</code> — ожидание по переходу; равенство A достигается только при точном критике</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>неизвестные Q заменены оценкой следующего состояния через V: «что реально получил (rₜ) плюс обещание на будущее (γV(sₜ₊₁)) минус то, что обещали раньше (V(sₜ))». Если критик точен, ожидание остатка в точности равно преимуществу; если нет — ошибка критика входит в оценку прямо.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>δₜ &gt; 0 значит «жизнь после этого токена оказалась лучше, чем критик предсказывал»; δₜ &lt; 0 — хуже. Практический симптом в логах: плохо обученный критик даёт «зашумлённую» кривую V и advantage-оценки систематически одного знака на длинных участках ответа.</p>
+<div class="fb-h">Границы применимости</div>
+<p>мало дисперсенен, но смещён ошибками критика; несмещённость 𝔼[δₜ] = A^π требует точного V^π — недостижимо в LLM, где V аппроксимируется нейросетью.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) забыть γ перед V(sₜ₊₁) при γ ≠ 1; (2) интерпретировать δₜ как истинное преимущество, игнорируя смещение критика; (3) перепутать знаки: вычитать нужно V текущего, а не следующего состояния.</p>
+<div class="fb-h">Числовой пример</div>
+<p>нет верифицированного примера (в составе верифицированного примера GAE — журнал R1-01 — TD-остатки δ = (0; 0; 0,5) приведены в блоке GAE ниже).</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Несмещённость baseline</b> — почему из веса можно вычитать «что угодно про состояние»</summary>
+<div class="fb">
+<pre>𝔼_{a ∼ π_θ}[ b(s) · ∇_θ log π_θ(a | s) ]
+  = b(s) · Σ_a π_θ(a|s) · ∇_θ log π_θ(a|s)
+  = b(s) · ∇_θ Σ_a π_θ(a|s)
+  = b(s) · ∇_θ 1 = 0</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>b(s)</code> — baseline: любая функция состояния, НЕ зависящая от действия (типичный выбор b(s) ≈ V^π(s)); скаляр</li>
+<li><code>a</code> — действие, по которому берётся ожидание/сумма (для LLM — токен словаря)</li>
+<li><code>π_θ(a|s)</code> — вероятность действия a в состоянии s</li>
+<li><code>∇_θ log π_θ(a|s)</code> — градиент лог-вероятности действия</li>
+<li><code>Σ_a</code> — сумма по всем действиям из состояния s</li>
+<li><code>∇_θ 1 = 0</code> — градиент константы: сумма вероятностей всех действий тождественно равна 1 при любом θ</li>
+<li><code>= 0</code> — итог: вычитание b(s) из веса не меняет матожидание градиента</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>вычитание из возвратов любой функции состояния, не зависящей от действия, не смещает градиент, но снижает дисперсию оценки — особенно когда b(s) ≈ V^π(s). Это фундаментальный лицензионный документ для всех advantage-оценок: можно вычитать что угодно «про состояние», нельзя — «про действие».</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>ключевой ход — обратный трюку: Σ_a π·∇logπ = ∇Σ_a π = ∇1 = 0; вся цепочка — две перегруппировки и знание, что вероятности суммируются в 1.</p>
+<div class="fb-h">Границы применимости</div>
+<p>работает для b, не зависящего от действия a и (в строгой версии) от θ на данной выборке; если baseline построен с использованием самого действия (например, включает Q(s,a)), смещение появляется.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) взять baseline, зависящий от действия, и потерять несмещённость; (2) испугаться, что «мы меняем веса токенов», — меняется лишь центр отсчёта, матожидание градиента то же; (3) забыть, что дисперсия снижается сильно только при хорошем приближении b ≈ V^π.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Крайние оценщики преимущества: Монте-Карло и TD</b> — два полюса шкалы «смещение ↔ дисперсия»</summary>
+<div class="fb">
+<pre>Âₜ = Gₜ − V(sₜ)                                   (Монте-Карло)
+Âₜ = rₜ + γ · V(sₜ₊₁) − V(sₜ) ≡ δₜ               (TD-остаток)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>Âₜ</code> — оценка («э-хэт») преимущества на шаге t; скаляр любого знака</li>
+<li><code>Gₜ</code> — фактический возврат от шага t до конца данного сэмплированного эпизода (сумма будущих наград)</li>
+<li><code>V(sₜ)</code>, <code>V(sₜ₊₁)</code> — предсказания критика для текущего и следующего состояния</li>
+<li><code>rₜ</code> — награда шага t</li>
+<li><code>γ</code> — дисконт</li>
+<li><code>δₜ</code> — TD-остаток</li>
+<li><code>≡</code> — «тождественно равно»: TD-оценка есть ровно δₜ</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>два крайних способа оценить A по данным: MC использует фактический хвост траектории — несмещён, но чудовищно дисперсен (вся случайность хвоста внутри); TD использует бутстрэп критика — мало дисперсенен, но смещён ошибками критика. Между ними и строится вся шкала GAE.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>MC — «доиграть до конца и посчитать»; TD — «посмотреть один шаг и переложить остальное на критика». При точном критике оба несмещены; при приближённом — разные точки компромисса.</p>
+<div class="fb-h">Границы применимости</div>
+<p>MC-оценка требует полного эпизода и страдает, когда длина/содержание хвоста шумные; TD деградирует, когда критик плохо обучен (advantage систематически одного знака на длинных участках).</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) называть MC-оценку «смещённой из-за шума» — шум это дисперсия, не смещение; (2) считать TD-оценку несмещённой «потому что это матожидание» — смещение вносит именно ошибка аппроксимации V; (3) для разреженной конечной награды удивляться, что TD-остатки всех промежуточных шагов почти ничего не говорят об исходе.</p>
+<div class="fb-h">Числовой пример</div>
+<p>нет верифицированного примера отдельно; в верифицированном примере GAE (журнал R1-01) MC-преимущество первого токена = 0,5, см. блок GAE ниже.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>GAE (Generalized Advantage Estimation)</b> — экспоненциальное сглаживание TD-остатков</summary>
+<div class="fb">
+<pre>Âₜ^GAE(γ,λ) = Σ_{l=0..∞} (γλ)^l · δₜ₊ₗ
+Âₜ = δₜ + γλ · Âₜ₊₁                    (рекурсивная форма)
+δₜ = rₜ + γ · V(sₜ₊₁) − V(sₜ)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>Âₜ^GAE(γ,λ)</code> — обобщённая оценка преимущества на шаге t; скаляр любого знака</li>
+<li><code>l</code> — индекс удалённого TD-остатка, от 0 до ∞</li>
+<li><code>γ</code> — дисконт (в генерации обычно 1)</li>
+<li><code>λ</code> — параметр сглаживания GAE, λ ∈ [0, 1]; на практике λ ∈ [0,9; 0,98]</li>
+<li><code>(γλ)^l</code> — экспоненциально затухающий вес l-го остатка: произведение дисконта и λ в степени l</li>
+<li><code>δₜ₊ₗ</code> — TD-остаток, отстоящий от t на l шагов</li>
+<li><code>Âₜ₊₁</code> — оценка преимущества следующего шага (рекурсия идёт справа налево, от конца эпизода)</li>
+<li><code>rₜ</code>, <code>V(sₜ₊₁)</code>, <code>V(sₜ)</code> — компоненты TD-остатка</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>GAE делает экспоненциальное сглаживание между двумя крайними оценщиками: при λ = 0 остаётся чистый TD-остаток (мало шума, много смещения), при λ = 1 получается MC-оценка (нет смещения, много шума); промежуточное λ торгует смещение против дисперсии. Кредит за финальный успех «стекает» назад по токенам плавно, пропорционально (γλ)^l, а не обрушивается целиком на все токены сразу.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>на практике считают рекурсией Âₜ = δₜ + γλ·Âₜ₊₁, проходя эпизод от последнего токена к первому; это ось «смещение ↔ дисперсия», вдоль которой расходятся современные алгоритмы: PPO платит за критика и GAE, GRPO отказывается от критика и берёт baseline по группе, RLOO — leave-one-out.</p>
+<div class="fb-h">Границы применимости</div>
+<p>требует работающего критика (его ошибки входят в Â со смещением); при λ → 1 наследует весь шум траектории; в бесконечном горизонте сумма обрезается концом эпизода (для конечного ответа — естественно).</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) возводить в степень l отдельно γ и λ неверно — вес есть (γλ)^l целиком; (2) идти рекурсией слева направо вместо справа налево; (3) ставить λ = 0 «для стабильности» и терять кредитование ранних токенов почти полностью; (4) забыть стандартную в реализациях нормировку advantage по батчу.</p>
+<div class="fb-h">Числовой пример</div>
+<p>верифицированный (журнал R1-01): мини-эпизод из трёх токенов: награда r₃ = 1 на последнем шаге, остальные нули, γ = 1, критик везде говорит V = 0,5, λ = 0,5. Подтверждённые значения: δ = (0; 0; 0,5); Â = (0,125; 0,25; 0,5); MC-преимущество первого токена = 0,5. Второй метод сверки — явная свёртка Σ(γλ)^l·δ. Статус: OK. Интерпретация: MC отдаёт первому токену полный кредит 0,5 за успех всего ответа, GAE при λ = 0,5 плавно «стекает» кредитом к финальному токену, где он достоверен.</p>
+</div>
+</details>
+
+<footer>Учебная страница курса «Обучение с подкреплением для LLM», раздел 1. Числовые ключи виджета верифицированы двойным расчётом (журнал верификации, R1-01).</footer>
+</main>
+<script>
+(function(){
+  var wrap = document.querySelector('main');
+  wrap.classList.add('js');
+  var FIRST = 1, TOTAL = 6, cur = FIRST; // темп задаёт студент: автопереключений нет
+  var rvs = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+  var counter = document.getElementById('counter');
+  var prev = document.getElementById('btnPrev');
+  var next = document.getElementById('btnNext');
+  function render(){
+    rvs.forEach(function(el){
+      var s = parseInt(el.getAttribute('data-step'), 10);
+      el.classList.toggle('shown', s <= cur);
+      el.classList.toggle('hl', s === cur);
+    });
+    counter.textContent = 'Шаг ' + cur + ' из ' + TOTAL;
+    prev.disabled = (cur === FIRST);
+    next.disabled = (cur === TOTAL);
+  }
+  prev.addEventListener('click', function(){ if (cur > FIRST){ cur--; render(); } });
+  next.addEventListener('click', function(){ if (cur < TOTAL){ cur++; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bradley–Terry: модель наград из сравнений</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.62;
+}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.22;font-weight:700}
+h1{font-size:31px;margin:0 0 10px}
+h2{font-size:22px;margin:34px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:#2c3a5c;margin-bottom:18px}
+.muted{color:var(--muted)}
+code,.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em}
+.formula{
+  background:#fff;border-left:4px solid var(--reward);padding:12px 14px;
+  margin:0 0 16px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:15.5px;
+}
+.track{display:block;width:100%;height:auto;margin:2px 0 26px}
+table{border-collapse:collapse;width:100%;margin:6px 0 18px;background:#fff;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:8px 9px;text-align:left}
+th{background:#efece4;font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 16px;margin:18px 0}
+.widget-title{font-family:Georgia,serif;font-size:19px;margin:0 0 12px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;height:28px;accent-color:var(--accent);cursor:pointer}
+input[type=range]:focus-visible,button:focus-visible,summary:focus,a:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-2px}
+.pairs{display:grid;gap:10px;margin:14px 0}
+.pair{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf7}
+.pair .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:15px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.ok{border-color:var(--accent);color:#0e6f6d}
+.bad{border-color:var(--reward);color:#8a5c11}
+.bar{position:relative;height:10px;background:#eceae3;border-radius:5px;margin:9px 0 4px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--reward);border-radius:5px;display:block}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf7}
+.stat b{display:block;font-size:24px;font-family:Georgia,serif}
+.stat span{font-size:13.5px;color:var(--muted)}
+.note{border-left:4px solid var(--accent);background:#fff;padding:12px 14px;margin:14px 0 0}
+.note b{color:#0e6f6d}
+.check{border-top:2px solid var(--line);margin-top:38px;padding-top:20px}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0;margin-top:12px}
+summary{
+  cursor:pointer;list-style:none;padding:11px 14px;font-weight:600;color:#0e6f6d;
+  border:1px solid var(--accent);border-radius:8px;background:#f2fbfa;display:inline-block;margin:12px 14px;
+}
+summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:0}
+details .ans{padding:0 16px 14px}
+.q{font-weight:600}
+footer{margin-top:40px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:420px){
+  body{font-size:16px} h1{font-size:25px} .lead{font-size:17px} main{padding:20px 12px 56px}
+  table{font-size:14px} th,td{padding:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition:none!important}
+}
+/* ── Разбор формул ─────────────────────────────── */
+.fsec{border-top:2px solid var(--line);margin-top:38px;padding-top:4px}
+.fblock{background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+.fblock > summary{cursor:pointer;list-style:none;display:block;margin:0;padding:12px 16px;
+  background:#fbfaf7;border:0;border-radius:0;color:var(--ink);font-weight:400;font-size:16px}
+.fblock > summary b{font-family:Georgia,"Times New Roman",serif;color:#0e6f6d}
+.fblock > summary .fb-cap{color:var(--muted)}
+.fblock > summary::-webkit-details-marker{display:none}
+.fblock > summary::before{content:"\25B8\00A0";color:var(--accent)}
+.fblock[open] > summary::before{content:"\25BE\00A0"}
+.fblock > summary:hover{background:#f2fbfa}
+.fblock > summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock .fb-body{padding:2px 16px 14px;border-top:1px dashed var(--line)}
+.fblock pre{background:#f7f5f0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;
+  line-height:1.5;margin:12px 0}
+.fblock .fb-lb{font-size:13px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+  color:#0e6f6d;margin:12px 0 2px}
+.fblock .fb-t{color:#0e6f6d}
+.fblock ul{margin:2px 0 12px;padding-left:20px}
+.fblock li{margin:3px 0;font-size:15px}
+.fblock p{font-size:15.5px;margin:0 0 10px}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/04-rlhf/4.3.html">← К уроку 4.3</a>
+<main>
+
+<h1>Bradley–Terry: модель наград из сравнений</h1>
+<p class="lead">RM умеет выдавать скаляр, а человек — только «этот лучше». Задача обучения: построить шкалу чисел, разности которой объясняют человеческие вердикты. Разберём, что именно штрафует лосс и почему шкала некалибрована по определению.</p>
+
+<svg class="track" viewBox="0 0 640 46" role="img" aria-label="Трек rollout раздела: разметка сравнений, обучение Bradley–Terry, скалярная награда, PPO, контроль переоптимизации. Активен второй этап.">
+  <line x1="30" y1="23" x2="610" y2="23" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="175" cy="23" r="12" fill="#1ab3b0"/>
+  <circle cx="320" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="465" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="610" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <text x="30" y="45" text-anchor="middle" font-size="11" fill="#6b7280">сравнения</text>
+  <text x="175" y="45" text-anchor="middle" font-size="11" fill="#16213e">Bradley–Terry</text>
+  <text x="320" y="45" text-anchor="middle" font-size="11" fill="#6b7280">скаляр r</text>
+  <text x="465" y="45" text-anchor="middle" font-size="11" fill="#6b7280">PPO</text>
+  <text x="610" y="45" text-anchor="middle" font-size="11" fill="#6b7280">контроль</text>
+</svg>
+
+<h2>Разница наград — это log-odds человеческого «лучше»</h2>
+<p>Модель Bradley–Terry постулирует одну связь между шкалой и метками:</p>
+<div class="formula">P(y<sub>w</sub> ≻ y<sub>l</sub>) = σ( r(x, y<sub>w</sub>) − r(x, y<sub>l</sub>) )</div>
+<p>Если RM выставила предпочтённому ответу <span class="num">r<sub>w</sub></span>, а отвергнутому <span class="num">r<sub>l</sub></span>, то разность <span class="num">Δ = r<sub>w</sub> − r<sub>l</sub></span> трактуется как логарифм шансов того, что аннотатор снова выберет <span class="num">y<sub>w</sub></span>. Отсюда два практических следствия. Δ = 0 — модель утверждает «различий нет», вероятность ровно 0,5. Δ = 2 — это σ(2) ≈ 0,88, то есть почти та же область, где лежит реальный уровень согласия людей (~73%): RM, обученная до Δ ≈ 1,5–2, уже упирается в шум разметки и «выжимать» уверенность дальше бессмысленно.</p>
+
+<h2>Лосс штрафует не ошибку, а самоуверенность</h2>
+<p>Обучение идёт по логистическому («брадли-терри») лоссу — минимуму отрицательного лог-правдоподобия меток:</p>
+<div class="formula">loss(θ) = −𝔼<sub>(x,y<sub>w</sub>,y<sub>l</sub>)∼D</sub> [ log σ( r<sub>θ</sub>(x, y<sub>w</sub>) − r<sub>θ</sub>(x, y<sub>l</sub>) ) ]</div>
+<p>Важно, как устроен этот штраф по форме: он монотонно убывает по Δ, но <em>не</em> ограничен сверху. Правильный ответ с маленькой разницей стоит около 0,69; правильный с большой разницей — почти ноль; а вот <strong>неправильный</strong> ответ с большой разницей стоит дороже каждого предыдущего примера вместе взятого. Одна самоуверенная инверсия перевешивает десятки корректных пар — поэтому лосс так чувствителен к мусорным меткам и к смещениям вроде «длиннее ⇒ лучше».</p>
+
+<table>
+  <caption class="muted" style="text-align:left;padding-bottom:6px">Шкала штрафа: во что обходится конкретная разность</caption>
+  <thead><tr><th>Δ = r<sub>w</sub> − r<sub>l</sub></th><th>σ(Δ)</th><th>−log σ(Δ)</th><th>комментарий</th></tr></thead>
+  <tbody>
+    <tr><td class="n">−2,0</td><td class="n">0,12</td><td class="n">2,127</td><td>инверсия с большой уверенностью</td></tr>
+    <tr><td class="n">−0,4</td><td class="n">0,40</td><td class="n">0,913</td><td>ошиблись «немного»</td></tr>
+    <tr><td class="n">0,0</td><td class="n">0,50</td><td class="n">0,693</td><td>«не различаю»</td></tr>
+    <tr><td class="n">0,9</td><td class="n">0,71</td><td class="n">0,341</td><td>умеренная уверенность</td></tr>
+    <tr><td class="n">1,5</td><td class="n">0,82</td><td class="n">0,201</td><td>почти потолок согласия людей</td></tr>
+  </tbody>
+</table>
+
+<h2>Интерактив: что делает «раздувание шкалы»</h2>
+<p>Ниже — три пары из рабочего примера раздела: RM выставила свои рейтинги, два вердикта угаданы, один инвертирован (accuracy 2/3). Ползунок применяет <strong>общий множитель λ ко всем рейтингам</strong> — это мысленный эксперимент «что если RM станет увереннее в той же последовательности, не поменяв ни одного вердикта?» Порядок ответов при этом не меняется вообще.</p>
+
+<div class="card">
+  <p class="widget-title">Масштаб шкалы рейтинга RM</p>
+  <label for="lam">Общий множитель рейтингов λ = <span id="lamval" class="num">1,00</span></label>
+  <input type="range" id="lam" min="0.2" max="4" step="0.05" value="1"
+         aria-describedby="lamhint" aria-valuetext="λ = 1,00">
+  <div class="scale" id="lamhint"><span>0,2 — смазана</span><span>1,0 — базовая шкала</span><span>4,0 — раздута</span></div>
+
+  <div class="pairs" id="pairs">
+    <!-- стартовые значения вписаны в HTML: работают и без JS -->
+    <div class="pair" data-d="0.9">
+      <div class="hd"><strong>Пара 1</strong> <span class="badge ok">вердикт угадан</span>
+        <span class="muted">ответ A (по делу) ≻ ответ B (уклончивый)</span></div>
+      <div class="bar"><i style="left:50%;width:22.5%"></i></div>
+      <div class="muted num">r<sub>w</sub> = 1,20 · r<sub>l</sub> = 0,30 · Δ = 0,90 · лосс 0,341</div>
+    </div>
+    <div class="pair" data-d="1.5">
+      <div class="hd"><strong>Пара 2</strong> <span class="badge ok">вердикт угадан</span>
+        <span class="muted">ответ A (полный) ≻ ответ B (обрывочный)</span></div>
+      <div class="bar"><i style="left:50%;width:37.5%"></i></div>
+      <div class="muted num">r<sub>w</sub> = 2,00 · r<sub>l</sub> = 0,50 · Δ = 1,50 · лосс 0,201</div>
+    </div>
+    <div class="pair" data-d="-0.4">
+      <div class="hd"><strong>Пара 3</strong> <span class="badge bad">вердикт инвертирован</span>
+        <span class="muted">RM предпочла короткий ответ длинному по существу</span></div>
+      <div class="bar"><i style="right:50%;width:10%"></i></div>
+      <div class="muted num">r<sub>w</sub> = −0,20 · r<sub>l</sub> = 0,20 · Δ = −0,40 · лосс 0,913</div>
+    </div>
+  </div>
+
+  <div class="out" aria-live="polite">
+    <div class="stat"><b id="mean">0,485</b><span>средний лосс −log σ(Δ)</span></div>
+    <div class="stat"><b id="acc">2 / 3</b><span>accuracy по вердиктам</span></div>
+    <div class="stat"><b id="worst">0,913</b><span>вклад ошибочной пары</span></div>
+  </div>
+</div>
+
+<div class="note">
+  <p style="margin:0 0 8px"><b>Что заметить.</b> До λ ≈ 1,7 средний лосс ещё чуть снижается — градиент «съедает» оставшуюся неуверенность. Но уже при λ = 2,0 он возвращается к 0,458, при λ = 3,0 даёт 0,513, а при λ = 4,0 — 0,604, то есть хуже базовой точки. Весь рост создаёт одна-единственная ошибочная пара: её вклад летит с 0,913 до 1,784. Два правильных вердикта этого не компенсируют.</p>
+  <p style="margin:0"><b>Вывод.</b> Accuracy по парам вообще не реагирует на масштаб — она видит только порядок. Лосс реагирует, и реагирует асимметрично: уверенность наказывается только тогда, когда она неверна. Поэтому «низкий BT-лосс» сам по себе не доказательство хорошего вкуса RM: его можно получить и честным калиброванным σ(Δ)≈0,75, и раздутой шкалой, которая дорого заплатила за пару ошибок. Сравнивать между собой имеет смысл только модели на одном масштабе — а это ровно та причина, по которой награду перед RL нормализуют.</p>
+</div>
+
+<h2>Абсолютные значения не существуют — есть только разности</h2>
+<p>Лосс зависит исключительно от разностей <span class="num">r<sub>w</sub> − r<sub>l</sub></span>: прибавьте к всем наградам константу c — предсказания и оптимум не изменятся. Степень свободы и убирают нормализацией: награду сдвигают так, чтобы средний балл эталонных демонстраций стал нулём. Отсюда инженерное правило, которое экономит недели отладки: <strong>число, выставленное RM, не имеет смысла ни в каком другом прогоне</strong>. Пересобрали датасет предпочтений — шкала уехала; сменили чекпойнт RM — уехала снова. Мониторить можно разности, порядок и корреляцию с внешним качеством, но не «среднюю награду модели» как абсолют.</p>
+
+<div class="check">
+  <h2>Мини-самопроверка</h2>
+  <p class="q">Команда обучила новую RM и хвастается: «средний балл хороших ответов вырос с 0,4 до 3,1 — модель стала заметно лучше различать качество». Какой единственный замер по этому же датасету мгновенно проверяет или разрушает это утверждение, и почему?</p>
+  <details>
+    <summary>Показать ответ</summary>
+    <div class="ans">
+      <p>Добавить ко всем наградам константу +2,7 — и убедиться, что и BT-лосс, и accuracy по парам, и весь дальнейший PPO не изменятся: лосс зависит только от разностей <span class="num">r<sub>w</sub> − r<sub>l</sub></span>, а не от уровня шкалы. Значит рост среднего балла — артефакт сдвига, а не признак качества. Настоящее сравнение двух RM делается по accuracy / валидационному BT-лоссу на одинаковых парах и, главное, по качеству политики после RL на независимой оценке — потому что даже равный валидационный лосс не гарантирует одинаковой устойчивости к переоптимизации.</p>
+    </div>
+  </details>
+</div>
+
+<div class="fsec">
+<h2>Разбор формул</h2>
+<p class="muted">Полные разборы четырёх формул темы: вероятностная модель Брэдли–Терри, BT-лосс обучения RM, инвариантность к сдвигу и нормализация награды, потолок точности RM по согласованности аннотаторов. Формулы записаны обычным текстом; числа примеров дословно из журнала верификации.</p>
+<details class="fblock">
+<summary><b>Модель предпочтений Bradley–Terry (вероятностная форма)</b> — <span class="fb-cap">лог-odds человеческого «лучше» — единственный мост между меткой разметчика и непрерывной целевой функцией</span></summary>
+<div class="fb-body">
+<pre>P(y_w ≻ y_l | x) = σ( r(x, y_w) − r(x, y_l) ),   σ(t) = 1 / (1 + e^(−t))</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>y_w — предпочтённый аннотатором ответ (winner), последовательность токенов</li>
+<li>y_l — отвергнутый ответ (loser), последовательность токенов</li>
+<li>x — промпт, общий для обоих ответов</li>
+<li>r(x, y) — скалярная награда модели наград; вещественное число, шкала некалибрована</li>
+<li>≻ — отношение «человек выбрал вместо»</li>
+<li>σ(t) — сигмоида, отображает разность наград в вероятность (0; 1); t — аргумент сигмоиды, здесь: разность наград пары</li></ul>
+<p><b class="fb-t">Смысл.</b> Разница скалярных наград трактуется как log-odds человеческого предпочтения: если RM выставила y_w на 2 балла выше y_l, вероятность, что человек выберет y_w, равна σ(2) ≈ 0,88. Вся дальнейшая RM-машинерия стоит на этом допущении. Из аксиом Брэдли–Терри (регулярность, транзитивность вероятностей) следует единственная форма P = σ(разность); переход к логарифму даёт логистический лосс следующего блока.</p>
+<p><b class="fb-t">Границы применимости.</b> Предпочтения должны быть стохастически транзитивны; при противоречивых метках одного промпта модель усредняет вкусы, а не выявляет «истинный порядок». На парадоксах голосований (циклы A≻B≻C≻A) допущение проседает.</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) интерпретировать r как калиброванную «полезность в абсолютных единицах» — шкала определена с точностью до монотонного сдвига; (2) путать P(предпочтения) с P(качества): σ(r_w−r_l) — предсказание выбора разметчика, включая его смещения.</p>
+<p><b class="fb-t">Числовой пример.</b> верифицированного числового примера нет — числовые ключи раздела относятся к лоссу и KL (блоки ниже).</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Логистический брадли-терри лосс обучения RM</b> — <span class="fb-cap">формула (1) InstructGPT: штрафует не ошибка, а самоуверенная инверсия</span></summary>
+<div class="fb-body">
+<pre>loss(θ) = − 𝔼_(x, y_w, y_l)∼D [ log σ( r_θ(x, y_w) − r_θ(x, y_l) ) ]</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>θ — веса RM (трансформер со снятым unembedding-слоем и скалярной головой)</li>
+<li>𝔼_D[...] — среднее по обучающим тройкам (x, y_w, y_l) из датасета предпочтений D</li>
+<li>r_θ(x, y) — скалярный выход RM на паре; вещественное число</li>
+<li>y_w, y_l — предпочтённый и отвергнутый ответы одной пары</li>
+<li>σ — сигмоида; log — натуральный логарифм</li>
+<li>знак − перед 𝔼 — перевод правдоподобия в отрицательное лог-правдоподобие (минимизируем)</li></ul>
+<p><b class="fb-t">Смысл.</b> Максимум правдоподобия меток предпочтения под моделью Брэдли–Терри: лосс штрафует пару пропорционально тому, насколько уверенно RM поставила победителя НИЖЕ проигравшего. При правильной сортировке с большим отрывом лосс → 0; при инверсии растёт почти линейно по величине заблуждения. Это обычный логистический лосс бинарной классификации над признаком «разность наград»; эквивалентная вычислительно устойчивая форма: −log σ(Δ) = softplus(−Δ) = log(1 + e^Δ).</p>
+<p><b class="fb-t">Границы применимости.</b> Работает, пока метки отражают единое «усреднённое» предпочтение; при гетерогенных аннотаторах сходится к смеси вкусов. Глобальный минимум по бесконечным данным недостижим из-за шума разметки — практический потолок точности задан согласием людей (см. последний блок).</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) подавать все C(K,2) пар одного промпта независимыми примерами — RM переобучается за эпоху (в InstructGPT пары одного промпта идут одним батч-элементом); (2) сравнивать значения лосса между прогонами с разными нормировками наград; (3) ждать accuracy 100% — при согласованности ~73% это признак переобучения под шум.</p>
+<p><b class="fb-t">Числовой пример.</b> (s2-s1) Награды RM на трёх парах (предпочтённый, отвергнутый): (1,8; 0,3), (0,5; 0,9), (−0,2; −1,1). Разности Δ = (+1,5; −0,4; +0,9); вклады −log σ(Δ) = 0,201; 0,913; 0,341; средний лосс ≈ 0,485, accuracy правильно упорядоченных пар = 2/3 ≈ 0,667. Сверка вторым методом (softplus) совпала до 1e-12.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Инвариантность к сдвигу и нормализация награды</b> — <span class="fb-cap">почему абсолютные значения RM несопоставимы между прогонами</span></summary>
+<div class="fb-body">
+<pre>r'(x, y) = r(x, y) − μ_D ,   μ_D = среднее r по эталонным демонстрациям</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>μ_D — выборочное среднее награды RM по эталонным SFT-демонстрациям</li>
+<li>r' — нормализованная награда, подаваемая в PPO</li></ul>
+<p><b class="fb-t">Смысл.</b> Лосс зависит только от разностей r(x,y_w) − r(x,y_l), поэтому добавление константы ко всем наградам не меняет ни RM, ни её предсказаний. Степень свободы фиксируется соглашением: средний балл эталонных демонстраций приводится к нулю. Тогда положительная награда означает «лучше типичного хорошего ответа», отрицательная — «хуже», и KL-штраф сопоставим по масштабу с полезной наградой. На практике μ_D оценивают на валидационных демонстрациях и вычитают из всех выходов RM.</p>
+<p><b class="fb-t">Границы применимости.</b> Нормировка фиксирует лишь сдвиг, не масштаб: разные прогоны дают разные «вольт на единицу качества», поэтому кривые награды разных прогонов несопоставимы напрямую. Абсолютные значения RM после нормализации некалиброваны — смысл имеют только разности и порядок.</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) сравнивать абсолютные значения награды двух RM или двух прогонов; (2) забыть нормализацию — тогда постоянный offset RM работает как скрытый бонус за длину/формат и искажает баланс с KL-членом.</p>
+<p><b class="fb-t">Числовой пример.</b> верифицированного числового примера нет.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Потолок точности RM по согласованности аннотаторов</b> — <span class="fb-cap">72,6% согласия людей — не баг RM, а зеркало данных</span></summary>
+<div class="fb-body">
+<pre>acc(RM*) ≈ c_чел ,   c_чел — межаннотаторское согласие на том же распределении</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>acc(RM*) — точность RM, идеально воспроизводящей метки</li>
+<li>c_чел — доля случаев, когда два независимых аннотатора выбирают один ответ</li></ul>
+<p><b class="fb-t">Смысл.</b> Если люди согласны в 72,6% случаев, RM, выучившая «средное человеческое мнение», физически не может стабильно превосходить ~73% на том же распределении: оставшиеся метки — шум или плюральность вкусов. Точность RM 70–77% — не баг, а зеркало данных. Резкое расхождение RM с majority-меткой сильнее уровня согласия — сигнал искать смещение (например length bias), а не «сверхчеловеческий вкус».</p>
+<p><b class="fb-t">Границы применимости.</b> Равенство — эвристика: RM может превзойти средний уровень согласия, если выучит систематическую структуру, которую отдельные аннотаторы игнорируют; но превзойти согласованность на шумных предметах нельзя.</p>
+<p><b class="fb-t">Типовые ошибки.</b> требовать от RM accuracy 95% и «дообучать» её до переобучения на шум; радоваться supermajority-точности без проверки, не выучила ли RM длину.</p>
+<p><b class="fb-t">Числовой пример.</b> числа InstructGPT: подрядчики 72,6±1,5%, независимые held-out 77,3±1,3%; суммаризационный RLHF Stiennon et al.: 73±4% (цитаты из статей, отдельного расчёта нет).</p>
+</div>
+</details>
+</div>
+
+<footer>
+  Раздел 2 дисциплины «Обучение с подкреплением для LLM». Числа виджета сверены с журналом верификации: BT-лосс ≈ 0,4852, accuracy = 2/3 (пара OK / OK / инверсия). Источник формулировок модели: Ouyang et al. 2022, arXiv:2203.02155, формула (1).
+</footer>
+
+<script>
+(function(){
+  var BASE=[0.9,1.5,-0.4];               // разности рейтингов базовой шкалы
+  var RWL=[[1.2,0.3],[2.0,0.5],[-0.2,0.2]];
+  var rows=document.querySelectorAll('#pairs .pair');
+  var lam=document.getElementById('lam'), lamval=document.getElementById('lamval');
+  var meanEl=document.getElementById('mean'), worstEl=document.getElementById('worst');
+  function sp(x){ return Math.log1p(Math.exp(-x)); }          // -log σ(x)
+  function f(v,n){ return v.toFixed(n===undefined?3:n).replace('.',','); }
+  function render(){
+    var L=parseFloat(lam.value), sum=0, worst=0;
+    lamval.textContent=f(L,2);
+    lam.setAttribute('aria-valuetext','λ = '+f(L,2));
+    for(var i=0;i<rows.length;i++){
+      var d=BASE[i]*L, l=sp(d);
+      sum+=l; if(l>worst) worst=l;
+      var rw=RWL[i][0]*L, rl=RWL[i][1]*L;
+      var meta=rows[i].querySelector('.muted.num');
+      meta.innerHTML='r<sub>w</sub> = '+f(rw,2)+' · r<sub>l</sub> = '+f(rl,2)+
+                     ' · Δ = '+f(d,2)+' · лосс '+f(l,3);
+      var bar=rows[i].querySelector('.bar i'), w=Math.min(Math.abs(d)/2*50,50);
+      bar.style.width=w+'%';
+      if(d>=0){ bar.style.left='50%'; bar.style.right='auto'; }
+      else { bar.style.right='50%'; bar.style.left='auto'; }
+    }
+    meanEl.textContent=f(sum/rows.length,3);
+    worstEl.textContent=f(worst,3);
+  }
+  lam.addEventListener('input',render);
+})();
+</script>
+</main>
+</body>
+</html>

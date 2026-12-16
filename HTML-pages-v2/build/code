@@ -1,0 +1,255 @@
+﻿# Вероятность ответа. B — строки, T — позиции, V — словарь.
+def logp(z, ids, mask):
+    # [B,T-1,V] → [B,T-1,1] → [B,T-1]
+    lp = z[:, :-1].log_softmax(-1)
+    target = ids[:, 1:, None]
+    return lp.gather(-1, target).squeeze(-1) * mask[:, 1:]
+
+z = torch.zeros(1,3,2, requires_grad=True)
+lp = logp(z, torch.tensor([[0,1,1]]), torch.tensor([[0,1,1]]))
+assert torch.allclose(lp.sum().exp(), torch.tensor(.25))
+(-lp.sum()).backward()
+assert z.grad[:, -1].abs().sum()==0
+print(lp, z.grad)
+@@
+# Бинарная политика. Действие 1 получает единицу.
+z = torch.tensor(0., requires_grad=True)
+opt = torch.optim.SGD([z], lr=.4)
+for step in range(40):
+    dist = torch.distributions.Bernoulli(logits=z)
+    a = dist.sample((64,))  # 64 независимых ответа
+    advantage = a - dist.probs.detach()
+    loss = -(dist.log_prob(a)*advantage).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+assert z.sigmoid()>.85
+print('p(success)', z.sigmoid().item())
+@@
+# Последняя ось — время. V содержит дополнительный bootstrap.
+@torch.no_grad()
+def gae(r, v, done, gamma=1., lam=.9):
+    carry = 0.
+    out = torch.zeros_like(r)
+    for t in reversed(range(r.size(-1))):
+        g = gamma*(1.-done[...,t])
+        delta = r[...,t]+g*v[...,t+1]-v[...,t]
+        carry = delta+g*lam*carry
+        out[...,t] = carry
+    return out
+
+v = torch.full((4,),.5,requires_grad=True)
+a = gae(torch.tensor([0.,0.,1.]), v, torch.tensor([0.,0.,1.]))
+assert torch.allclose(a,torch.tensor([.405,.45,.5]))
+target = (v[:-1]+a).detach()
+logits = torch.zeros(3,2,requires_grad=True)
+loss = -(logits.log_softmax(-1)[:,1]*a).mean()+.5*(v[:-1]-target).square().mean()
+loss.backward()
+print(a, v.grad, logits.grad)
+@@
+# Один rollout, четыре эпохи. Среда завершает эпизод после действия.
+def surrogate(logp, old, a, eps=.2):
+    w = (logp-old).exp()
+    return torch.minimum(w*a, w.clamp(1-eps,1+eps)*a)
+
+z = torch.tensor(0., requires_grad=True)
+v = torch.tensor(.5, requires_grad=True)
+opt = torch.optim.SGD([z,v],lr=.8)
+with torch.no_grad():
+    behavior = torch.distributions.Bernoulli(logits=z.clone())
+    action = behavior.sample((128,))
+    old = behavior.log_prob(action)
+    returns = action - .05*(old-math.log(.5))
+    a = returns-v
+for epoch in range(4):
+    pi = torch.distributions.Bernoulli(logits=z)
+    lp = pi.log_prob(action)
+    value_loss = (v-returns).square().mean()
+    loss = -surrogate(lp,old,a).mean()+.5*value_loss-.01*pi.entropy()
+    opt.zero_grad()
+    loss.backward()
+    with torch.no_grad():
+        # Все метрики относятся к одной политике до шага.
+        assert pi.entropy().item() <= math.log(2)+1e-6
+        kl = torch.distributions.kl_divergence(behavior,pi)
+        clip = ((lp-old).exp().sub(1).abs()>.2).float().mean()
+        ev = 1-(returns-v).var()/returns.var()
+        print(epoch, float(kl), float(clip), float(pi.entropy()), float(value_loss),float(ev))
+    opt.step()
+assert z.item()>0
+assert torch.allclose(surrogate(torch.tensor([1.5]).log(),torch.zeros(1),torch.ones(1)),torch.tensor([1.2]))
+@@
+# Четыре сравнения, три голоса за первый текст.
+scores = torch.zeros(2,requires_grad=True)
+pairs = torch.tensor([[0,1],[0,1],[0,1],[1,0]])
+opt = torch.optim.SGD([scores],lr=.5)
+for _ in range(60):
+    chosen, rejected = scores[pairs].unbind(1)
+    loss = -F.logsigmoid(chosen-rejected).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+p = (scores[0]-scores[1]).sigmoid()
+assert abs(p.item()-.75)<1e-4
+print(scores,p)
+@@
+# Строки идут парами chosen, rejected. Вход — только позиции ответа.
+def sequence(z, ids, mask):
+    lp = z.log_softmax(-1).gather(-1,ids[...,None]).squeeze(-1)
+    return (lp*mask).sum(-1)
+def dpo(lp, ref, beta):
+    winner, loser = (lp-ref.detach()).reshape(-1,2).unbind(-1)
+    return -F.logsigmoid(beta*(winner-loser)).mean()
+
+z = torch.zeros(2,2,2,requires_grad=True)
+ids = torch.tensor([[1,1],[0,1]])
+mask = torch.tensor([[1,1],[1,0]])
+lp = sequence(z,ids,mask)
+ref = lp.detach().clone()
+loss = dpo(lp, ref, .2)
+loss.backward()
+assert abs(loss.item()-math.log(2))<1e-6
+assert z.grad[1,1].abs().sum()==0
+assert torch.autograd.gradcheck(lambda x:dpo(x,ref.double(),.2),(lp.detach().double().requires_grad_(),))
+print(loss.item(), z.grad)
+@@
+# Два запроса, G=4, два токена. Классическая редукция по ответам.
+def grpo(lp, old, ref, rewards, mask, beta=.04):
+    # [B,G] → [B,G,1], population std
+    a = (rewards-rewards.mean(1,keepdim=True))/(rewards.std(1,correction=0,keepdim=True)+1e-8)
+    a = a.detach().unsqueeze(-1)
+    w = (lp-old.detach()).exp()
+    gain = torch.minimum(w*a,w.clamp(.8,1.2)*a)
+    d = ref.detach()-lp
+    kl = d.expm1()-d
+    lengths = mask.sum(-1)
+    if (lengths==0).any():
+        raise ValueError('empty response')
+    return -(((gain-beta*kl)*mask).sum(-1)/lengths).mean()
+
+r = torch.tensor([[1.,0,0,1],[1.,1,1,1]])
+z = torch.zeros(2,4,2,2,requires_grad=True)
+ids = torch.randint(0,2,(2,4,2,1))
+lp = z.log_softmax(-1).gather(-1,ids).squeeze(-1)
+m = torch.ones_like(lp)
+m[0,0,1]=0
+loss = grpo(lp,lp.detach(),lp.detach(),r,m)
+loss.backward()
+assert z.grad[1].abs().sum()==0 and z.grad[0].abs().sum()>0
+assert z.grad[0,0,1].abs().sum()==0
+print(loss.item(),z.grad.norm())
+@@
+# Два метода на общих задачах. Парный bootstrap и точный тест.
+a = torch.tensor([1.,0,0,0,1,0,1,0])
+b = torch.tensor([1.,1,1,0,0,1,1,1])
+d = b-a
+idx = torch.randint(len(d),(10000,len(d)))
+ci = d[idx].mean(1).quantile(torch.tensor([.025,.975]))
+n = int((d!=0).sum())
+k = min(int((d>0).sum()),int((d<0).sum()))
+p = min(1.,2*sum(math.comb(n,i) for i in range(k+1))/2**n)
+assert p==.375
+print('Delta, CI, p',d.mean(),ci,p)
+# pass@2 при 3 успехах из 8
+print(1-math.comb(5,2)/math.comb(8,2))
+@@
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)<1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA>AB и BB>BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        'exact': -(lp.sum(1).exp()*reward).sum(),
+        'reinforce': -(prob*adv[:,0]*lp.sum(1)).sum(),
+        'ppo': -(prob*gain(adv).sum(1)).sum(),
+        'dpo': -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        'grpo': -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, 'J after step',-objectives(new)['exact'].item())
+assert torch.allclose(grads['exact'],grads['reinforce'])
+assert torch.allclose(grads['exact'],grads['ppo'])
+
+@@
+# Небольшая авторегрессионная модель. На CUDA выбирается GPU.
+# Для каждого запроса верный ответ копирует его последний бит.
+# Отложенные контексты имеют другие первые два токена.
+import copy
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+class TinyLM(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.token = torch.nn.Embedding(6,32)
+        self.pos = torch.nn.Embedding(3,32)
+        self.block = torch.nn.TransformerEncoderLayer(
+            32,4,64,dropout=0.,batch_first=True)
+        self.out = torch.nn.Linear(32,6)
+    def forward(self,x):
+        t = torch.arange(x.size(1),device=x.device)
+        h = self.token(x)+self.pos(t)
+        causal = t[None,:]>t[:,None]
+        return self.out(self.block(h,src_mask=causal))[:,-1].log_softmax(-1)
+
+model = TinyLM().to(device)
+p = torch.cartesian_prod(torch.arange(2,6),torch.arange(2,6),torch.arange(2)).to(device)
+train = p[p[:,0]!=p[:,1]]
+test = p[p[:,0]==p[:,1]]
+y = train[:,-1]
+opt = torch.optim.AdamW(model.parameters(),lr=.002)
+# Демонстрации с систематическим шумом части меток.
+for step in range(12):
+    labels = torch.where(train[:,0]==2,1-y,y)
+    loss = F.nll_loss(model(train),labels)
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+ref = copy.deepcopy(model).eval().requires_grad_(False)
+def margin(m):
+    lp = m(train)
+    rows = torch.arange(len(y),device=device)
+    return lp[rows,y]-lp[rows,1-y]
+baseline = margin(ref)
+opt = torch.optim.AdamW(model.parameters(),lr=.0005)
+for step in range(12):
+    loss = -F.logsigmoid(.2*(margin(model)-baseline)).mean()
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+assert torch.isfinite(loss) and all(t.grad is None for t in ref.parameters())
+with torch.no_grad():
+    for name,m in [('SFT',ref),('DPO',model.eval())]:
+        lp = m(test)
+        print(device,name,'accuracy',float((lp.argmax(-1)==test[:,-1]).float().mean()),
+              'NLL',float(F.nll_loss(lp,test[:,-1])))
+

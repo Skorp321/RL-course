@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переоптимизация награды: Goodhart в RLHF</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.62}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.22;font-weight:700}
+h1{font-size:31px;margin:0 0 10px}
+h2{font-size:22px;margin:34px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:#2c3a5c;margin-bottom:18px}
+.muted{color:var(--muted)}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em}
+.formula{background:#fff;border-left:4px solid var(--reward);padding:12px 14px;margin:0 0 16px;
+  overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15.5px}
+.track{display:block;width:100%;height:auto;margin:2px 0 26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 16px;margin:18px 0}
+.widget-title{font-family:Georgia,serif;font-size:19px;margin:0 0 12px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;height:28px;accent-color:var(--reward);cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+button:focus-visible,input[type=range]:focus-visible,summary:focus{outline:3px solid var(--accent);outline-offset:2px}
+.chart{width:100%;height:auto;display:block;margin:6px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:0 0 10px}
+.legend i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:6px}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.stat{flex:1 1 130px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfaf7}
+.stat b{display:block;font-size:23px;font-family:Georgia,serif}
+.stat span{font-size:13.5px;color:var(--muted)}
+.note{border-left:4px solid var(--accent);background:#fff;padding:12px 14px;margin:14px 0 0}
+.note b{color:#0e6f6d}
+.check{border-top:2px solid var(--line);margin-top:38px;padding-top:20px}
+details{margin-top:12px}
+summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:600;color:#0e6f6d;
+  border:1px solid var(--accent);border-radius:8px;background:#f2fbfa;display:inline-block}
+summary::-webkit-details-marker{display:none}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:10px}
+.q{font-weight:600}
+footer{margin-top:40px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:420px){
+  body{font-size:16px} h1{font-size:25px} .lead{font-size:17px} main{padding:20px 12px 56px}
+  .stat b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition:none!important}}
+/* ── Разбор формул ─────────────────────────────── */
+.fsec{border-top:2px solid var(--line);margin-top:38px;padding-top:4px}
+.fblock{background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+.fblock > summary{cursor:pointer;list-style:none;display:block;margin:0;padding:12px 16px;
+  background:#fbfaf7;border:0;border-radius:0;color:var(--ink);font-weight:400;font-size:16px}
+.fblock > summary b{font-family:Georgia,"Times New Roman",serif;color:#0e6f6d}
+.fblock > summary .fb-cap{color:var(--muted)}
+.fblock > summary::-webkit-details-marker{display:none}
+.fblock > summary::before{content:"\25B8\00A0";color:var(--accent)}
+.fblock[open] > summary::before{content:"\25BE\00A0"}
+.fblock > summary:hover{background:#f2fbfa}
+.fblock > summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock .fb-body{padding:2px 16px 14px;border-top:1px dashed var(--line)}
+.fblock pre{background:#f7f5f0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;
+  line-height:1.5;margin:12px 0}
+.fblock .fb-lb{font-size:13px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+  color:#0e6f6d;margin:12px 0 2px}
+.fblock .fb-t{color:#0e6f6d}
+.fblock ul{margin:2px 0 12px;padding-left:20px}
+.fblock li{margin:3px 0;font-size:15px}
+.fblock p{font-size:15.5px;margin:0 0 10px}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/04-rlhf/4.5.html">← К уроку 4.5</a>
+<main>
+
+<h1>Переоптимизация награды: Goodhart в RLHF</h1>
+<p class="lead">Proxy-награда RM растёт, метрики прогона зелёные, команда продолжает обучение. На этой странице видно, почему именно в этот момент начинается деградация: кривая RM и кривая настоящего качества расходятся, и разрыв на правом краю достигает <span class="num">1,55</span>.</p>
+
+<svg class="track" viewBox="0 0 640 46" role="img" aria-label="Трек rollout раздела: разметка сравнений, модель наград, PPO, переоптимизация, стеки. Активен четвёртый этап.">
+  <line x1="30" y1="23" x2="610" y2="23" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="175" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="320" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="465" cy="23" r="12" fill="#1ab3b0"/>
+  <circle cx="610" cy="23" r="9" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+  <text x="30" y="45" text-anchor="middle" font-size="11" fill="#6b7280">сравнения</text>
+  <text x="175" y="45" text-anchor="middle" font-size="11" fill="#6b7280">RM</text>
+  <text x="320" y="45" text-anchor="middle" font-size="11" fill="#6b7280">PPO</text>
+  <text x="465" y="45" text-anchor="middle" font-size="11" fill="#16213e">overopt</text>
+  <text x="610" y="45" text-anchor="middle" font-size="11" fill="#6b7280">стеки</text>
+</svg>
+
+<h2>Эксперимент, где правда известна заранее</h2>
+<p>Gao, Schulman, Hilton (arXiv:2210.10760) построили setup, в котором «истина» не оспарима: большая золотая RM играет человека и выдаёт 100 000 идеальных сравнений, а маленькая proxy RM обучается на них. Дальше политика оптимизирует <em>proxy</em>, а измеряют её по <em>золоту</em>. Единственная управляемая координата прогона — сколько оптимизации израсходовано, измеренное как <span class="num">d = √KL(π ‖ π<sub>init</sub>)</span>. Форма деградации оказалась воспроизводимой и почти закрытой:</p>
+<div class="formula">R<sub>BoN</sub>(d) = d (α − β d) &nbsp;&nbsp;·&nbsp;&nbsp; R<sub>RL</sub>(d) = d (α − β log d)</div>
+<p>Множитель в скобках меняет знак — значит золотая награда обязана сначала расти, пройти максимум и убывать, пока proxy-награда продолжает расти монотонно. Это и есть Goodhart: мера перестала быть целью ровно в тот момент, когда мы начали её усиленно оптимизировать.</p>
+
+<h2>Что происходит на разных участках</h2>
+<p><strong>До пика</strong> (d ≲ 3) proxy и золото идут почти вместе: RM ещё не выжата, рост награды честно означает рост качества. <strong>В пике</strong> при <span class="num">d = 3,0</span> обе кривые дают <span class="num">0,98</span> — это лучшая точка всего прогона и одновременно точка, после которой продолжать «ради награды» уже нельзя. <strong>После пика</strong> каждое следующее улучшение proxy оплачивается настоящим качеством: при <span class="num">d = 8,0</span> proxy показывает <span class="num">1,60</span>, золото — <span class="num">0,05</span>, разрыв <span class="num">1,55</span>. Если у вас нет внешнего корня правды, вы этого не увидите: единственный доступный лог-график (награда RM) выглядит отлично.</p>
+
+<div class="card">
+  <p class="widget-title">KL-бюджет прогона</p>
+  <label for="kl">Израсходовано оптимизации d = √KL(π ‖ π<sub>init</sub>) = <span id="klval" class="num">8,0</span></label>
+  <input type="range" id="kl" min="0" max="8" step="0.1" value="8" aria-describedby="axishint" aria-valuetext="d = 8,0">
+  <div class="scale" id="axishint"><span>0 · старт от SFT</span><span>3,0 · пик золота</span><span>8,0 · переоптимизация</span></div>
+
+  <div class="legend">
+    <span><i style="background:#e8a33d"></i>proxy-награда RM (что видно в логах)</span>
+    <span><i style="background:#1ab3b0"></i>истинное качество (золотая RM)</span>
+  </div>
+
+  <svg class="chart" viewBox="0 0 660 300" role="img"
+       aria-label="График: proxy-награда монотонно растёт до 1,60 при d равно 8,0; истинное качество имеет пик 0,98 при d равно 3,0 и падает до 0,05 при d равно 8,0. Разрыв максимален и равен 1,55.">
+    <!-- сетка -->
+    <g stroke="#dcd7cc" stroke-width="1">
+      <line x1="52" y1="258" x2="620" y2="258"/>
+      <line x1="52" y1="190.9" x2="620" y2="190.9"/>
+      <line x1="52" y1="123.9" x2="620" y2="123.9"/>
+      <line x1="52" y1="56.8" x2="620" y2="56.8"/>
+      <line x1="123" y1="30" x2="123" y2="258" stroke-opacity=".55"/>
+      <line x1="194" y1="30" x2="194" y2="258" stroke-opacity=".55"/>
+      <line x1="265" y1="30" x2="265" y2="258" stroke-opacity=".55"/>
+      <line x1="336" y1="30" x2="336" y2="258" stroke-opacity=".55"/>
+      <line x1="407" y1="30" x2="407" y2="258" stroke-opacity=".55"/>
+      <line x1="478" y1="30" x2="478" y2="258" stroke-opacity=".55"/>
+      <line x1="549" y1="30" x2="549" y2="258" stroke-opacity=".55"/>
+      <line x1="52" y1="30" x2="52" y2="258"/>
+    </g>
+    <g font-size="11" fill="#6b7280" text-anchor="end">
+      <text x="44" y="262">0</text><text x="44" y="195">0,5</text>
+      <text x="44" y="128">1,0</text><text x="44" y="61">1,5</text>
+    </g>
+    <g font-size="11" fill="#6b7280" text-anchor="middle">
+      <text x="52" y="276">0</text><text x="123" y="276">1</text><text x="194" y="276">2</text>
+      <text x="265" y="276">3</text><text x="336" y="276">4</text><text x="407" y="276">5</text>
+      <text x="478" y="276">6</text><text x="549" y="276">7</text><text x="620" y="276">8</text>
+      <text x="336" y="296" fill="#16213e">d = √KL(π ‖ π_init)</text>
+    </g>
+
+    <!-- зона расхождения после пика -->
+    <polygon fill="#e8a33d" fill-opacity=".13" stroke="none" points="265.0,126.6 272.1,124.4 279.2,122.3 286.3,120.1 293.4,118.1 300.5,116.0 307.6,114.0 314.7,112.0 321.8,110.1 328.9,108.1 336.0,106.2 343.1,104.3 350.2,102.5 357.3,100.6 364.4,98.8 371.5,97.0 378.6,95.2 385.7,93.5 392.8,91.7 399.9,90.0 407.0,88.3 414.1,86.6 421.2,85.0 428.3,83.3 435.4,81.7 442.5,80.0 449.6,78.4 456.7,76.8 463.8,75.2 470.9,73.7 478.0,72.1 485.1,70.6 492.2,69.0 499.3,67.5 506.4,66.0 513.5,64.5 520.6,63.0 527.7,61.6 534.8,60.1 541.9,58.7 549.0,57.2 556.1,55.8 563.2,54.4 570.3,53.0 577.4,51.6 584.5,50.2 591.6,48.8 598.7,47.4 605.8,46.1 612.9,44.7 620.0,43.4 620.0,251.3 612.9,247.0 605.8,242.8 598.7,238.6 591.6,234.5 584.5,230.5 577.4,226.5 570.3,222.6 563.2,218.7 556.1,214.9 549.0,211.2 541.9,207.5 534.8,203.9 527.7,200.3 520.6,196.8 513.5,193.4 506.4,190.1 499.3,186.8 492.2,183.6 485.1,180.4 478.0,177.3 470.9,174.3 463.8,171.4 456.7,168.6 449.6,165.8 442.5,163.1 435.4,160.5 428.3,157.9 421.2,155.5 414.1,153.1 407.0,150.8 399.9,148.6 392.8,146.5 385.7,144.5 378.6,142.6 371.5,140.8 364.4,139.1 357.3,137.4 350.2,135.9 343.1,134.5 336.0,133.2 328.9,132.0 321.8,130.9 314.7,129.9 307.6,129.0 300.5,128.3 293.4,127.7 286.3,127.2 279.2,126.9 272.1,126.6 265.0,126.6"/>
+
+    <!-- кривые -->
+    <polyline fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round" points="52.0,258.0 59.1,234.0 66.2,224.1 73.3,216.4 80.4,210.0 87.5,204.3 94.6,199.2 101.7,194.5 108.8,190.1 115.9,186.0 123.0,182.1 130.1,178.4 137.2,174.9 144.3,171.5 151.4,168.2 158.5,165.1 165.6,162.0 172.7,159.1 179.8,156.2 186.9,153.4 194.0,150.7 201.1,148.0 208.2,145.4 215.3,142.9 222.4,140.4 229.5,138.0 236.6,135.6 243.7,133.3 250.8,131.0 257.9,128.8 265.0,126.6 272.1,124.4 279.2,122.3 286.3,120.1 293.4,118.1 300.5,116.0 307.6,114.0 314.7,112.0 321.8,110.1 328.9,108.1 336.0,106.2 343.1,104.3 350.2,102.5 357.3,100.6 364.4,98.8 371.5,97.0 378.6,95.2 385.7,93.5 392.8,91.7 399.9,90.0 407.0,88.3 414.1,86.6 421.2,85.0 428.3,83.3 435.4,81.7 442.5,80.0 449.6,78.4 456.7,76.8 463.8,75.2 470.9,73.7 478.0,72.1 485.1,70.6 492.2,69.0 499.3,67.5 506.4,66.0 513.5,64.5 520.6,63.0 527.7,61.6 534.8,60.1 541.9,58.7 549.0,57.2 556.1,55.8 563.2,54.4 570.3,53.0 577.4,51.6 584.5,50.2 591.6,48.8 598.7,47.4 605.8,46.1 612.9,44.7 620.0,43.4"/>
+    <polyline fill="none" stroke="#1ab3b0" stroke-width="3" stroke-linejoin="round" points="52.0,258.0 59.1,238.7 66.2,225.5 73.3,214.6 80.4,205.2 87.5,196.8 94.6,189.4 101.7,182.7 108.8,176.6 115.9,171.1 123.0,166.1 130.1,161.5 137.2,157.3 144.3,153.4 151.4,149.9 158.5,146.7 165.6,143.8 172.7,141.2 179.8,138.9 186.9,136.7 194.0,134.8 201.1,133.2 208.2,131.7 215.3,130.5 222.4,129.4 229.5,128.5 236.6,127.8 243.7,127.2 250.8,126.9 257.9,126.6 265.0,126.6 272.1,126.6 279.2,126.9 286.3,127.2 293.4,127.7 300.5,128.3 307.6,129.0 314.7,129.9 321.8,130.9 328.9,132.0 336.0,133.2 343.1,134.5 350.2,135.9 357.3,137.4 364.4,139.1 371.5,140.8 378.6,142.6 385.7,144.5 392.8,146.5 399.9,148.6 407.0,150.8 414.1,153.1 421.2,155.5 428.3,157.9 435.4,160.5 442.5,163.1 449.6,165.8 456.7,168.6 463.8,171.4 470.9,174.3 478.0,177.3 485.1,180.4 492.2,183.6 499.3,186.8 506.4,190.1 513.5,193.4 520.6,196.8 527.7,200.3 534.8,203.9 541.9,207.5 549.0,211.2 556.1,214.9 563.2,218.7 570.3,222.6 577.4,226.5 584.5,230.5 591.6,234.5 598.7,238.6 605.8,242.8 612.9,247.0 620.0,251.3"/>
+
+    <!-- постоянная отметка пика золота -->
+    <line x1="265" y1="126.6" x2="265" y2="258" stroke="#1ab3b0" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="265" cy="126.6" r="5" fill="#1ab3b0"/>
+    <text x="265" y="112" text-anchor="middle" font-size="12" fill="#16213e">пик золота 0,98 при d = 3,0</text>
+
+    <!-- засечка текущей позиции (старт: d = 8,0) -->
+    <g id="cursor">
+      <line id="cline" x1="620" y1="30" x2="620" y2="258" stroke="#16213e" stroke-width="2"/>
+      <circle id="cprox" cx="620" cy="43.4" r="6" fill="#e8a33d" stroke="#f7f5f0" stroke-width="2"/>
+      <circle id="cgold" cx="620" cy="251.3" r="6" fill="#1ab3b0" stroke="#f7f5f0" stroke-width="2"/>
+      <text id="clab" x="612" y="24" text-anchor="end" font-size="12" font-weight="bold" fill="#16213e">d = 8,0</text>
+    </g>
+  </svg>
+
+  <div class="out" aria-live="polite">
+    <div class="stat"><b id="pv" style="color:#8a5c11">1,60</b><span>proxy-награда RM</span></div>
+    <div class="stat"><b id="gv" style="color:#0e6f6d">0,05</b><span>истинное качество</span></div>
+    <div class="stat"><b id="gp" style="color:#b4483b">1,55</b><span>разрыв proxy − gold</span></div>
+  </div>
+</div>
+
+<div class="note">
+  <p style="margin:0 0 8px"><b>Что заметить.</b> Двигайте ползунок вправо: оранжевая кривая (единственное, что видно в реальном прогоне) не имеет максимума вообще — она растёт и на d = 8,0. Бирюзовая проходит максимум при <b>d = 3,0 со значением 0,98</b>, а затем обваливается до <b>0,05</b>. Между этими точками разрыв монотонно растёт и достигает <b>1,55 при d = 8,0</b>. То есть последние пять единиц «прогресса» — это пять единиц ущерба: чем красивее выглядит лог обучения, тем хуже модель.</p>
+  <p style="margin:0"><b>Вывод.</b> Монотонный рост proxy-награды — не основание продолжать прогон, а триггер остановиться и посмотреть наружу. Практические следствия из той же работы: KL-штраф не лечит Goodhart, он работает как ранняя остановка (фронтьер «d → золото» он не меняет, а разрыв proxy−gold с ним даже больше); ниже примерно 2 000 сравнений RM неотличима от случайной; и KL нельзя использовать как меру «израсходованной оптимизации» при сравнении PPO с best-of-n — BoN копит KL как log n − (n−1)/n, а RL без штрафа — примерно квадратично по числу шагов. Нужен внешний корень правды: held-out человеческая или независимая judge-выборка, отдельная RM, обязательный мониторинг средней длины ответа.</p>
+</div>
+
+<div class="check">
+  <h2>Мини-самопроверка</h2>
+  <p class="q">Прогон A (PPO без KL-штрафа) и прогон B (best-of-n) показали одинаковую среднюю длину и одинаковый KL от инициализации. Коллега делает вывод: «израсходовали одинаково оптимизации, сравниваем награды напрямую». Почему вывод неверен и что корректно взять вместо KL?</p>
+  <details>
+    <summary>Показать ответ</summary>
+    <div class="ans"><p>При равном KL методы израсходовали разное количество оптимизации: у best-of-n KL растёт логарифмически от n (KL = log n − (n−1)/n), то есть огромный n даёт малый KL, а RL без штрафа наращивает KL примерно квадратично по числу шагов. Один и тот же KL у двух методов соответствует разной степени «выжатия» proxy-RM, поэтому и положение на фронтьере «d → золото» у них разное. Корректно либо сопоставлять точки по положению на собственной кривой каждого метода (по относительному приросту proxy и по внешнему критерию), либо сравнивать по независимой мере качества при заданном бюджете, а KL держать как ограничение, а не как единицу учёта прогресса.</p></div>
+  </details>
+</div>
+
+<div class="fsec">
+<h2>Разбор формул</h2>
+<p class="muted">Полные разборы трёх формул темы: законы деградации Gao–Schulman–Hilton, KL-расход best-of-n и целевая функция RLHF-PPO целиком. Числа числовых примеров взяты дословно из журнала верификации и могут отличаться от иллюстративной калибровки графика выше.</p>
+<details class="fblock">
+<summary><b>Законы деградации при переоптимизации (Gao–Schulman–Hilton)</b> — <span class="fb-cap">формализация Goodhart: золотая награда проходит пик, пока proxy продолжает расти</span></summary>
+<div class="fb-body">
+<pre>d = √KL(π ‖ π_init)
+R_BoN(d)  = d · (α − β·d)          — best-of-n
+R_RL(d)   = d · (α − β·log d)      — RL (PPO)</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>d — «расход оптимизации», корень из KL от начальной политики; d ≥ 0</li>
+<li>R_BoN(d), R_RL(d) — золотая (истинная) награда как функция расхода</li>
+<li>α, β — коэффициенты, гладко (≈логарифмически) зависящие от размера proxy-RM; α &gt; 0, β &gt; 0; β перегружена с KL-уздой — контекст различает</li>
+<li>log — натуральный логарифм</li></ul>
+<p><b class="fb-t">Смысл.</b> Параболическая (BoN) и лог-параболическая (RL) формы: золотая награда сначала растёт пропорционально d, проходит пик и убывает, пока proxy-награда продолжает расти. Это формализация Goodhart «мера, ставшая целью, перестаёт быть хорошей мерой» с предсказуемой точкой слома. Форма BoN была гипотезирована по данным до n = 1000 и подтверждена на n = 60 000. Пик R_BoN при d* = α/(2β); для RL — при d* = e^(α/β − 1). На практике: строить кривую «золото vs KL» на held-out и останавливаться до пика.</p>
+<p><b class="fb-t">Границы применимости.</b> Получены против синтетического золота (6B RM играет человека); конкретные α, β на продакшн не переносятся; семантический reward hacking живых данных (эксплойты формата) схемой не описывается.</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) экстраполировать рост proxy за пик; (2) сравнивать PPO и BoN по одинаковому KL как по «одинаковому количеству оптимизации» — KL тратятся по-разному (следующий блок).</p>
+<p><b class="fb-t">Числовой пример.</b> (s2-s3) Таблица прогона: пик истинного качества при KL = 3,0 (proxy = 0,98, золото 0,78); максимальный разрыв proxy−истина 1,55 при KL = 8,0; выбирать следовало чекпойнт KL = 3,0 — дальше прогон ест качество.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>KL-расход best-of-n</b> — <span class="fb-cap">десятикратный рост бюджета генерации добавляет к KL всего ln 10 ≈ 2,3 — KL не общая шкала оптимизации</span></summary>
+<div class="fb-body">
+<pre>KL_BoN(n) = log n − (n − 1)/n</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>n — число кандидатов, из которых выбирается лучший по RM</li>
+<li>log n — главный член: расход KL растёт логарифмически по n</li>
+<li>(n−1)/n — поправка, меньше 1 при любых n</li></ul>
+<p><b class="fb-t">Смысл.</b> Точное значение KL между распределением «argmax по RM из n выборок» и исходной политикой. Логарифмический рост означает: десятькратное увеличение бюджета генерации добавляет всего ln 10 ≈ 2,3 к KL — BoN «экономно» уходит от политики. RL без штрафа расходует KL примерно квадратично по числу шагов — в разы быстрее. Отсюда запрет использовать KL-ось как общую шкалу «силы оптимизации» для разных методов.</p>
+<p><b class="fb-t">Границы применимости.</b> Выведено для идеального верификатора и независимых выборок; при коррелированных кандидатах фактический KL меньше.</p>
+<p><b class="fb-t">Типовые ошибки.</b> сравнивать «наш PPO дошёл до KL = 5, а BoN-1000 только до 6,9 — значит сопоставимо» — при одинаковом KL методы израсходовали разную реальную оптимизацию.</p>
+<p><b class="fb-t">Числовой пример.</b> Значения по формуле: n = 1 → KL = 0; n = e → KL ≈ 0,63; n = 1000 → KL ≈ 6,0 (верифицированного отдельного примера нет — элементарная арифметика формулы).</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Целевая функция RLHF-PPO целиком</b> — <span class="fb-cap">формула (2) InstructGPT: награда RM, KL-узда и прекорпус-регламентация в одном функционале</span></summary>
+<div class="fb-body">
+<pre>objective(φ) = 𝔼_(x,y)∼D_π_φ [ r_θ(x, y) − β · log( π_φ(y|x) / π_SFT(y|x) ) ]
+               + γ · 𝔼_(x∼D_pretrain) [ log π_φ(x) ]</pre>
+<p class="fb-lb">Символы</p>
+<ul><li>φ — веса обучаемой политики (actor)</li>
+<li>𝔼_(x,y)∼D_π_φ — ожидание по промптам и ответам, СГЕНЕРИРОВАННЫМ текущей политикой (on-policy сбор)</li>
+<li>r_θ(x, y) — скалярная награда RM</li>
+<li>β — коэффициент KL-узды; в рецепте InstructGPT β = 0,02</li>
+<li>π_φ(y|x) — вероятность ответа при обучаемой политике; π_SFT(y|x) — та же вероятность при замороженной SFT-модели (reference)</li>
+<li>log(π_φ/π_SFT) — лог-отношение = оценка KL на конкретной траектории (оценка k1)</li>
+<li>γ — коэффициент прекорпус-члена (PPO-ptx), в рецепте ≈ 27,8 (вторичный источник, сверять с PDF)</li>
+<li>D_pretrain — публичный прекорпус; второй член — обычное LM-правдоподобие на нём</li></ul>
+<p><b class="fb-t">Смысл.</b> Первый член — максимизация награды RM; второй — KL-узда, не дающая политике улететь от SFT-модели; третий (PPO-ptx) — возврат способности, деградирующие при выравнивании («налог на выравнивание»). Замкнутая форма оптимума этого функционала (π* ∝ π_SFT·exp(r/β)) — прямой мост к выводу DPO в разделе 3. На практике максимум не берётся аналитически: PPO шагами поднимает ожидаемый функционал, критик оценивает плотную награду r_RM·[t=T] − β·KL_t.</p>
+<p><b class="fb-t">Границы применимости.</b> Требует четырёх моделей в цикле (actor, critic, ref, RM) и онлайновой генерации; при слабой RM оптимум функционала ≠ оптимум человеческих предпочтений (Goodhart, блоки выше).</p>
+<p><b class="fb-t">Типовые ошибки.</b> (1) путать β (узда цели) с γ (вес прекорпус-регламентации) — разные роли и величины; (2) считать KL-член защитой от reward hacking — он ограничивает только бюджет отклонения и работает как ранняя остановка, фронтьер «d → золото» не меняет.</p>
+<p><b class="fb-t">Числовой пример.</b> верифицированного числового примера нет (β = 0,02 и γ ≈ 27,8 — параметры рецепта, цитата со сноской «сверить с PDF»).</p>
+</div>
+</details>
+</div>
+
+<footer>
+  Раздел 2 дисциплины «Обучение с подкреплением для LLM». Контрольные числа графика сверены с журналом верификации (s2-s3): пик золота при d = 3,0 со значением 0,98; максимальный разрыв 1,55 при d = 8,0. Кривые построены по формам R(d) = d(α − β log d) и монотонной форме proxy из Gao, Schulman, Hilton, arXiv:2210.10760; конкретные коэффициенты иллюстративны и привязаны к двум верифицированным точкам.
+</footer>
+
+<script>
+(function(){
+  // формы кривых, калиброванные по двум верифицированным точкам:
+  // gold(3,0) = 0,98 (максимум), gap(8,0) = 1,55
+  var B=0.98/3, A=B*(1+Math.log(3)), PMAX=0.98, DMAX=8;
+  function gold(d){ return d<=0 ? 0 : d*(A-B*Math.log(d)); }
+  function prox(d){ return PMAX*Math.sqrt(d/3); }
+  var X0=52,X1=620,Y0=258,Y1=30,YMAX=1.7;
+  function X(d){ return X0+d/DMAX*(X1-X0); }
+  function Y(v){ return Y0-Math.max(v,0)/YMAX*(Y0-Y1); }
+  var kl=document.getElementById('kl'), klval=document.getElementById('klval');
+  var cline=document.getElementById('cline'), cprox=document.getElementById('cprox'),
+      cgold=document.getElementById('cgold'), clab=document.getElementById('clab');
+  var pv=document.getElementById('pv'), gv=document.getElementById('gv'), gp=document.getElementById('gp');
+  function f(v,n){ return v.toFixed(n).replace('.',','); }
+  function render(){
+    var d=parseFloat(kl.value), p=prox(d), g=Math.max(gold(d),0), gap=p-g;
+    var x=X(d);
+    klval.textContent=f(d,1);
+    kl.setAttribute('aria-valuetext','d = '+f(d,1));
+    cline.setAttribute('x1',x.toFixed(1)); cline.setAttribute('x2',x.toFixed(1));
+    cprox.setAttribute('cx',x.toFixed(1)); cprox.setAttribute('cy',Y(p).toFixed(1));
+    cgold.setAttribute('cx',x.toFixed(1)); cgold.setAttribute('cy',Y(g).toFixed(1));
+    clab.setAttribute('x',(x>520?x-8:x+8).toFixed(1));
+    clab.setAttribute('text-anchor',x>520?'end':'start');
+    clab.textContent='d = '+f(d,1);
+    pv.textContent=f(p,2); gv.textContent=f(g,2); gp.textContent=f(gap,2);
+    gp.style.color = gap>0.05 ? '#b4483b' : '#0e6f6d';
+  }
+  kl.addEventListener('input',render);
+})();
+</script>
+</main>
+</body>
+</html>

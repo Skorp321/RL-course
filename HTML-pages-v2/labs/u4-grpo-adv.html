@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRPO: преимущество вместо критика — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+main{max-width:760px;margin:0 auto;padding:28px 16px 72px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;color:var(--ink)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--ink);margin-bottom:18px}
+.muted{color:var(--muted)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.92em;background:#efece4;padding:1px 5px;border-radius:5px}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:0 0 20px}
+.formula{background:#f1eee6;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:0 0 14px;font-family:Georgia,serif;font-size:18px;overflow-x:auto}
+.widget{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 20px}
+.widget legend,.widget h2{font-family:Georgia,serif;font-size:20px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 16px;margin:0 0 16px}
+legend{padding:0 8px;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;margin:6px 0 4px}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{flex:1 1 120px;min-width:110px;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:22px;font-family:Georgia,serif}
+.stat span{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0 14px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:#fffdf8}
+.dot.ok{background:var(--accent);border-color:var(--accent)}
+.dot.bad{background:var(--reward);border-color:var(--reward)}
+.bars{margin:6px 0 10px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.bar-label{width:44px;font-family:Georgia,serif;font-size:18px;text-align:right}
+.bar-track{flex:1;height:16px;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:8px;transition:width .15s ease}
+.bar-plus{background:var(--accent)}
+.bar-minus{background:var(--reward)}
+.warn{display:none;background:#fdf3e3;border:1px solid var(--reward);border-radius:10px;
+  padding:10px 12px;margin:8px 0;font-weight:600}
+.warn.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;background:#fffdf8}
+th{background:var(--paper);font-weight:700}
+tr.ctrl td{background:#e7f5f4;font-weight:700}
+.tbl-wrap{overflow-x:auto}
+.note{font-size:15px;color:var(--muted)}
+.takeaway{background:#e7f5f4;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:14px 0 4px}
+.takeaway b{color:var(--ink)}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+details{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:8px}
+.fblock{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.fblock summary{cursor:pointer;font-weight:400}
+.fblock summary b{font-weight:700}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.fblock pre{white-space:pre-wrap;background:#f1eee6;border-left:4px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0 12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;overflow-x:auto}
+.fblock h4{font-family:Georgia,"Times New Roman",serif;font-size:16px;margin:12px 0 4px;color:var(--ink)}
+.fblock p{margin:0 0 10px}
+.fblock ul{margin:0 0 10px;padding-left:20px}
+.fblock li{margin-bottom:4px;font-size:15px}
+.fblock code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.9em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;font-size:14px;color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media (max-width:420px){
+  h1{font-size:25px}
+  .stat b{font-size:19px}
+}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/06-rlvr/6.2.html">← К уроку 6.2</a>
+<main>
+
+<header>
+  <h1>GRPO: преимущество вместо критика</h1>
+  <p class="lead">В RLVR награда приходит одна на весь ответ. Оценивать ценность промежуточных
+  префиксов нечем, поэтому GRPO (DeepSeekMath, Shao et al., arXiv:2402.03300) выбрасывает критика
+  из стека и заменяет его статистикой группы из G ответов на тот же промпт.</p>
+  <!-- сигнатурный трек rollout -->
+  <svg class="track" viewBox="0 0 320 44" role="img" aria-label="Трек rollout: четыре узла, активен второй">
+    <line x1="24" y1="22" x2="296" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+    <circle cx="24"  cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="115" cy="22" r="10" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+    <circle cx="205" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="296" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+  </svg>
+</header>
+
+<section class="card">
+  <h2>Откуда берётся сигнал</h2>
+  <p>Для каждого промпта q старая политика π<sub>θold</sub> сэмплирует группу из G ответов.
+  Верификатор выдаёт каждому скалярную награду r₁,…,r<sub>G</sub>. Разброс наград <em>внутри
+  группы</em> — это Монте-Карло baseline, привязанный ровно к тому состоянию «промпт», которое
+  политика контролирует выбором ответа. Критик (вторая по размеру модель RLHF-стека) при этом
+  не нужен вовсе — экономия памяти; расплата — стоимость rollout растёт линейно по G.</p>
+</section>
+
+<section class="card">
+  <h2>Формула группового преимущества</h2>
+  <div class="formula">Âᵢ = (rᵢ − mean{r₁,…,r<sub>G</sub>}) / σ{r₁,…,r<sub>G</sub>},&nbsp;&nbsp;одинаково для всех токенов ответа i</div>
+  <p>Здесь σ — стандартное отклонение <b>по всей группе с ddof=0</b> (населенческая конвенция
+  статьи GRPO). Дальше работает обычный PPO-клиппинг по токенам плюс явный KL-штраф к
+  reference-модели. Для бинарных наград (верно/неверно) удобно, что mean — это просто доля
+  верных ответов p, а σ = √(p(1−p)).</p>
+  <p class="note">Конвенция важна: при ddof=1 знаменатель больше, и значения advantage чуть
+  меньше по модулю. В жюри приёмки допускаются оба варианта, если студент явно указал конвенцию.</p>
+</section>
+
+<section class="card">
+  <h2>Опасная тонкость: нулевая дисперсия</h2>
+  <p>Если вся группа верна или вся неверна, σ = 0 и advantage вырождается — градиент по промпту
+  нулевой, десятки rollout выброшены впустую. Отсюда два инженерных следствия: такие промпты
+  отсекают отбором данных и dynamic sampling (DAPO), а деление «на σ + эпсилон» ради численной
+  стабильности почти-нулевым группам даёт взрывные преимущества — на этом спотыкаются реализации.</p>
+</section>
+
+<section class="widget" aria-labelledby="w1t">
+  <h2 id="w1t">Интерактив: группа из G = 8 ответов</h2>
+  <p>Двигайте число верных ответов — advantage пересчитывается по формуле выше.
+  Зелёный круг — верный ответ, оранжевый — неверный.</p>
+
+  <fieldset>
+    <legend>Число верных ответов в группе</legend>
+    <label for="kslider">Верных: <output id="kv">3</output> из 8 (доля p = mean)</label>
+    <input type="range" id="kslider" min="0" max="8" step="1" value="3"
+           aria-describedby="kv">
+  </fieldset>
+
+  <div class="dots" id="dots" aria-hidden="true">
+    <span class="dot ok"></span><span class="dot ok"></span><span class="dot ok"></span>
+    <span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span>
+    <span class="dot bad"></span><span class="dot bad"></span>
+  </div>
+
+  <div class="readout">
+    <div class="stat"><b id="meanV">0,375</b><span>mean наград</span></div>
+    <div class="stat"><b id="sigV">0,4841</b><span>σ (ddof=0)</span></div>
+    <div class="stat"><b id="apV">+1,291</b><span>A⁺ верного</span></div>
+    <div class="stat"><b id="amV">−0,775</b><span>A⁻ неверного</span></div>
+  </div>
+
+  <div class="bars">
+    <div class="bar-row"><span class="bar-label">A⁺</span>
+      <div class="bar-track"><div class="bar-fill bar-plus" id="barP" style="width:49%"></div></div></div>
+    <div class="bar-row"><span class="bar-label">A⁻</span>
+      <div class="bar-track"><div class="bar-fill bar-minus" id="barM" style="width:29%"></div></div></div>
+  </div>
+
+  <div class="warn" id="warnBox">σ = 0 ⇒ advantage ≡ 0 — по этому промпту градиента нет:
+  группа целиком одинаковая, учиться нечему, rollout потрачен впустую.</div>
+
+  <p class="note">Стартовое состояние — контрольный расчёт журнала верификации (N4-01):
+  3 верных из 8 → mean = 0,375; σ ≈ 0,4841; A⁺ ≈ +1,291; A⁻ ≈ −0,775.</p>
+
+  <h3>Таблица всех случаев (считается «в столбик»)</h3>
+  <div class="tbl-wrap">
+  <table>
+    <caption class="note">G = 8, награды 1/0, σ при ddof=0</caption>
+    <thead><tr><th>верных</th><th>mean</th><th>σ</th><th>A⁺</th><th>A⁻</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0,000</td><td>0</td><td colspan="2">advantage ≡ 0</td></tr>
+      <tr><td>1</td><td>0,125</td><td>0,3307</td><td>+2,646</td><td>−0,378</td></tr>
+      <tr><td>2</td><td>0,250</td><td>0,4330</td><td>+1,732</td><td>−0,577</td></tr>
+      <tr class="ctrl"><td>3</td><td>0,375</td><td>0,4841</td><td>+1,291</td><td>−0,775</td></tr>
+      <tr><td>4</td><td>0,500</td><td>0,5000</td><td>+1,000</td><td>−1,000</td></tr>
+      <tr><td>5</td><td>0,625</td><td>0,4841</td><td>+0,775</td><td>−1,291</td></tr>
+      <tr><td>6</td><td>0,750</td><td>0,4330</td><td>+0,577</td><td>−1,732</td></tr>
+      <tr><td>7</td><td>0,875</td><td>0,3307</td><td>+0,378</td><td>−2,646</td></tr>
+      <tr><td>8</td><td>1,000</td><td>0</td><td colspan="2">advantage ≡ 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="takeaway"><b>Что заметить.</b> 1) Максимум σ — при p = 0,5: задача «на грани»
+  даёт самый сильный сигнал. 2) При 0 и 8 верных градиента нет вообще. 3) Чем реже верные
+  ответы, тем дороже ценится каждый из них (A⁺ растёт до +2,646 при одном верном из восьми).</div>
+</section>
+
+<section class="widget" aria-labelledby="w2t">
+  <h2 id="w2t">Мини-блок: насколько велик риск «одинаковой группы»?</h2>
+  <p>Если каждый ответ независим и верен с вероятностью p, то вероятность того, что вся группа
+  из G ответов окажется одинаковой (все верны или все неверны), равна</p>
+  <div class="formula">P(одинаковая) = p<sup>G</sup> + (1 − p)<sup>G</sup></div>
+
+  <fieldset>
+    <legend>Вероятность верного ответа одного rollout, G = 8</legend>
+    <label for="pslider">p = <output id="pv">0,9</output></label>
+    <input type="range" id="pslider" min="0" max="1" step="0.05" value="0.9"
+           aria-describedby="probV">
+  </fieldset>
+
+  <div class="readout">
+    <div class="stat"><b id="probV">43,0%</b><span>P(вся группа одинаковая)</span></div>
+  </div>
+
+  <div class="takeaway"><b>Что заметить.</b> Даже очень сильная модель (p = 0,9) проводит
+  <b>43,0%</b> rollout-бюджета впустую — группа целиком верна, advantage ≡ 0. А вот модель
+  силы p = 0,5 попадает в этот режим лишь в <b>0,78%</b> случаев: почти каждая её группа
+  содержит и успехи, и провалы, то есть учебный сигнал. Отсюда difficulty filtering:
+  полезные для RLVR промпты — средней сложности (p вдали от 0 и 1), а фильтр должен быть
+  онлайн, потому что «край обучаемости» сдвигается вместе с ростом модели.</div>
+</section>
+
+<details>
+  <summary>Самопроверка: почему нельзя просто делить на (σ + эпсилон)?</summary>
+  <p>Эпсилон спасает от деления на ноль, но у групп с почти нулевой дисперсией (например,
+  7 верных из 8 при другой конвенции нормировки, или группы, где награды едва различаются)
+  знаменатель становится крошечным — и нормированное advantage взрывается, давая этим промптам
+  непропорционально большой шаг политики. Корректнее не стабилизировать деление, а не пускать
+  нуль-дисперсионные группы в лосс: отбор по сложности и dynamic sampling из DAPO.</p>
+</details>
+
+<h2>Разбор формул</h2>
+
+<details class="fblock">
+  <summary><b>Групповое относительное преимущество GRPO</b> — базовая формула Âᵢ до клиппинга</summary>
+  <pre>Âᵢ = (rᵢ − μ_G) / σ_G ,   где μ_G = (1/G) Σⱼ₌₁ᴳ rⱼ ,  σ_G = √( (1/G) Σⱼ₌₁ᴳ (rⱼ − μ_G)² )
+Âᵢ,t = Âᵢ для всех t ∈ yᵢ</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>Âᵢ</code> — оценка преимущества (advantage) ответа i в группе; безразмерная, типично |Âᵢ| ≤ ~3 для G ≥ 8</li>
+    <li><code>rᵢ</code> — скалярная награда верификатора для ответа i; обычно rᵢ ∈ {0; 1} (верно/неверно) или [0; 1]</li>
+    <li><code>μ_G</code> — среднее награды по группе из G ответов; та же размерность, что r</li>
+    <li><code>σ_G</code> — выборочное стандартное отклонение наград группы по конвенции ddof=0 (деление на G, не на G−1); σ_G ≥ 0</li>
+    <li><code>G</code> — размер группы (число ответов, сэмплированных с одного промпта q); целое ≥ 2</li>
+    <li><code>Âᵢ,t</code> — преимущество, назначаемое каждому токену t ответа i (в GRPO одинаково для всех токенов)</li>
+    <li><code>t</code> — индекс токена в ответе, t = 1..|yᵢ|</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Группа из G ответов на один промпт играет роль Монте-Карло baseline, привязанного к состоянию
+  «промпт»: разброс наград внутри группы измеряет ровно ту вариативность, которую политика
+  контролирует выбором ответа. Нормировка на σ_G делает преимущество шкало-инвариантным: промпты
+  с разной «ценой» награды входят в лосс сопоставимо. Это замена критика (value network) из PPO —
+  вторая по размеру модель исчезает из стека.</p>
+  <h4>Как читать</h4>
+  <p>1) политика π_θ_old генерирует G ответов на q; 2) верификатор выдаёт r₁..r_G; 3) считается
+  μ_G и σ_G по группе; 4) каждое rᵢ центрируется и масштабируется; 5) полученное Âᵢ подставляется
+  во все токены ответа i в clipped-суррогат лосса.</p>
+  <h4>Границы применимости</h4>
+  <p>Вырождение при нулевой дисперсии: если все rᵢ равны, σ_G = 0 и преимущество не определено —
+  градиент по промпту нулевой, rollout потрачен впустую. Добавление эпсилон в знаменатель ради
+  численной стабильности даёт взрывные преимущества на почти-нулевых группах. Деление на σ_G
+  вносит std bias (см. блок «Std bias» ниже): задачи, близкие к решаемым, переоцениваются.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>ddof=1 вместо ddof=0 — при малом G advantage систематически меньше по модулю (для примера ниже: ±1,19/−0,71 вместо ±1,291/−0,775); допустимо, только если конвенция указана явно.</li>
+    <li>Эпсилон в знаменателе (σ+ε) вместо явной фильтрации нуль-дисперсионных групп.</li>
+    <li>Перепутать ось нормировки: mean/std считаются по ответам одной подсказки, а не по всему батчу (это уже REINFORCE++).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>По журналу верификации N4-01: rewards = (0, 1, 0, 1, 0, 0, 0, 1) при G=8 → mean = 0,375;
+  σ(ddof=0) ≈ 0,4841; Â⁺ = (1 − 0,375)/0,4841 ≈ +1,291; Â⁻ = (0 − 0,375)/0,4841 ≈ −0,775.
+  Второй метод сверки: σ через √(E[x²] − m²) — OK. При ddof=1 значения были бы ≈ ±1,19 / −0,71.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Полный лосс GRPO</b> — целевая функция J_GRPO(θ)</summary>
+  <pre>J_GRPO(θ) = 𝔼_{q∼D, {yᵢ}∼π_θ_old(·|q)} [ (1/G) Σᵢ₌₁ᴳ (1/|yᵢ|) Σₜ₌₁^{|yᵢ|}
+    min( ρᵢ,ₜ(θ)·Âᵢ,ₜ , clip(ρᵢ,ₜ(θ), 1−ε_low, 1+ε_high)·Âᵢ,ₜ ) − β·𝔻_KL[π_θ ‖ π_ref] ]</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>J_GRPO(θ)</code> — максимизируемый objective; порядок величины — среднее clipped-преимущество минус KL-штраф</li>
+    <li><code>θ</code> / <code>θ_old</code> — параметры обучаемой политики / снимок на момент rollouts</li>
+    <li><code>q</code> — промпт из обучающего набора D; <code>yᵢ</code> — i-й ответ группы, <code>|yᵢ|</code> — его длина в токенах</li>
+    <li><code>G</code> — размер группы; <code>(1/G)Σᵢ</code> — усреднение по ответам (sample-level агрегация)</li>
+    <li><code>|yᵢ|</code> в знаменателе внутреннего Σ — усреднение по токенам ответа (источник length bias)</li>
+    <li><code>ρᵢ,ₜ(θ)</code> — токен-уровневое отношение вероятностей IS; положительное вещественное</li>
+    <li><code>Âᵢ,ₜ</code> — групповое относительное преимущество, одинаково для всех t ответа i</li>
+    <li><code>clip(x, a, b)</code> — проекция x на [a; b]; в каноническом GRPO границы симметричны: ε_low = ε_high = ε</li>
+    <li><code>ε</code> — радиусы клиппинга; в DeepSeekMath/GRPO симметричный ε (порядка 0,2…0,28), в DAPO асимметрия 0,2/0,28</li>
+    <li><code>β</code> — коэффициент KL-штрафа, β ≥ 0; в DeepSeekMath KL вынесен в награду, в DAPO β = 0</li>
+    <li><code>𝔻_KL[π_θ ‖ π_ref]</code> — KL текущей политики от reference-модели (несмещённая оценка K3 Schulman); ≥ 0</li>
+    <li><code>π_ref</code> — замороженная эталонная модель (обычно стартовая/SFT-модель)</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Это PPO-клиппинг по токенам, унаследованный GRPO, но с преимуществом из групповой статистики
+  вместо критика, плюс явный KL-якорь к π_ref, заменяющий implicit-KL из RLHF-PPO. Первое
+  слагаемое внутри min — «сырой» IS-скорректированный градиент, второе — его ограниченный вариант;
+  min берёт пессимистичную оценку, препятствуя слишком большому шагу за один цикл оптимизации.
+  KL-член не даёт политике улететь от области, где верификатор и π_ref имеют смысл.</p>
+  <h4>Как читать</h4>
+  <p>(1) rollouts группой G политикой π_θ_old; (2) награды верификатора → Âᵢ по группе; (3) для
+  каждого токена — ρᵢ,ₜ и clipped-минимум; (4) среднее по токенам ответа (1/|yᵢ|), затем по
+  ответам (1/G); (5) вычитание β·KL; (6) градиентный шаг по θ; после нескольких мини-батчей на тех
+  же rollouts ρ уходит от 1 — в этом смысл клиппинга.</p>
+  <h4>Границы применимости</h4>
+  <p>Короткий горизонт «одна награда на ответ» — Â постоянна по всем токенам, кредит присваивается
+  ответу целиком. При очень длинных ответах токен-уровневые ρ накапливают дисперсию (мотив GSPO).
+  Нормировки 1/|yᵢ| и 1/σ_G смещают оптимизатора (length bias, std bias — Dr. GRPO). Убрать KL
+  (β=0) осознанно можно при коротком горизонте RLVR, но якорь к π_ref тогда держится только
+  клиппингом.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Нормировка std с ddof=1 вместо конвенции статьи (ddof=0) — разные числа advantage при малом G.</li>
+    <li>Перепутать, где KL: в DeepSeekMath KL добавляется к награде (и попадает в Â), в формуле выше — отдельным членом лосса; это не одно и то же по градиенту.</li>
+    <li>Симметричный ε там, где нужна асимметрия Clip-Higher (коллапс энтропии).</li>
+    <li>Забыть, что Âᵢ,ₜ не зависит от t, и «придумать» токен-уровневое преимущество.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера (верифицирована только базовая Â — N4-01).</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Вероятность вырождения группы</b> — pᴳ + (1 − p)ᴳ, доля бесполезных rollout-групп</summary>
+  <pre>P(группа вырождена) = pᴳ + (1 − p)ᴳ</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>p</code> — истинная вероятность того, что один ответ модели на задачу верен (success rate задачи), p ∈ [0; 1]</li>
+    <li><code>G</code> — размер группы (число независимых ответов на задачу), целое ≥ 1</li>
+    <li><code>pᴳ</code> — вероятность, что все G ответов верны (все rᵢ = 1)</li>
+    <li><code>(1 − p)ᴳ</code> — вероятность, что все G ответов неверны (все rᵢ = 0)</li>
+    <li><code>P(группа вырождена)</code> — вероятность нулевой дисперсии наград в группе; [0; 1]</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Группа бесполезна для GRPO, когда все ответы одинаковы по верности: σ_G = 0, Â ≡ 0, градиента
+  нет. Это происходит двумя способами — все верны или все неверны; события несовместны,
+  вероятности складываются. Формула показывает U-образную зависимость потерь от сложности:
+  минимум при p = 0,5, а крайние p→0, p→1 дают почти гарантированную вырожденность при большом G —
+  отсюда оптимальность задач средней сложности.</p>
+  <h4>Как читать</h4>
+  <p>1) оценить p задачи (доля верных в горстке rollout — с поправкой на измерительный шум);
+  2) возвести в степень G; 3) сложить; 4) полученную долю вырожденных групп учитывать при
+  динамическом оверхед-сэмплировании (DAPO dynamic sampling перебирает промпты, пока не наберёт
+  группы с 0 &lt; Σrᵢ &lt; G).</p>
+  <h4>Границы применимости</h4>
+  <p>Предполагает независимость ответов внутри группы при фиксированной температуре
+  сэмплирования; при beam/near-greedy декоде ответы коррелированы и формула недооценивает
+  вырожденность. Оценка p по конечному числу rollout сама шумна (arXiv:2609.40115: часть эффектов
+  «unlearnable prompts» — артефакт измерения).</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Взять только (1−p)^G, забыв про «все верны» — при лёгких задачах основной канал потерь именно pᴳ.</li>
+    <li>Подставлять в p точечную оценку с 2–3 rollout вместо online-переоценки по мере роста модели (moving learning edge).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>По журналу верификации N4-02: при p = 0,9 и G = 8: 0,9⁸ + 0,1⁸ = 43,0 %; при p = 0,5 и
+  G = 8: 0,5⁸ + 0,5⁸ = 0,78 %. Оба подтверждены вторым методом (прямое возведение) — OK.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Std bias и исправление Dr. GRPO</b> — advantage без нормировки на σ</summary>
+  <pre>Канонический GRPO:  Âᵢ = (rᵢ − μ_G) / σ_G          ← std bias
+Dr. GRPO:           Âᵢ = rᵢ − μ_G                    (только центрирование)</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>Âᵢ</code> — преимущество ответа i; <code>rᵢ</code> — награда верификатора; <code>μ_G</code> — среднее по группе</li>
+    <li><code>σ_G</code> — выборочное СКО группы (ddof=0); малое σ_G ⇔ задача близка к вырожденной (почти всё верно или почти всё неверно)</li>
+    <li><code>G</code> — размер группы</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Деление на выборочное σ группы переоценивает задачи, близкие к решаемым: при малом разбросе
+  наград нормированное преимущество раздувается (difficulty bias) — модель получает
+  непропорционально большой градиент с почти решённых/почти нерешаемых промптов. Исправление
+  «элегантно своей наивностью»: оставить только вычитание группового среднего, деление на σ убрать
+  совсем.</p>
+  <h4>Как читать</h4>
+  <p>Возьмите две задачи с одинаковым числом верных ответов, но разными G: у той, где группа ближе
+  к вырождению (σ мало), канонический Â больше по модулю — вот и весь эффект. Dr. GRPO делает
+  величину Â пропорциональной лишь отклонению rᵢ от среднего.</p>
+  <h4>Границы применимости</h4>
+  <p>Без нормировки на σ лог-шкала advantages зависит от масштаба наград — при смешении наград
+  разного диапазона (например accuracy 0/1 плюс soft-награда) нужен контроль масштабов. Нулевая
+  дисперсия группы по-прежнему даёт Â ≡ 0 (проблема не в делении).</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Убрать σ, но оставить эпсилон-защиту знаменателя от прежней версии.</li>
+    <li>Считать, что centred-only Â решает нулевую дисперсию — она даёт нулевой градиент так же.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>RLOO: leave-one-out baseline</b> — несмещённый baseline без критика и клиппинга</summary>
+  <pre>b_i = (1/(n−1)) · Σ_{j ≠ i} r_j
+Â_i = r_i − b_i
+∇L_RLOO = 𝔼 [ Σₜ ∇log π_θ(y_{i,t} | q, y_{i,&lt;t}) · Â_i ]</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>n</code> — число ответов, сгенерированных на одну подсказку q (как G в GRPO, но без требования симметричной стандартизации)</li>
+    <li><code>r_j</code> — награда ответа j; <code>r_i</code> — награда ответа i</li>
+    <li><code>b_i</code> — baseline ответа i: среднее наград <b>остальных</b> n−1 ответов той же подсказки (leave-one-out)</li>
+    <li><code>Â_i</code> — преимущество ответа i; безразмерное, в единицах r</li>
+    <li><code>∇log π_θ(...)</code> — градиент логарифма вероятности токена (score function); обычный REINFORCE без клиппинга</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Базовая линия ответа строится по другим ответам той же подсказки, поэтому она не зависит от
+  r_i и оценка преимущества несмещённа (в отличие от деления на групповое СКО). Лосс — честный
+  vanilla policy gradient (λ=1) без критика, без клиппинга и без нормировок PPO: авторы показали,
+  что после SFT-старта дисперсия терпима, а bias от bootstrap'а критика — нет. Это дешевле GRPO и
+  статистически чище LOO-оценки.</p>
+  <h4>Как читать</h4>
+  <p>1) n ответов на q; 2) для каждого i — среднее остальных; 3) Â_i = r_i − b_i; 4)
+  REINFORCE-обновление по всем токенам. Заметьте: при алгебраическом раскрытии
+  Â_i = (n·r_i − Σ_j r_j)/(n−1) — коэффициент при собственной награде больше 1, это норма для LOO.</p>
+  <h4>Границы применимости</h4>
+  <p>Несмещённость baseline требует независимости ответов внутри подсказки. Нет снижения дисперсии
+  через GAE — при плохом SFT-старте (далёком от решения) дисперсия может быть неприемлемой; авторы
+  отмечают, что усиленное снижение дисперсии низким λ хуже честного vanilla PG именно в
+  RLHF-настройке.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Включить r_i в baseline (усреднение по всем n) — появляется self-inclusion bias.</li>
+    <li>Поставить деление на n вместо n−1.</li>
+    <li>Ожидать, что RLOO даст ту же шкалу Â, что GRPO: без деления на σ величины другие, LR не переносится напрямую.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<footer>
+  Курс «Обучение с подкреплением для LLM», раздел 4 (u4-grpo / u4-data). Числовые контрольные
+  точки — журнал верификации N4-01, N4-02 (двойной расчёт, статус OK). Формулы и выводы —
+  лекция 4.4–4.5, 4.11 (Shao et al. 2402.03300; Yu et al. 2503.14476; arXiv:2504.03380).
+</footer>
+
+</main>
+<script>
+(function(){
+  "use strict";
+  var G = 8, MAXA = 2.646;
+  var ks = document.getElementById("kslider"),
+      kv = document.getElementById("kv"),
+      meanV = document.getElementById("meanV"),
+      sigV = document.getElementById("sigV"),
+      apV = document.getElementById("apV"),
+      amV = document.getElementById("amV"),
+      barP = document.getElementById("barP"),
+      barM = document.getElementById("barM"),
+      warn = document.getElementById("warnBox"),
+      dots = document.getElementById("dots");
+  function num(x, d){ return Math.abs(x).toFixed(d).replace(".", ","); }
+  function signed(x, d){ return (x < 0 ? "\u2212" : "+") + num(x, d); }
+  function updK(){
+    var k = parseInt(ks.value, 10),
+        mean = k / G,
+        sig = Math.sqrt(mean * (1 - mean)); // ddof=0 для наград 1/0
+    kv.textContent = String(k);
+    meanV.textContent = num(mean, 3);
+    var i, kids = dots.children;
+    for (i = 0; i < kids.length; i++){
+      kids[i].className = "dot " + (i < k ? "ok" : "bad");
+    }
+    if (sig === 0){
+      sigV.textContent = "0";
+      apV.textContent = "\u2261 0";
+      amV.textContent = "\u2261 0";
+      barP.style.width = "0%";
+      barM.style.width = "0%";
+      warn.classList.add("on");
+    } else {
+      var ap = (1 - mean) / sig, am = (0 - mean) / sig;
+      sigV.textContent = num(sig, 4);
+      apV.textContent = signed(ap, 3);
+      amV.textContent = signed(am, 3);
+      barP.style.width = Math.min(100, Math.round(Math.abs(ap) / MAXA * 100)) + "%";
+      barM.style.width = Math.min(100, Math.round(Math.abs(am) / MAXA * 100)) + "%";
+      warn.classList.remove("on");
+    }
+  }
+  ks.addEventListener("input", updK);
+  updK();
+
+  var ps = document.getElementById("pslider"),
+      pv = document.getElementById("pv"),
+      probV = document.getElementById("probV");
+  function updP(){
+    var p = parseFloat(ps.value),
+        prob = Math.pow(p, G) + Math.pow(1 - p, G),
+        pct = prob * 100;
+    pv.textContent = num(p, 2).replace(/0+$/, "").replace(/,$/, "");
+    probV.textContent = (pct >= 10 ? pct.toFixed(1) : pct.toFixed(2)).replace(".", ",") + "%";
+  }
+  ps.addEventListener("input", updP);
+  updP();
+})();
+</script>
+</body>
+</html>

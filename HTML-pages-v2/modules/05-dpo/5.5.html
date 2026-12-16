@@ -1,0 +1,152 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Длина, отбор и итерации DPO · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="32"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details open><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a class="active" href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 5.5　 /　 Прямая оптимизация</div><h1>Длина, отбор и итерации DPO</h1><p class=lead>Почему нормировка меняет ранжирование?</p><small>Перед уроком　<a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a></small><section id="s0"><h2>Термины</h2><p><b>Length bias</b> — систематическая зависимость выбора или оценки от длины текста.</p><p><b>Rejection sampling</b> — Получение выборки отбором генераций по правилу принятия.</p><p><b>Iterative DPO</b> — Повторное построение пар на основе обновляемой политики.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi mathvariant="normal">ℓ</mi><mo>ˉ</mo></mover><mo>=</mo><mi mathvariant="normal">ℓ</mi><mi mathvariant="normal">/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">\bar\ell=\ell/T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8312em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8312em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord">ℓ</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">ℓ</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span></span></div><blockquote>Два ответа имеют суммы −6 и −4 при длинах 6 и 2. Сумма предпочитает второй, среднее −1 против −2 предпочитает первый. Эффект проверяют на парах одинакового качества.</blockquote><p>3.6. SimPO: reference-free награда с нормировкой по длине и запасом γ </p><p>Meng, Xia, Chen (NeurIPS 2024)[3]. Две идеи поверх DPO:</p><p>(1) Награда = средняя лог-вероятность. Вместо суммы лог-вероятностей (как в DPO, где длина ответа входит множителем) — усреднение по токенам:</p><p>Формула. r_SimPO(x,y)=(β)/(|y|)logπ_θ(y|x)=(β)/(|y|)Σᵢ=1^(|y|)logπ_θ(yᵢ|x,y_&lt;i).</p><p>Это ровно та метрика, которой beam search и ранжирование кандидатов сравнивают ответы при генерации — устраняется разрыв «трейн vs инференс» (тот самый факт про ~50% согласованных троек у DPO[3]). Побочный эффект: ref-модель больше не нужна вовсе — экономия памяти и one less model in the loop. Без нормировки по длине оптимизация суммы вынуждала бы раздувать вероятности длинных ответов — отсюда деградация; авторы показывают это в абляции[3].</p><p>(2) Целевой запас γ. В Bradley–Terry добавляется отступ:</p><p>Формула. L_SimPO=-logσ((β)/(|y_w|)logπ_θ(y_w|x)-(β)/(|yₗ|)logπ_θ(yₗ|x)-γ),</p><p>— требует превысить разницу нарядов не на «чуть», а на γ (типично 0.5–1.4), не давая лоссу насыщаться на легко ранжированных парах[3].</p><p>Результаты авторов: превосходство над DPO до +6.4 пункта AlpacaEval 2 и +7.5 Arena-Hard; Gemma-2-9B-it-SimPO — 72.4% LC win-rate AlpacaEval 2 и первое место среди &lt;10B моделей Chatbot Arena (на 16.09.2024)[3]. Оговорка для исследователя: эти бенчмарки сами смещены в пользу коротких ёмких ответов, а length-normalized награда коротким ответам благоприятствует — часть преимущества циклична; проверяйте на целевом домене (ИНТЕРПРЕТАЦИЯ).</p><p>3.8. Онлайн и итеративные схемы </p><p>Корневая слабость всего офлайн-семейства: обучающие пары порождены не текущей политикой, а старой моделью/другими моделями. Xiong et al. (ICML 2024) формализуют это как отсутствие стратегического исследования среды и дают итеративный DPO с конечными выборочными гарантиями: на каждом раунде генерируем новые пары текущей политикой, размечаем, делаем DPO-шаг, обновляем ref[5]. RSO (Liu et al., ICLR 2024) — статистическая мотивировка того же: MLE-оценка DPO состоятельна, только если пары сэмплированы из оптимальной политики; RSO приближает это rejection sampling&#x27;ом по байесовской RM[16]. Rejection-sampling fine-tuning в целом — «сгенерируй N ответов, оставь лучший по RM/судье, обучи SFT-шагом» — простейший возврат к on-policy данным без machinery RL.</p><p>Self-Rewarding LM (Yuan et al., ICML 2024) замыкает цикл: модель сама себе LLM-as-a-Judge, порождает и оценивает новые примеры, итеративно прогоняет DPO; Llama 2 70B за три итерации обошёл на AlpacaEval 2.0 многие сильные системы, и — неожиданно — качество собственной оценки тоже росло[17]. Риск очевиден и назван самими авторами: потолок качества ограничен способностью модели судить саму себя (плюс самоусиление собственных смещений)[17]. SPPO идёт дальше: self-play, где модель играет против самой себя за «выигрышную стратегию» суммы предпочтений[18].</p><p>Почему это работает — механика из динамики обучения: отрицательные градиенты по чужим (off-policy) ответам вызывают squeezing; на собственных ответах та же геометрия безопаснее[6]. Цена — возвращаются расходы на генерацию, т.е. частичный возврат к инфраструктуре RLHF.</p><p>3.9. Дерево решений: PPO-RLHF vs DPO-семейство vs RLVR </p><p>Честная отправная точка: вопрос «DPO лучше PPO?» закрыт не в пользу DPO. Xu et al. (ICML 2024) показали и теоретические ограничения DPO (в частности, переобучение на узкое покрытие офлайн-данных), и эмпирически: при корректных настройках PPO превосходит DPO во всех их тестбедах, включая сложные code-соревнования[19]. Почему тогда индустрия 2024–2025 массово взяла DPO? Стоимость и надёжность пайплайна: одна политика + ref против четырёх моделей, никакой неустойчивости rollout-цикла, воспроизводимость как у supervised-обучения[1][20].</p><p>Рабочее дерево (по состоянию на конец 2026):</p><p>```</p><p>Есть верифицируемая награда (тесты, математика, компилятор, точный ответ)?</p><p>├─ ДА ──► RLVR (GRPO/DAPO) — «DPO не инструмент для верифицируемых задач»[20][21].</p><p>│         Предпочтения можно оставить как дополнительный этап вежливости/формата.</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>063　Length-normalized награда SimPO</summary><p><strong>Где:</strong> 3.6, идея (1); строка SimPO в карте 3.7</p>
+<p><strong>Формула:</strong></p>
+<pre><code>r_SimPO(x,y) = ( β / |y| ) · log π_θ(y|x) = ( β / |y| ) · Σ_{i=1}^{|y|} log π_θ( y_i | x, y_{&lt;i} )
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>r_SimPO(x,y)</code> — неявная награда SimPO, ℝ (≤ 0 при β &gt; 0, т.к. лог-вероятности неотрицательны по модулю отрицательны); сравнима только внутри одного x</li>
+<li><code>β</code> — масштаб наград, β &gt; 0; в SimPO типовая стартовая точка ≈ 2,0 (против ≈ 0,1 у DPO)</li>
+<li><code>|y|</code> — длина ответа в токенах, целое &gt; 0; знаменатель нормировки</li>
+<li><code>log π_θ(y|x)</code> — логарифм полной вероятности ответа = Σ_i log π_θ(y_i|x,y_{&lt;i}), ≤ 0, в натах</li>
+<li><code>Σ_{i=1}^{|y|}</code> — сумма по токенам ответа (prompt исключается)</li>
+<li><code>π_θ(y_i | x, y_{&lt;i})</code> — вероятность i-го токена при промпте и префиксе, ∈ (0;1)</li>
+<li><code>y_i</code>, <code>y_{&lt;i}</code> — i-й токен и префикс</li>
+<li><code>x</code>, <code>y</code> — промпт и ответ</li>
+<li>Отсутствие символа <code>π_ref</code>: референсная модель в SimPO <strong>не используется</strong> (reference-free)</li>
+</ul>
+<p><strong>Смысл:</strong> награда = средняя лог-вероятность ответа на токен, умноженная на β. Это ровно та метрика, которой beam search и ранжирование кандидатов сравнивают ответы при генерации, — значит, устраняется разрыв «трейн vs инференс» (тот самый факт про ~50% согласованных троек у DPO). Побочный эффект: без лог-отношения к ref референсная модель больше не нужна вовсе — экономия памяти и one less model in the loop. Без нормировки по длине оптимизация суммы вынуждала бы раздувать вероятности длинных ответов, отсюда деградация (показано в абляции авторов).</p>
+<p><strong>Как читать / вывод:</strong> берём ℓ_avg (блок 12) и умножаем на β: r_SimPO = β·ℓ_avg. Сравнение с DPO: там неявная награда β·log(π_θ/π_ref) = β·(Σ_i log π_θ − Σ_i log π_ref) — сумма лог-вероятностей с вычитанием ref; здесь — среднее по токенам и никакого ref. Дальше эта награда подставляется в Брэдли–Терри вместо разности r(x,y_w) − r(x,yₗ), и дополнительно вычитается запас γ (блок 21).</p>
+<p><strong>Границы применимости:</strong> length-normalized награда благоприятствует коротким ответам, а бенчмарки (AlpacaEval 2, Arena-Hard) сами смещены в пользу коротких ёмких ответов — часть преимущества циклична <em>(ИНТЕРПРЕТАЦИЯ лектора, проверять на целевом домене)</em>. Для задач, где длина содержательна (простыни кода, длинные рассуждения), такая нормировка систематически занижает нужные ответы. Награда сравнима только при одном x (как и любая неявная награда).</p>
+<p><strong>Типовые ошибки:</strong> (1) забывают делить на |y| — тогда ранжирование пары переворачивается (подтверждено в верификации S3-02); (2) переносят β из DPO (0,1) вместо порядка 2,0; (3) считают награду по prompt-токенам или по маске, включающей реплики пользователя.</p>
+<p><strong>Числовой пример:</strong> (ключ S3-02) нормированные по длине награды: r_c = −1,0 (chosen), r_r = −1,4 (rejected). Второй метод сверки — прямой под счёт. Дополнительно зафиксировано: <strong>без length-нормировки ранжирование переворачивается</strong>. Статус — OK.</p>
+</details><details><summary>064　Лосс SimPO с целевым запасом γ</summary><p><strong>Где:</strong> 3.6, идея (2); строка SimPO в карте 3.7</p>
+<p><strong>Формула:</strong></p>
+<pre><code>L_SimPO = − 𝔼_{(x, y_w, yₗ) ∼ D}[ log σ( ( β / |y_w| ) · log π_θ(y_w|x) − ( β / |yₗ| ) · log π_θ(yₗ|x) − γ ) ]
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>L_SimPO</code> — минимизируемый лосс, ≥ 0, в натах</li>
+<li><code>σ</code> — сигмоида (блок 6)</li>
+<li><code>γ</code> — целевой запас (margin), γ ≥ 0; типовой диапазон 0,5–1,4; требует превысить разницу наград не «чуть», а на γ</li>
+<li><code>β</code> — масштаб награды, β &gt; 0, старт ≈ 2,0</li>
+<li><code>β/|y_w| · log π_θ(y_w|x)</code> — length-normalized награда chosen = r_SimPO(x,y_w), ℝ</li>
+<li><code>β/|yₗ| · log π_θ(yₗ|x)</code> — length-normalized награда rejected = r_SimPO(x,yₗ), ℝ</li>
+<li><code>|y_w|</code>, <code>|yₗ|</code> — длины выбранного и отвергнутого ответов в токенах, целые &gt; 0 (<strong>разные</strong> знаменатели — в этом суть)</li>
+<li><code>log π_θ(y_w|x)</code>, <code>log π_θ(yₗ|x)</code> — лог-правдоподобия ответов, ≤ 0</li>
+<li><code>π_θ</code> — единственная модель (ref отсутствует)</li>
+<li><code>x</code>, <code>y_w</code>, <code>yₗ</code>, <code>D</code>, <code>𝔼</code> — промпт, пара ответов, датасет, среднее по батчу</li>
+<li>Аргумент сигмоиды: r_SimPO(x,y_w) − r_SimPO(x,yₗ) − γ, ℝ</li>
+</ul>
+<p><strong>Смысл:</strong> это логистический лосс Брэдли–Терри поверх length-normalized наград, в который добавлен отступ γ. Запас не даёт лоссу насыщаться на легко ранжированных парах: модель обязана держать разницу наград не меньше γ, иначе лосс продолжает расти. Combined-эффект двух идей: согласованность трейна с инференсом (средняя лог-вероятность) + защита от преждевременного насыщения (γ) + отсутствие ref-модели (экономия памяти). Результаты авторов: превосходство над DPO до +6,4 пункта AlpacaEval 2 и +7,5 Arena-Hard; Gemma-2-9B-it-SimPO — 72,4% LC win-rate AlpacaEval 2 и первое место среди моделей &lt;10B в Chatbot Arena (на 16.09.2024).</p>
+<p><strong>Как читать / вывод:</strong> вывод — тот же Bradley–Terry, что для DPO, но с другой параметризацией награды: берём p(y_w ≻ yₗ|x) = σ(r(x,y_w) − r(x,yₗ) − γ), подставляем r = r_SimPO (блок 20), берём −log правдоподобия и усредняем. Отличие от DPO формально в трёх пунктах: (а) награда — среднее по токенам, а не сумма; (б) нет члена с π_ref (следовательно, нет и связи с KL-рамкой и β как температурой KL); (в) в аргумент сигмоиды вычитается γ.</p>
+<p><strong>Границы применимости:</strong> reference-free означает потерю KL-«якоря»: ограничитель на дрейф от SFT отсутствует, поэтому риск переобучения/деградации формата выше, а β и γ приходится подбирать по своему eval. Length-bias: награда благоприятствует коротким ответам, а смещённые к краткости бенчмарки дают циклическое преимущество — проверять на целевом домене. Данные офлайн → off-policy squeezing не снят (в отличие от итеративных схем).</p>
+<p><strong>Типовые ошибки:</strong> (1) применяют один знаменатель |y| к обоим ответам (должны быть |y_w| и |yₗ| раздельно); (2) ставят γ = 0 и наблюдают насыщение на лёгких парах, либо γ слишком велик и лосс не сходится; (3) переносят β из DPO; (4) судят о методе только по AlpacaEval/Arena-Hard, не проверяя длину ответов на своём домене.</p>
+<p><strong>Числовой пример:</strong> (ключ S3-02) награды r_c = −1,0, r_r = −1,4; значение лосса L ≈ 0,7444. Второй метод сверки — прямой под счёт. Статус — OK.</p>
+</details><details><summary>067　Rejection sampling и итеративный DPO (формализация словесного описания)</summary><p><strong>Где:</strong> 3.8 (RSO, rejection-sampling fine-tuning, итеративный DPO Xiong et al.). В лекции описано <strong>словами</strong> («сгенерируй N ответов, оставь лучший по RM/судье, обучи SFT-шагом»; «на каждом раунде генерируем новые пары текущей политикой, размечаем, делаем DPO-шаг, обновляем ref»); запись ниже — формализация этого описания, чисел не содержит.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>y_j ∼ π_{θ_t}( · | x ),  j = 1..N
+
+y* = argmax_{ j }  r_J( x, y_j )            — отбор лучшего ответа (RSO: r_J = байесовская RM)
+
+π_{θ_{t+1}} ← argmin L_DPO( π_θ ; π_ref = π_{θ_t} )  по парам ( x, y*, y_j )
+
+π_ref ← π_{θ_t}                              — обновление референса между раундами
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>π_{θ_t}</code> — политика на раунде t; из неё сэмплируются обучающие ответы (on-policy данные)</li>
+<li><code>θ_t</code>, <code>θ_{t+1}</code> — параметры политики до и после раунда</li>
+<li><code>N</code> — число сгенерированных кандидатов на промпт, целое &gt; 1</li>
+<li><code>y_j</code> — j-й сгенерированный кандидат, j = 1..N</li>
+<li><code>y*</code> — отобранный лучший кандидат (будущий chosen)</li>
+<li><code>argmax_j</code> — выбор индекса с максимальной оценкой</li>
+<li><code>r_J(x,y)</code> — judge-функция: RM (в RSO — байесовская), верификатор или LLM-as-a-Judge (в Self-Rewarding — сама модель)</li>
+<li><code>L_DPO(π_θ; π_ref)</code> — лосс блока 9, применяемый к freshly generated парам (x, y*, y_j)</li>
+<li><code>π_ref</code> — референс раунда, устанавливаемый равным политике предыдущего раунда</li>
+<li><code>x</code> — промпт; <code>t</code> — номер раунда/итерации</li>
+</ul>
+<p><strong>Смысл:</strong> корневая слабость офлайн-семейства — обучающие пары порождены не текущей политикой. RSO даёт статистическую мотивировку: MLE-оценка DPO состоятельна, только если пары сэмплированы из оптимальной политики; rejection sampling по RM приближает это условие. Итеративный DPO (Xiong et al.) формализует отсутствие стратегического исследования среды и на каждом раунде возвращает данные «под текущую политику», снимая off-policy squeezing. Self-Rewarding LM замыкает цикл, заменив внешний судья самой моделью; потолок качества при этом ограничен способностью модели судить саму себя (плюс самоусиление собственных смещений).</p>
+<p><strong>Как читать / вывод:</strong> механика из динамики обучения (блок 11): отрицательные градиенты по чужим off-policy ответам вызывают squeezing; на собственных ответах та же геометрия безопаснее. Поэтому возврат к on-policy данным (даже без machinery RL) улучшает стабильность. Цена — возвращаются расходы на генерацию, то есть частичный возврат к инфраструктуре RLHF.</p>
+<p><strong>Границы применимости:</strong> потолок качества самооцененных схем = качество собственного судьи; при слабом судье цикл усиливает собственные смещения. Требуется бюджет на генерацию (2 модели + генерация). Для верифицируемых задач (тесты, математика, компилятор) правильнее RLVR/GRPO, а не DPO-шаг.</p>
+<p><strong>Типовые ошибки:</strong> (1) забывают обновлять π_ref между раундами — тогда KL-якорь остаётся у исходной SFT и накопленный дрейф не контролируется; (2) берут слишком мало эпох генерации и называют схему «online»; (3) в self-rewarding не проверяют калибровку собственного судьи и принимают деградацию за прогресс.</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="9"></div><p><a class=cta href="../../labs/u3-simpo-length.html">Дополнительный разбор с примерами →</a></p></section><section id="s4"><h2>Практика PyTorch</h2><p>Здесь logits уже выровнены с метками ответа. На выходе sequence — скаляр на строку. Чётная строка пары соответствует победителю. reshape сохраняет этот порядок, поэтому перемешивайте пары целиком. В начале политика совпадает с эталоном. Значение loss равно ln 2, а градиент ненулевой. Вызов gradcheck использует float64 и сравнивает производную с численной оценкой.</p><p>Практикум 6 · dpo.py　<a href="../../practice/pytorch/dpo.py" download>Скачать .py</a>　<a href="../../practice/notebooks/dpo.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Строки идут парами chosen, rejected. Вход — только позиции ответа.
+def sequence(z, ids, mask):
+    lp = z.log_softmax(-1).gather(-1,ids[...,None]).squeeze(-1)
+    return (lp*mask).sum(-1)
+def dpo(lp, ref, beta):
+    winner, loser = (lp-ref.detach()).reshape(-1,2).unbind(-1)
+    return -F.logsigmoid(beta*(winner-loser)).mean()
+
+z = torch.zeros(2,2,2,requires_grad=True)
+ids = torch.tensor([[1,1],[0,1]])
+mask = torch.tensor([[1,1],[1,0]])
+lp = sequence(z,ids,mask)
+ref = lp.detach().clone()
+loss = dpo(lp, ref, .2)
+loss.backward()
+assert abs(loss.item()-math.log(2))&lt;1e-6
+assert z.grad[1,1].abs().sum()==0
+assert torch.autograd.gradcheck(lambda x:dpo(x,ref.double(),.2),(lp.detach().double().requires_grad_(),))
+print(loss.item(), z.grad)
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 5.5</b><p>У победителя сумма −6 на 6 токенов, у второго −4 на 2. Найдите разность средних.</p><details><summary>Решение</summary>−1−(−2)=1. По суммам разность была −2.</details></article><details><summary>Почему нормировка меняет ранжирование?</summary>Два ответа имеют суммы −6 и −4 при длинах 6 и 2. Сумма предпочитает второй, среднее −1 против −2 предпочитает первый. Эффект проверяют на парах одинакового качества.</details><fieldset><legend>Систематическая зависимость выбора или оценки от длины текста. Какой это термин?</legend><button data-right="1">Length bias</button><button data-right="0">Causal mask</button><button data-right="0">Verbosity bias</button><details><summary>Объяснение</summary>Length bias — систематическая зависимость выбора или оценки от длины текста</details></fieldset><fieldset><legend>Получение выборки отбором генераций по правилу принятия. Какой это термин?</legend><button data-right="0">GSPO</button><button data-right="1">Rejection sampling</button><button data-right="0">Verifier</button><details><summary>Объяснение</summary>Rejection sampling — Получение выборки отбором генераций по правилу принятия</details></fieldset><fieldset><legend>Повторное построение пар на основе обновляемой политики. Какой это термин?</legend><button data-right="0">Token averaging</button><button data-right="0">PRM</button><button data-right="1">Iterative DPO</button><details><summary>Объяснение</summary>Iterative DPO — Повторное построение пар на основе обновляемой политики</details></fieldset><fieldset><legend>Индикатор позиций ответа, участвующих в функции потерь. Какой это термин?</legend><button data-right="0">Length bias</button><button data-right="1">Response mask</button><button data-right="0">PRM</button><details><summary>Объяснение</summary>Response mask — индикатор позиций ответа, участвующих в функции потерь</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="https://arxiv.org/abs/2305.18290">DPO • переход от награды к парам, §4 и приложение ↗</a></p><p><a href="https://arxiv.org/abs/2405.14734">SimPO • нормировка длины ↗</a></p><p><a href="https://arxiv.org/abs/2402.01306">KTO • бинарная обратная связь ↗</a></p><p><a href="https://arxiv.org/abs/2403.07691">ORPO • логарифм шансов ↗</a></p><p><a href="https://arxiv.org/abs/2310.12036">IPO • конечный зазор ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

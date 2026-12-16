@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KL-штраф: узда на политику — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,sans-serif;margin:0;padding:24px 14px}
+main{max-width:760px;margin:0 auto}
+h1,h2{font-family:Georgia,'Times New Roman',serif;line-height:1.25}
+h1{font-size:1.85rem;margin:.2em 0 .25em}
+h2{font-size:1.3rem;margin-top:1.9em}
+.crumb{color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+.lead{font-size:1.05rem;margin:.4em 0 0}
+.track{display:block;width:100%;height:auto;margin:10px 0 16px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fffdf9;padding:16px 18px;margin:22px 0}
+.formula{font-family:Georgia,'Times New Roman',serif;font-size:1.08rem;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:.95rem}
+input[type=range]{width:100%;accent-color:#1ab3b0;height:34px}
+.fieldlabel{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600;margin-top:10px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 4px}
+.ro{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ro b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.ro span{color:var(--muted);font-size:.85rem}
+.ro.final b{color:var(--reward)}
+.bar{position:relative;height:34px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:10px 0 4px;overflow:hidden}
+.bar .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--muted);opacity:.6}
+.bar .fill{position:absolute;top:4px;bottom:4px;background:var(--accent);border-radius:4px;opacity:.85}
+.bar .cap{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.85rem;color:var(--muted)}
+.takeaway{border-left:4px solid var(--reward);background:#fff;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}
+details.answer{margin-top:16px}
+details.answer summary{display:inline-block;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;list-style:none}
+details.answer summary::-webkit-details-marker{display:none}
+details.answer summary:hover{border-color:var(--accent)}
+details.answer[open] summary{margin-bottom:10px}
+.answer-body{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:14px 0}
+.fblock summary{cursor:pointer;padding:12px 16px;border-radius:12px}
+.fblock summary:hover b{color:var(--accent)}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock[open] summary{border-bottom:1px dashed var(--line);margin-bottom:4px}
+.fblock .fb{padding:2px 16px 14px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.92rem;line-height:1.5;background:#efebe3;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.fblock ul{margin:8px 0;padding-left:22px}
+.fblock li{margin:4px 0}
+.fblock code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.9em;background:#efebe3;border-radius:4px;padding:1px 4px}
+.fblock p{margin:8px 0}
+.fb-h{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px}
+footer{margin:34px 0 8px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:420px){ body{padding:16px 8px} h1{font-size:1.5rem} .readout{grid-template-columns:1fr 1fr} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/03-ppo/3.2.html">← К уроку 3.2</a>
+<main>
+<p class="crumb">Обучение с подкреплением для LLM · раздел 1</p>
+<h1>KL-штраф: узда на политику</h1>
+<svg class="track" viewBox="0 0 640 44" role="presentation" aria-hidden="true">
+  <line x1="30" y1="22" x2="610" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="22" r="8" fill="#1ab3b0"/>
+  <circle cx="175" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="320" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="465" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="610" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+</svg>
+<p class="lead">Поймёте на одной сумме по токенам, как штраф β·ΣΔ вычитается из награды за каждое отклонение от reference-модели — в обе стороны одинаково, и почему это не панацея от переоптимизации наградомера.</p>
+
+<h2>Цель: награда, но не слишком далеко от эталона</h2>
+<p>Если максимизировать только ожидаемую оценку 𝔼[R(y)], политика быстро находит способы «обмануть» несовершенный наградомер. Практическая целевая функция RLHF добавляет регулятор близости к эталонной модели π_ref (обычно SFT-модели):</p>
+<div class="formula">max_π 𝔼<sub>y∼π</sub>[ R(y) ] − β · D<sub>KL</sub>[ π ‖ π_ref ]</div>
+<p>У задачи есть замкнутый оптимум: π* ∝ π_ref · exp(R/β) — эталон, переэкспоненцированный наградой. Единственный способ стать лучше эталона — перераспределить вероятность в пользу высоконаградовых ответов, и «цена» каждого сдвига растёт логарифмически. Предельные случаи показательны: при β → ∞ политика замирает на π_ref, при β → 0 схлопывается в аргмаксимум прокси-награды без всякой защиты от её ошибок.</p>
+
+<h2>Как штраф живёт по токенам</h2>
+<p>Полный KL по всему пространству ответов невычислим, поэтому на практике штраф берут по оценке на сэмплированных токенах: каждый токен ответа даёт величину Δₜ = log π_θ(aₜ|sₜ) − log π_ref(aₜ|sₜ), а по ответу она суммируется. Итоговая награда шага: r_модель − β·ΣΔ. В классическом RLHF-PPO это превращает разреженную терминальную награду в «путь штрафа» через всё решение: rₜ = −β·klₜ на промежуточных шагах и R(y) − β·kl_T на последнем.</p>
+<p><strong>Почему штраф симметричен.</strong> Величина |Δ| наказывает и за «стать увереннее эталона» (Δ &gt; 0), и за «стать осторожнее эталона» (Δ &lt; 0): KL измеряет расстояние между распределениями, а не направление улучшения. Политика получает скидку за любое отклонение — даже за то, которое кажется полезным. Это осознанная конструкция: мы платим за право доверять наградомеру ровно настолько, насколько не доверяем дрейфу политики.</p>
+<p><strong>Почему он НЕ спасает от переоптимизации RM.</strong> Штраф привязан к расстоянию от π_ref, а не к истинному качеству. Политика может оставаться близко к эталону в смысле KL и при этом систематически находить дыры в наградомере: длина, формат, стоп-слова стиля — эксплойты дёшевы по KL, но дороги по настоящему качеству. Когда прокси-награда перестаёт коррелировать с задачей (эффект Гудхарта), штраф лишь замедляет полёт в неверную сторону, но не разворачивает: отсюда обязательность внешнего held-оут и мониторинга KL как отдельной метрики, а не как части лосса.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Интерактив: сумма штрафов по ответу</h2>
+<p>Ответ из 4 токенов, каждый даёт типовое отклонение Δ от reference (управляете ползунком, Δ ∈ [−1; +1]); β = 0,2 фиксирован; модельная оценка ответа r = 2,0. Итоговая награда = r − β·ΣΔ, где ΣΔ = 4·Δ.</p>
+<p><strong>Что заметить:</strong> при Δ = +0,1 получаем ΣΔ = +0,4, штраф 0,08 и награду <strong>1,92</strong>. Но и при Δ = −0,1 (политика стала <em>осторожнее</em> эталона) итог тот же 1,92: штраф симметричен, «бесполезного направления дрейфа» нет — дорого любое отклонение.</p>
+
+<div class="fieldlabel"><label for="dsl">Типовое отклонение токена Δ = log π − log π_ref</label><output id="dOut" for="dsl">+0,10</output></div>
+<input type="range" id="dsl" min="-1" max="1" step="0,05" value="0,1" aria-label="Типовое отклонение дельта от минус одного до плюс одного">
+<div class="bar" aria-hidden="true">
+  <div class="zero"></div>
+  <div class="fill" id="barFill" style="left:50%;width:5%"></div>
+  <span class="cap">шкала Δ: −1 … 0 … +1</span>
+</div>
+
+<div class="readout">
+<div class="ro"><b id="rSum">+0,4</b><span>ΣΔ по 4 токенам</span></div>
+<div class="ro"><b id="rPen">−0,08</b><span>штраф β·ΣΔ (β = 0,2)</span></div>
+<div class="ro final"><b id="rFinal">1,92</b><span>итог: r − β·ΣΔ (r = 2,0)</span></div>
+</div>
+<p class="note">Без JavaScript показана контрольная сцена: Δ = +0,1, ΣΔ = +0,4, штраф 0,08, награда 1,92. Ползунок доступен с клавиатуры (стрелки).</p>
+
+<div class="takeaway"><strong>Вывод.</strong> β — это цена доверия к наградомеру: при ΣΔ = +0,4 штраф всего 4% награды, и петля спокойно «покупает» улучшение прокси-оценки ценой дрейфа; раскрутите отклонения до Δ = ±1 на токен — штраф 0,8 съест почти половину r, и оптимизатор сам вернётся к эталону.</div>
+</div>
+
+<h2>Где это всплывает дальше по курсу</h2>
+<p>Та же замкнутая форма π* ∝ π_ref·exp(R/β) лежит в основе best-of-N / rejection sampling: оптимальную политику аппроксимируют лучшим из N ответов эталона — самый дешёвый способ приблизить KL-регуляризованную задачу без RL-цикла. А обход невычислимой нормировки Z(x) — та самая щель, в которую позже пройдёт вывод DPO. Следите за KL на дашборде: резкий рост KL при плато внешней оценки — сигнал, что политика уходит в зону, где наградомер врёт.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Мини-самопроверка</h2>
+<p>Коллега видит, что средняя длина ответов растёт, а внешняя accuracy стоит, и предлагает «просто поднять β», полагая, что KL-штраф починит проблему. Почему это может не помочь?</p>
+<details class="answer">
+<summary>Показать ответ</summary>
+<div class="answer-body">
+<p>Рост длины при плато качества — типовой эксплойт наградомера: RM вознаграждает саму длину, и этот сдвиг может быть относительно дёшев по KL от π_ref, если эталон тоже генерирует длинные ответы. Повышение β увеличит цену любого дрейфа, включая полезный, и сожмёт политику к эталону, но не научит наградомер отличать длину от содержания. Правильный ход — чинить прокси (дебайас по длине, свежая пара предпочтений) и смотреть на внешний held-оут, а не крутить единственную ручку узды.</p>
+</div>
+</details>
+</div>
+
+<h2>Разбор формул</h2>
+<p>Справочник по формулам этой страницы: формула, символы, смысл, границы применимости, типовые ошибки и (где есть) верифицированный числовой пример.</p>
+
+<details class="fblock">
+<summary><b>KL-регуляризованная целевая функция RLHF</b> — ожидаемая награда под KL-уздой</summary>
+<div class="fb">
+<pre>max_π  𝔼_{y ∼ π(·|x)}[ R(y) ] − β · 𝔻_KL[ π(·|x) ‖ π_ref(·|x) ]
+
+эквивалентная формулировка:  max_π 𝔼_{y ∼ π(·|x)}[ R(y) ]  при  𝔻_KL ≤ ε</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>π</code> — оптимизируемая политика (языковая модель), распределение на ответах y при данном промпте x</li>
+<li><code>x</code> — промпт (условие, запрос пользователя)</li>
+<li><code>y</code> — готовый ответ; <code>y ∼ π(·|x)</code> означает «ответ выбран из распределения политики при промпте x»</li>
+<li><code>R(y)</code> — оценка (награда) ответа y: human preference, сжатый в reward-модель, или программный верификатор</li>
+<li><code>β</code> — сила узды, β &gt; 0; рабочие значения в RLHF — единицы десятых — единицы</li>
+<li><code>π_ref</code> — эталонная модель (обычно SFT-модель), относительно которой меряется близость</li>
+<li><code>𝔻_KL[· ‖ ·]</code> — KL-дивергенция (определение — следующий блок)</li>
+<li><code>ε</code> — радиус ограничения на KL во «второй» (ограниченной) формулировке</li>
+<li><code>‖</code> — разделитель аргументов KL: порядок важен, KL несимметрична</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>чистая максимизация ожидаемой награды быстро приводит к эксплуатации ошибок несовершенного наградомера, поэтому к ней добавляют регулятор близости к π_ref. Ограниченная и штрафованная формулировки связаны теоремой о Лагранжевой двойственности: при подходящем β дают одно и то же решение. Задача — общий шаблон курса «оптимизация ожидаемой оценки под уздой близости»; конкретика живёт в двух слотах: чем является R (RLHF vs RLVR) и как оптимизируем (PPO/GRPO vs DPO).</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>предельные случаи задают интуицию: β → ∞ даёт π* → π_ref (регулятор подавляет обучение), β → 0 — точечную массу на аргмаксимуме награды среди ответов с ненулевой вероятностью reference (жадная эксплуатация прокси без защиты).</p>
+<div class="fb-h">Границы применимости</div>
+<p>шаблон корректен, пока π_ref даёт ненулевую вероятность интересующим ответам и R — осмысленная числовая оценка; при полном KL по всему пространству ответов задача невычислима напрямую (см. Z(x) ниже и DPO в разделе 3).</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) забыть про узду и оптимизировать чистый proxy-reward — прямой путь к reward hacking; (2) воспринимать β как гиперпараметр «на вкус», хотя по сути это выбор того, насколько мы доверяем наградомеру; (3) перепутать местами π и π_ref в KL.</p>
+<div class="fb-h">Числовой пример</div>
+<p>нет верифицированного примера (числовая иллюстрация KL-штрафа на токенах — в блоке «Награда с пошаговым KL-пенальти», журнал R1-03).</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>KL-дивергенция</b> — мера ухода политики от эталона</summary>
+<div class="fb">
+<pre>𝔻_KL[π ‖ π_ref] = Σ_y π(y) · log( π(y) / π_ref(y) )</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>𝔻_KL[π ‖ π_ref]</code> — KL-дивергенция (расстояние Кульбака — Лейблера) от π к π_ref; скаляр, ≥ 0</li>
+<li><code>π(y)</code> — вероятность ответа y при политике π; число из (0, 1]</li>
+<li><code>π_ref(y)</code> — вероятность того же ответа при эталонной модели; требуется &gt; 0</li>
+<li><code>Σ_y</code> — сумма по всем возможным ответам y (для фиксированного промпта x)</li>
+<li><code>log</code> — натуральный логарифм</li>
+<li><code>π(y) / π_ref(y)</code> — отношение вероятностей: &gt; 1, если π стала вероятнее эталона, &lt; 1 — если реже</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>мера «насколько π ушла от π_ref»: взвешенная самой π логарифмическая разница логарифмов вероятностей. Главный факт, используемый дважды в курсе (для KL-пенальти и для вывода DPO): KL неотрицательна и обращается в ноль только при совпадении распределений — на этом держится замкнутая форма оптимума.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>каждый ответ даёт вклад π(y)·log(π(y)/π_ref(y)); ответы, которые π полюбила сильнее эталона, дают положительный вклад в штраф, «забытые» — отрицательный, но суммарно никогда не меньше нуля.</p>
+<div class="fb-h">Границы применимости</div>
+<p>определена при π_ref(y) &gt; 0 всюду, где π(y) &gt; 0; в практических реализациях берут не полный KL по всему пространству ответов (невычислим), а оценку на сэмплированных токенах.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) называть KL расстоянием/симметричной метрикой — 𝔻_KL[π ‖ π_ref] ≠ 𝔻_KL[π_ref ‖ π]; (2) делить на π_ref(y) = 0; (3) усреднять лог-отношение без веса π(y), получая другую величину.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Оптимальная политика в замкнутой форме</b> — эталон, переэкспоненцированный наградой</summary>
+<div class="fb">
+<pre>π*(y | x) = (1 / Z(x)) · π_ref(y | x) · exp( R(y) / β )
+Z(x) = Σ_y π_ref(y | x) · e^(R(y)/β)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>π*(y | x)</code> — оптимальная политика KL-регуляризованной задачи: вероятность ответа y при промпте x</li>
+<li><code>π_ref(y | x)</code> — вероятность того же ответа у эталонной (SFT) модели</li>
+<li><code>exp(R(y)/β)</code> — мультипликативная поправка: высоконаградовые ответы получают усиление, низконаградовые — подавление</li>
+<li><code>R(y)</code> — награда ответа; <code>β</code> — сила узды (чем больше, тем слабее поправка)</li>
+<li><code>Z(x)</code> — нормировочная сумма (partition function), делает правую часть распределением; зависит от промпта x</li>
+<li><code>1 / Z(x)</code> — нормировочный множитель</li>
+<li><code>Σ_y</code> — сумма по всем возможным ответам при фиксированном x — невычислима на практике</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>единственный способ стать лучше эталона — перераспределить вероятность в пользу высоконаградовых ответов, причём «цена» каждого сдвига растёт логарифмически: это формализация принципа «улучшайся, но не улетай от reference-модели». Предельные случаи: β → ∞ даёт π* → π_ref, β → 0 — точку на аргмаксимуме награды среди ответов с ненулевой вероятностью эталона.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>умножь вероятности эталона на exp(награда/β) и перенормируй. Проблема Z(x) (сумма по всем ответам) — препятствие, которое обходит DPO (раздел 3); та же форма лежит в основе rejection sampling / best-of-N дистилляции, где π* аппроксимируют лучшими из N ответов π_ref.</p>
+<div class="fb-h">Границы применимости</div>
+<p>точная форма требует вычислимого Z(x) и известных R(y), π_ref(y); на всём пространстве ответов Z(x) невычислимо — используются аппроксимации (RL-цикл, best-of-N, DPO).</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) забыть Z(x) и назвать правую часть распределением; (2) перепутать, кто экспоненцируется: награда делится на β (большой β ⇒ слабое изменение), а не умножается; (3) ждать, что π* даст ответы, которым π_ref даёт нулевую вероятность, — не даст.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Награда с пошаговым KL-пенальти (RLHF-PPO)</b> — штраф, размазанный по токенам</summary>
+<div class="fb">
+<pre>rₜ = −β · klₜ                (промежуточные шаги t &lt; T)
+r_T = R(y) − β · kl_T        (последний шаг)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>rₜ</code> — награда шага t после введения пенальти; скаляр</li>
+<li><code>β</code> — сила KL-узды, β &gt; 0 (безразмерный вес, связывающий единицы штрафа и единицы оценки R)</li>
+<li><code>klₜ</code> — оценка KL-расхождения между обучаемой политикой и эталонной моделью на токене шага t (скаляр, ≥ 0)</li>
+<li><code>R(y)</code> — внешняя оценка всего ответа y (reward-модель или верификатор)</li>
+<li><code>r_T</code>, <code>kl_T</code> — соответственно награда и KL на последнем шаге; сюда же добавляется R(y)</li>
+<li><code>T</code> — длина ответа</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>в классическом RLHF-PPO штраф за близость к reference-модели ставится не «одним куском» в конце, а на каждом токене, поэтому возврат по-прежнему остаётся суммой, но уже содержащей «путь штрафа» через всё решение. Это делает ранние токены ответственными не только за финальную награду, но и за накопленный дрейф от π_ref.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>возврат траектории становится G = Σₜ rₜ = R(y) − β·Σₜ klₜ: итоговая оценка минус накопленный KL-штраф.</p>
+<div class="fb-h">Границы применимости</div>
+<p>относится к реализации RLHF-PPO; в RLVR/GRPO-постановках пошаговый KL-пенальти часто вообще не ставят. Куда именно ставится пенальти в PPO-петле — инженерная деталь раздела 2 курса.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) считать, что KL-штраф бывает только терминальным, и не понимать, откуда в логах ненулевые промежуточные награды; (2) перепутать знак: штраф вычитается, он не может «повышать» награду.</p>
+<div class="fb-h">Числовой пример</div>
+<p>верифицированный (журнал R1-03): суммирование по токенам даёт Σdiff = +0,4; KL-штраф составляет −0,08; итоговая награда 1,92. Статус: OK, второй метод сверки — прямое суммирование по токенам.</p>
+</div>
+</details>
+
+<footer>Учебная страница курса «Обучение с подкреплением для LLM», раздел 1. Контрольные числа виджета верифицированы двойным расчётом (журнал верификации, R1-03).</footer>
+</main>
+<script>
+(function(){
+  var BETA = 0.2, R = 2.0, N = 4;
+  var dsl = document.getElementById('dsl');
+  var dOut = document.getElementById('dOut');
+  var rSum = document.getElementById('rSum'), rPen = document.getElementById('rPen'), rFinal = document.getElementById('rFinal');
+  var barFill = document.getElementById('barFill');
+  function fmtSigned(x){
+    var s = (Math.round(x * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '-0' || s === '') { s = '0'; }
+    s = s.replace('.', ',');
+    return (x >= 0 ? '+' : '') + s;
+  }
+  function fmt(x){
+    var s = (Math.round(x * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '-0') { s = '0'; }
+    return s.replace('.', ',');
+  }
+  function render(){
+    var d = parseFloat(String(dsl.value).replace(',', '.'));
+    if (isNaN(d)) { d = 0; }
+    var sum = N * d;
+    var pen = BETA * sum;
+    var fin = R - pen;
+    dOut.textContent = fmtSigned(d);
+    rSum.textContent = fmtSigned(sum);
+    rPen.textContent = fmtSigned(-pen);
+    rFinal.textContent = fmt(fin);
+    // полоса: центр = 0, ширина пропорциональна |Δ|
+    var pct = Math.abs(d) * 50;
+    barFill.style.left = (d >= 0 ? 50 : 50 - pct) + '%';
+    barFill.style.width = Math.max(pct, 0.5) + '%';
+    barFill.style.background = (d >= 0) ? '#1ab3b0' : '#e8a33d';
+  }
+  dsl.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

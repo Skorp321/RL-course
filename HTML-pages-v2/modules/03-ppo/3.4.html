@@ -1,0 +1,141 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>TRPO и естественный градиент · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="19"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details open><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a class="active" href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 3.4　 /　 KL, TRPO и PPO</div><h1>TRPO и естественный градиент</h1><p class=lead>Как из ограничения на KL возникает Fisher?</p><small>Перед уроком　<a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a></small><section id="s0"><h2>Термины</h2><p><b>Trust region</b> — область допустимого изменения политики по средней KL.</p><p><b>Fisher information</b> — Второй момент вектора score в виде матрицы.</p><p><b>Natural gradient</b> — Градиент, преобразованный обратной метрикой Фишера.</p><p><b>TRPO</b> — Оптимизация суррогатной цели с ограничением среднего изменения политики.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>d</mi></mrow><mrow><msup><mi>g</mi><mi>T</mi></msup><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi></mrow></mfrac></msqrt><msup><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>g</mi></mrow><annotation encoding="application/x-tex">\Delta=\sqrt{\frac{2d}{g^TF^{-1}g}}F^{-1}g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.04em;vertical-align:-1.1606em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8794em;"><span class="svg-align" style="top:-5em;"><span class="pstrut" style="height:5em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7673em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.8394em;"><span class="pstrut" style="height:5em;"></span><span class="hide-tail" style="min-width:1.02em;height:3.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="3.08em" viewBox="0 0 400000 3240" preserveAspectRatio="xMinYMin slice"><path d="M473,2793
+c339.3,-1799.3,509.3,-2700,510,-2702 l0 -0
+c3.3,-7.3,9.3,-11,18,-11 H400000v40H1017.7
+s-90.5,478,-276.2,1466c-185.7,988,-279.5,1483,-281.5,1485c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2c0,-1.3,-5.3,-32,-16,-92c-50.7,-293.3,-119.7,-693.3,-207,-1200
+c0,-1.3,-5.3,8.7,-16,30c-10.7,21.3,-21.3,42.7,-32,64s-16,33,-16,33s-26,-26,-26,-26
+s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,104,
+606zM1001 80h400000v40H1017.7z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1606em;"><span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span></span></span></span></span></div><blockquote>В старой точке первая производная KL нулевая. Гессиан равен E[ggᵀ] для score g при регулярности. В формуле сверху g уже градиент цели. Максимизируя gᵀΔ при ΔᵀFΔ≤2d, получаем g=ηFΔ. Масштаб задаёт активная граница. Для вырожденной F применяют демпфирование.</blockquote><p>6. On-policy vs off-policy: importance sampling и дорога к PPO</p><p>Формулы выше честны только относительно свежей выборки: ожидание берётся по τ ∼ π_θ. Но генерация ответов LLM — дорогая часть пайплайна (rollout на inference-движке), и обновлять веса один раз на сгенерированный батч расточительно. Хочется сделать несколько эпох мини-батчами по одному набору промптов — то есть пооптимизировать новую политику π_θ на данных старой π_θ_old. Это уже off-policy ситуация, и её корректно обслуживает importance sampling:</p><p>Формула. 𝔼_a ∼ π_θ_old[ (π_θ(a | s))/(π_θ_old(a | s)) f(a) ] = 𝔼ₐ ∼ π_θ[ f(a) ].</p><p>Отношение вероятностей w(θ) = π_θ / π_θ_old — unbiased-корректор, но и его дисперсия взрывается, стоит политикам разойтись: на длинной последовательности произведение токеновых отношений имеет экспоненциальный разброс. Отсюда идея доверительной области: обновляться далеко от старой политики нельзя, потому что статистика перестает переноситься.</p><p>В контексте LLM у этой темы есть очень прикладное измерение. Практический вопрос «сколько эпох оптимизации можно делать на одном rollout-батче» — это вопрос о том, как далеко π_θ успевает уйти от π_θ_old за эти эпохи. Одна эпоха — чисто on-policy; две-четыре с клиппингом или KL-контролем — умеренно off-policy, оправданная ценой генерации; десятки эпох — статистика уже не переносится, обучение деградирует или расходится. В асинхронных инфраструктурах (раздел 5) к этому добавляется «свежесть» данных: часть rollout&#x27;ов генерируется весами, которые уже устарели к моменту обновления, и importance sampling становится обязательным, а не опциональным.</p><p>TRPO (Schulman et al., 2015) формализует это как задачу с ограничением на средний KL между старой и новой политикой и решает её приближённо — через естественный градиент и линейный поиск; гарантируется монотонное улучшение. Работает, но дорого: нужны вторые производные, сопряжённые градиенты, отдельная настройка — для стека из четырёх больших LLM неприемлемо. Ответ индустрии — эвристика вместо машинерии доверительной области.</p><p>7. PPO: клиппинг суррогатной цели</p><p>PPO (Schulman et al., 2017) заменяет ограничение доверительной области штрафом, а затем — клиппингом. Суррогатная цель на токен:</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>024　Importance sampling (взвешивание важности)</summary><p><strong>Где:</strong> подраздел 6 «On-policy vs off-policy»</p>
+<p><strong>Формула:</strong></p>
+<pre><code>𝔼_{a ∼ π_θ_old}[ (π_θ(a|s) / π_θ_old(a|s)) · f(a) ] = 𝔼_{a ∼ π_θ}[ f(a) ]
+w(θ) = π_θ / π_θ_old
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>π_θ</code> — новая (обновляемая) политика</li>
+<li><code>π_θ_old</code> — старая политика, которой реально сгенерирована выборка</li>
+<li><code>a</code> — действие (или токен; для секвенсовой версии — весь ответ)</li>
+<li><code>s</code> — состояние (префикс)</li>
+<li><code>f(a)</code> — любая функция действия, матожидание которой от новой политики хотим оценить</li>
+<li><code>π_θ(a|s) / π_θ_old(a|s)</code> — отношение вероятностей, «unbiased-корректор» w(θ)</li>
+<li><code>w(θ)</code> — importance-вес; положителен, равен 1 при совпадении политик, &gt; 1 для полюбившихся новому π действий</li>
+<li><code>𝔼_{a ∼ π_θ_old}[·]</code>, <code>𝔼_{a ∼ π_θ}[·]</code> — ожидания по старой (фактической) и новой (целевой) политикам</li>
+</ul>
+<p><strong>Смысл:</strong> генерация ответов LLM — дорогая часть пайплайна, и обновлять веса один раз на сгенерированный батч расточительно; importance sampling позволяет честно оптимизировать новую политику на данных старой. Но дисперсия весов взрывается, стоит политикам разойтись: на длинной последовательности произведение токеновых отношений имеет экспоненциальный разброс — отсюда идея доверительной области: обновляться далеко от старой политики нельзя, статистика перестаёт переноситься.</p>
+<p><strong>Как читать / вывод:</strong> практическая шкала: одна эпоха оптимизации на rollout-батче — чисто on-policy; две-четыре с клиппингом или KL-контролем — умеренно off-policy, оправданная ценой генерации; десятки эпох — статистика уже не переносится, обучение деградирует или расходится. В асинхронных инфраструктурах importance sampling становится обязательным, а не опциональным.</p>
+<p><strong>Границы применимости:</strong> тождество требует π_θ_old(a|s) &gt; 0 всюду, где π_θ(a|s) &gt; 0; полезно только при близостиполитик — иначе дисперсия весов убивает оценку. TRPO формализует это ограничением на средний KL и решает через естественный градиент, но дорого (вторые производные, сопряжённые градиенты) — для стека четырёх больших LLM неприемлемо.</p>
+<p><strong>Типовые ошибки:</strong> (1) делать десятки эпох на одном батче «ради экономии генерации»; (2) применять тождество к весам, которые сами зависят от θ; (3) перемножать отношения по всем токенам длинного ответа и удивляться экспоненциальному разбросу (почему PPO клиппует по токенам — формула 25).</p>
+</details><details><summary>025　Клипнутая суррогатная цель PPO</summary><p><strong>Где:</strong> подраздел 7 «PPO: клиппинг суррогатной цели»</p>
+<p><strong>Формула:</strong></p>
+<pre><code>L^CLIP(θ) = 𝔼ₜ [ min( wₜ(θ) · Âₜ ,  clip(wₜ(θ), 1−ε, 1+ε) · Âₜ ) ]
+wₜ(θ) = π_θ(aₜ | sₜ) / π_θ_old(aₜ | sₜ)
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>L^CLIP(θ)</code> — суррогатная цель PPO на токен, скаляр (максимизируется)</li>
+<li><code>𝔼ₜ[·]</code> — среднее по токенам ответов в батче</li>
+<li><code>min(·,·)</code> — минимум из двух ветвей: берёт наихудший (консервативный) вариант, цель всегда пессимистичнее искренности отношения</li>
+<li><code>wₜ(θ)</code> — отношение вероятностей токена aₜ в состоянии sₜ новой и старой политик; = 1 при θ = θ_old</li>
+<li><code>π_θ(aₜ|sₜ)</code>, <code>π_θ_old(aₜ|sₜ)</code> — вероятности токена у новой и старой (генерировавшей) политик</li>
+<li><code>Âₜ</code> — оценка преимущества токена (обычно GAE, формула 22); знак определяет ветку логики</li>
+<li><code>clip(w, 1−ε, 1+ε)</code> — ограничение значения w отрезками снизу 1−ε и сверху 1+ε</li>
+<li><code>ε</code> — ширина доверительного коридора для отношения; типичное значение ε = 0,2</li>
+</ul>
+<p><strong>Смысл:</strong> если Âₜ &gt; 0, первое слагаемое растёт с wₜ, но после пересечения wₜ &gt; 1+ε расти перестаёт — дальнейшее усиление токена невозможно, градиент обнуляется («потолок жадности»). Если Âₜ &lt; 0, клиппинг защищает нижний край 1−ε: как только wₜ упало ниже 1−ε, градиент гаснет и политика перестаёт «дожимать» уже достаточно подавленный токен («пол ползучего забвения») — осознанная экономия ёмкости модели. Отношение считается по токенам, а не по ответу: токеновое отношение — локальная поправка с ограниченной дисперсией, секвенсовое имело бы экспоненциальный разброс.</p>
+<p><strong>Как читать / вывод:</strong> Âₜ &gt; 0: цель = wₜÂₜ пока wₜ ≤ 1+ε, дальше константа (1+ε)Âₜ. Âₜ &lt; 0: min выбирает меньшее из wₜÂₜ и (1−ε)Âₜ — усиление подавления после края тоже обнуляется. Контрольный вопрос из лекции: при wₜ = 1,5, ε = 0,2 и Âₜ &gt; 0 градиент по wₜ равен нулю (ветка клипа), при Âₜ &lt; 0 — работает первая ветка (подавление разрешено).</p>
+<p><strong>Границы применимости:</strong> клиппинг НЕ ограничивает KL между старой и новой политикой напрямую: ограничение наложено на токен-отношения, а секвенсовое расхождение (произведение отношений по всем токенам) может остаться большим даже когда каждый wₜ в норме — этот зазор породил секвенсовые варианты (GSPO, раздел 4). Гарантии монотонности улучшения, как у TRPO, нет — надёжность эмпирическая плюс внешний контроль (мониторинг KL, ограничение эпох, ранняя остановка). Обнулённый градиент не бесплатен: при агрессивных настройках значительная доля токенов заклиппована, эффективный размер батча падает — долю clip'нутых токенов (clip fraction) держат на дашборде.</p>
+<p><strong>Типовые ошибки:</strong> (1) думать, что clip ограничивает KL или длину ответа; (2) применять min «наоборот» (max давал бы анти-консервативную цель, поощряющую уход); (3) считать wₜ по всему ответу одним отношением; (4) не смотреть clip fraction и принимать замирание обучения за «сходимость».</p>
+<p><strong>Числовой пример:</strong> верифицированный (журнал R1-02): подтверждённые значения: w = 1,5 → значение цели 2,4 (срабатывает клиппинг, работает ветка clip с верхней границей 1+ε = 1,2); w = 0,5, Â = −1 → значение цели −0,8 (min выбирает заклиппованную нижнюю ветку: clip(0,5; 0,8; 1,2)·(−1) = −0,8 &lt; 0,5·(−1) = −0,5). Второй метод сверки — прямой min/clip. Статус: OK.</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="6"></div></section><section id="s4"><h2>Практика PyTorch</h2><p>Вектор из 128 действий собран один раз. Эталон равномерный, поэтому на первом rollout штраф нулевой. Экспонента разности log_prob даёт отношение без деления малых вероятностей. Скалярный критик не различает примеры. Поэтому explained variance близка к нулю. Здесь один minibatch на эпоху. На длинных ответах перед усреднением исключите padding и нормируйте по числу включённых позиций. В полном RLHF замените скалярные logits и V выходами моделей.</p><p>Практикум 4 · ppo.py　<a href="../../practice/pytorch/ppo.py" download>Скачать .py</a>　<a href="../../practice/notebooks/ppo.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Один rollout, четыре эпохи. Среда завершает эпизод после действия.
+def surrogate(logp, old, a, eps=.2):
+    w = (logp-old).exp()
+    return torch.minimum(w*a, w.clamp(1-eps,1+eps)*a)
+
+z = torch.tensor(0., requires_grad=True)
+v = torch.tensor(.5, requires_grad=True)
+opt = torch.optim.SGD([z,v],lr=.8)
+with torch.no_grad():
+    behavior = torch.distributions.Bernoulli(logits=z.clone())
+    action = behavior.sample((128,))
+    old = behavior.log_prob(action)
+    returns = action - .05*(old-math.log(.5))
+    a = returns-v
+for epoch in range(4):
+    pi = torch.distributions.Bernoulli(logits=z)
+    lp = pi.log_prob(action)
+    value_loss = (v-returns).square().mean()
+    loss = -surrogate(lp,old,a).mean()+.5*value_loss-.01*pi.entropy()
+    opt.zero_grad()
+    loss.backward()
+    with torch.no_grad():
+        # Все метрики относятся к одной политике до шага.
+        assert pi.entropy().item() &lt;= math.log(2)+1e-6
+        kl = torch.distributions.kl_divergence(behavior,pi)
+        clip = ((lp-old).exp().sub(1).abs()&gt;.2).float().mean()
+        ev = 1-(returns-v).var()/returns.var()
+        print(epoch, float(kl), float(clip), float(pi.entropy()), float(value_loss),float(ev))
+    opt.step()
+assert z.item()&gt;0
+assert torch.allclose(surrogate(torch.tensor([1.5]).log(),torch.zeros(1),torch.ones(1)),torch.tensor([1.2]))
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 3.4</b><p>Скалярные F=4, d=0,02 и g положительный. Найдите предельный шаг TRPO.</p><details><summary>Решение</summary>2Δ²≤0,02, выбираем положительный корень 0,1.</details></article><details><summary>Как из ограничения на KL возникает Fisher?</summary>В старой точке первая производная KL нулевая. Гессиан равен E[ggᵀ] для score g при регулярности. В формуле сверху g уже градиент цели. Максимизируя gᵀΔ при ΔᵀFΔ≤2d, получаем g=ηFΔ. Масштаб задаёт активная граница. Для вырожденной F применяют демпфирование.</details><fieldset><legend>Область допустимого изменения политики по средней KL. Какой это термин?</legend><button data-right="0">Off-policy</button><button data-right="0">Unbiased estimator</button><button data-right="1">Trust region</button><details><summary>Объяснение</summary>Trust region — область допустимого изменения политики по средней KL</details></fieldset><fieldset><legend>Второй момент вектора score в виде матрицы. Какой это термин?</legend><button data-right="0">Support</button><button data-right="0">Minibatch</button><button data-right="1">Fisher information</button><details><summary>Объяснение</summary>Fisher information — Второй момент вектора score в виде матрицы</details></fieldset><fieldset><legend>Градиент, преобразованный обратной метрикой Фишера. Какой это термин?</legend><button data-right="0">Reward model</button><button data-right="1">Natural gradient</button><button data-right="0">Importance sampling</button><details><summary>Объяснение</summary>Natural gradient — Градиент, преобразованный обратной метрикой Фишера</details></fieldset><fieldset><legend>Оптимизация суррогатной цели с ограничением среднего изменения политики. Какой это термин?</legend><button data-right="0">Fisher information</button><button data-right="1">TRPO</button><button data-right="0">Importance sampling</button><details><summary>Объяснение</summary>TRPO — Оптимизация суррогатной цели с ограничением среднего изменения политики</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="https://arxiv.org/abs/1502.05477">TRPO • локальная аппроксимация, §4–5 ↗</a></p><p><a href="https://arxiv.org/abs/1707.06347">PPO • clipped surrogate, §3 ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

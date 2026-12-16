@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Значимо ли улучшение после RL на малой выборке</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px; line-height:1.55;
+}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(1.5rem,5.5vw,2.1rem);margin:0 0 10px}
+h2{font-size:clamp(1.15rem,4.5vw,1.45rem);margin:34px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:1.06rem}
+.muted{color:var(--muted)} .small{font-size:.92rem}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);padding:8px 14px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0}
+.cirow{margin:14px 0 26px}
+.card table,.stepper table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cilabel{display:flex;justify-content:space-between;font-size:.9rem;font-variant-numeric:tabular-nums}
+.axis{position:relative;height:34px;background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-top:4px}
+.axis .tick{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.axis .tick span{position:absolute;top:36px;left:-8px;font-size:.72rem;color:var(--muted)}
+.bar-ci{position:absolute;top:11px;height:12px;border-radius:6px;background:rgba(26,179,176,.35);border:1px solid var(--accent)}
+.bar-ci.b{background:rgba(232,163,61,.35);border-color:var(--reward)}
+.pt{position:absolute;top:6px;width:12px;height:22px;border-radius:3px;background:var(--accent);transform:translateX(-6px)}
+.pt.b{background:var(--reward)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:26px}
+.dotk{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.verdict{border-left:4px solid var(--accent);padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin:12px 0}
+.verdict.warn{border-left-color:var(--reward)}
+.note{border-left:4px solid var(--reward);padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
+.sig{color:var(--accent);font-weight:700} .ns{color:var(--muted);font-weight:700}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* секция «Разбор формул» */
+.fblock{margin:12px 0}
+.fblock summary b{color:var(--ink)}
+.fblock h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.92rem;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;overflow-x:auto;margin:6px 0 10px}
+.fblock ul{margin:4px 0 10px;padding-left:20px}
+.fblock li{margin:0 0 5px}
+.fblock .fex{border-left:4px solid var(--reward);background:var(--paper);border-radius:0 10px 10px 0;
+  padding:8px 12px;margin:10px 0 2px;font-size:.95rem}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/08-evaluation/8.2.html">← К уроку 8.2</a>
+<main>
+<h1>Значимо ли улучшение после RL на малой выборке</h1>
+
+<!-- сигнатурный трек rollout: две модели идут по одним и тем же задачам -->
+<svg class="track" viewBox="0 0 420 60" role="img" aria-label="Трек прогона: задачи одной серии, два исхода">
+  <line x1="30" y1="30" x2="390" y2="30" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="30" r="10" fill="#1ab3b0"/>
+  <circle cx="140" cy="30" r="10" fill="#1ab3b0"/>
+  <circle cx="250" cy="30" r="10" fill="#e8a33d"/>
+  <circle cx="390" cy="30" r="12" fill="#1ab3b0"/>
+  <text x="30" y="55" text-anchor="middle" font-size="11" fill="#6b7280">задача 1</text>
+  <text x="140" y="55" text-anchor="middle" font-size="11" fill="#6b7280">задача 2</text>
+  <text x="250" y="55" text-anchor="middle" font-size="11" fill="#6b7280">задача 3</text>
+  <text x="390" y="55" text-anchor="middle" font-size="11" fill="#6b7280">… n</text>
+</svg>
+
+<p class="lead">«RL дало +15 пунктов на нашей выборке из 20 задач» — звучит как результат.
+На самом деле это почти ничего не значит: на таком объёме ширина доверительного интервала
+измеряется десятками пунктов, а честное парное сравнение двух моделей требует теста
+Макнемара, который «просыпается» гораздо позже, чем кажется. Прокрутите сами.</p>
+
+<h2>Точечная доля — это не результат</h2>
+<p>Доля решённых задач p̂ = k/n — лишь одна реализация случайной величины. Корректная
+формулировка — 95 %-й интервал Уилсона
+<span class="num">[ (p̂ + z²/2n) ± z√(p̂(1−p̂)/n + z²/4n²) ] / (1 + z²/n)</span>. Уже на привычном
+AIME из 30 задач при p̂ = 0,60 он равен примерно [0,42; 0,75] — то есть ±16 пунктов шума
+на «чистой» метрике. На 20 задачах он ещё шире. Независимый аналитический разбор sample
+complexity приходит к тому же выводу: на AIME невозможно увидеть разрыв ниже ~16 пунктов,
+поэтому одиночные баллы нельзя читать как точный рейтинг моделей.</p>
+
+<h2>Сравнение двух долей слабее, чем сравнение по задачам</h2>
+<p>Если обе модели решали <em>одни и те же</em> задачи, сравнивать надо не две доли, а
+расходящиеся исходы по каждой задаче. Пусть <span class="num">b</span> — задачи, которые
+решила новая модель, но не старая, и <span class="num">c</span> — наоборот. Тест Макнемара
+проверяет гипотезу «оба типа расхождений равновероятны», то есть сводится к точному
+биномиальному тесту на долю b среди расходящихся пар: <span class="num">p = 2·Σ C(b+c,i) /
+2^(b+c)</span> по i от max(b,c) до b+c. Он не зависит от того, сколько задач решили обе, —
+и потому гораздо мощнее сравнения двух независимых долей. Но и он бессилен, когда
+расхождений мало.</p>
+
+<div class="note"><strong>Без JavaScript</strong> ниже уже проставлены контрольные значения
+из журнала верификации: интервалы Уилсона, z ≈ 1,10 / p ≈ 0,27 и p ≈ 0,289 для 6:2 —
+вывод страницы читается и без скриптов.</div>
+
+<h2>Интерактив 1: переключите методы A и B</h2>
+<div class="card">
+  <div class="seg" role="group" aria-label="Размер выборки">
+    <button type="button" id="n20" class="on">n = 20 задач</button>
+    <button type="button" id="n30">n = 30 задач (срез AIME)</button>
+  </div>
+  <p class="small muted" id="pairDesc">Метод A решил 12 из 20 (0,60), метод B — 15 из 20 (0,75). Разница «+3 задачи».</p>
+
+  <div class="cirow">
+    <div class="cilabel"><span><span class="dotk" style="background:#1ab3b0"></span>Метод A (бейзлайн)</span>
+      <span id="aTxt">12/20 = 0,60 · Wilson ≈ [0,39; 0,78]</span></div>
+    <div class="axis" aria-hidden="true">
+      <span class="tick" style="left:0%"><span>0</span></span>
+      <span class="tick" style="left:25%"><span>0,25</span></span>
+      <span class="tick" style="left:50%"><span>0,50</span></span>
+      <span class="tick" style="left:75%"><span>0,75</span></span>
+      <span class="tick" style="left:100%"></span>
+      <span class="bar-ci" id="aBar" style="left:38.7%;width:39.5%"></span>
+      <span class="pt" id="aPt" style="left:60%"></span>
+    </div>
+  </div>
+
+  <div class="cirow">
+    <div class="cilabel"><span><span class="dotk" style="background:#e8a33d"></span>Метод B (после RL)</span>
+      <span id="bTxt">15/20 = 0,75 · Wilson ≈ [0,53; 0,89]</span></div>
+    <div class="axis" aria-hidden="true">
+      <span class="tick" style="left:0%"></span>
+      <span class="tick" style="left:25%"></span>
+      <span class="tick" style="left:50%"></span>
+      <span class="tick" style="left:75%"></span>
+      <span class="tick" style="left:100%"></span>
+      <span class="bar-ci b" id="bBar" style="left:53.1%;width:35.7%"></span>
+      <span class="pt b" id="bPt" style="left:75%"></span>
+    </div>
+  </div>
+
+  <p class="small muted" style="margin-top:26px">Сравнение двух долей (двусторонний z-тест):
+    <span class="num" id="zTxt">z ≈ 1,01, p ≈ 0,31</span></p>
+  <div class="verdict warn" id="v1">Интервалы перекрываются почти полностью, p ≫ 0,05 —
+    <strong>улучшение не значимо</strong>. С таким же успехом «+3 задачи» — шум декода.</div>
+
+  <table style="margin-top:14px">
+    <thead><tr><th>срез</th><th>метод A</th><th>метод B</th><th>z / p (две доли)</th></tr></thead>
+    <tbody>
+      <tr><td>n = 20 · доли 0,60 и 0,75</td><td>[0,39; 0,78]</td><td>[0,53; 0,89]</td><td>z ≈ 1,01 · p ≈ 0,31</td></tr>
+      <tr><td><strong>n = 30 · доли 0,60 и 0,733</strong> (контроль ST-5.03)</td>
+          <td><strong>[0,42; 0,75]</strong></td><td><strong>[0,56; 0,86]</strong></td>
+          <td><strong>z ≈ 1,10 · p ≈ 0,27</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:8px">Важная деталь, которую стоит проговорить: те же
+    доли 0,60 и 0,733 дают более узкие интервалы [0,42; 0,75] и [0,56; 0,86] только на срезе из
+    30 задач — это контрольные точки журнала верификации. На 20 задачах интервалы неизбежно
+    шире. Вывод от выбора среза не меняется: различие не значимо ни там, ни там.</p>
+</div>
+
+<h2>Интерактив 2: сколько расхождений нужно тесту Макнемара</h2>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <label for="sb" class="small"><strong>b</strong> — решила новая, не решила старая:
+        <output id="sbOut" for="sb">6</output></label>
+      <input type="range" id="sb" min="0" max="14" step="1" value="6" aria-label="Число задач, решённых только новой моделью">
+    </div>
+    <div>
+      <label for="sc" class="small"><strong>c</strong> — решила старая, не решила новая:
+        <output id="scOut" for="sc">2</output></label>
+      <input type="range" id="sc" min="0" max="14" step="1" value="2" aria-label="Число задач, решённых только старой моделью">
+    </div>
+  </div>
+  <p class="num" style="font-size:1.15rem;margin-top:10px" id="mcLine">6 : 2 → точный p ≈ 0,289</p>
+  <div class="verdict warn" id="v2">p &gt; 0,05: <strong>значимо не выглядит</strong>. Даже
+    соотношение 3:1 в свою пользу на такой базе — не доказательство.</div>
+  <table style="margin-top:14px">
+    <thead><tr><th>расхождения b : c</th><th>точный p (Макнемар)</th><th>вердикт при α = 0,05</th></tr></thead>
+    <tbody>
+      <tr><td>6 : 2</td><td>≈ 0,289</td><td class="ns">не значимо</td></tr>
+      <tr><td>7 : 1</td><td>≈ 0,070</td><td class="ns">не значимо</td></tr>
+      <tr><td>8 : 2</td><td>≈ 0,109</td><td class="ns">не значимо</td></tr>
+      <tr><td>8 : 1</td><td>≈ 0,039</td><td class="sig">значимо</td></tr>
+      <tr><td>9 : 1</td><td>≈ 0,021</td><td class="sig">значимо</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:10px">Контрольные точки из журнала верификации
+    (ST-5.03): 6 : 2 → p ≈ 0,289; значимость появляется примерно с 8 : 1 (p ≈ 0,039).</p>
+</div>
+
+<h2>Что заметить</h2>
+<ul>
+  <li><strong>20 задач — это анекдот, а не бенчмарк.</strong> Интервал Уилсона занимает
+      полшкалы; «+15 пунктов» внутри него — движение точки, а не факт об улучшении.</li>
+  <li><strong>Даже 30 задач (полный AIME) не спасают</strong>: там те же доли дают
+      [0,42; 0,75] против [0,56; 0,86], z ≈ 1,10 и p ≈ 0,27 — всё ещё не значимо.</li>
+  <li><strong>Парный тест мощнее, но у него свой порог</strong>: чтобы Макнемар увидел
+      эффект, нужно порядка восьми улучшений против одного ухудшения. Шесть против двух —
+      мимо (p ≈ 0,289).</li>
+  <li><strong>Шум самого измерителя поверх шума выборки</strong>: даже «золотой» SWE-bench
+      Verified содержит задачи с тестами строже спецификации; статичные наборы проткаются
+      в обучение. Отсюда рабочий протокол: avg@k при ≥3 прогонах с разными сидами,
+      интервал обязательно, сравнение — парное по одним и тем же задачам, holdout — живой
+      или приватный. Утверждение «стало лучше» без интервала не принимается.</li>
+</ul>
+
+<h2>Мини-самопроверка</h2>
+<details>
+  <summary>Вопрос: команда показала рост pass@1 с 0,60 до 0,75 на 20 задачах и хочет
+  заявить улучшение. Одно действие, которое сильнее всего удешевляет доказательство, — что это?</summary>
+  <p>Не расширять выборку (дорого: каждый прогон — генерация), а <strong>повторить прогон
+  той же выборки с несколькими сидами и усреднить (avg@k), а сравнение перевести в парный
+  Макнемар по расходящимся исходам</strong>. Повторы отделяют внутреннюю недетерминированность
+  декода от сдвига модели, а парный тест снимает дисперсию, общую для обеих моделей (лёгкие и
+  трудные задачи достаются им обоим). Если после этого расхождения останутся в районе 6:2 —
+  честный ответ: эффекта не видно, а не «эффект есть, но выборка маленькая».</p>
+</details>
+
+<h2>Разбор формул</h2>
+<p class="small muted">Формулы раздела 5 в развёрнутом виде: обозначения, смысл, как читать
+формулу слева направо, где она перестаёт работать и где её чаще всего применяют неправильно.
+Числовые примеры верифицированы двойным расчётом (журнал ST-5.03).</p>
+
+<details class="fblock">
+<summary><b>Интервал Уилсона для доли</b> — честная ширина неопределённости малой точности</summary>
+<pre>L, U = ( p̂ + z²/(2n) ∓ z · √( p̂(1−p̂)/n + z²/(4n²) ) ) / ( 1 + z²/n )</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>p̂</b> — выборочная доля успехов, p̂ = x/n, безразмерная, [0; 1]; <b>x</b> — число успешных задач, целое, 0…n</li>
+<li><b>n</b> — объём выборки (число задач бенчмарка), целое; для AIME n = 30</li>
+<li><b>z</b> — квантиль стандартного нормального распределения: z = 1,96 для 95 %-го двустороннего интервала</li>
+<li><b>L</b>, <b>U</b> — нижняя и верхняя границы интервала для истинной доли p; [0; 1]; знак ∓: нижний даёт L, верхний даёт U</li>
+</ul>
+<h4>Смысл</h4>
+<p>Интервал Уилсона — скошенная («уилсоновская») аппроксимация апостериорной области для
+биномиальной доли: устойчив к малым n и краевым p̂, куда обычный симметричный интервал Вальда
+выходит за [0; 1]. Для AIME-подобных бенчмарков (n = 30) это рабочий инструмент показать
+честную ширину неопределённости результата. Требование защиты проекта: любая метрика
+приводится с интервалом.</p>
+<h4>Как читать</h4>
+<p>Подставить x, n, z = 1,96: сначала знаменатель (1 + z²/n), затем центр p̂ + z²/(2n) и
+полуширину под корнем; L берётся со знаком минус, U — с плюсом.</p>
+<h4>Границы применимости</h4>
+<p>Предполагает независимые испытания Бернулли с общей долей p (для задач разного уровня это
+идеализация); перекрывающиеся интервалы двух моделей — слабый критерий различия, для парного
+сравнения — Макнемар; при очень малых n и p̂ = 0 / U = 1 интервал вырождается корректно, но
+мощность теста всё равно мала.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>подавать интервал как «разброс seeds» (это статистическая неопределённость доли, а не вариативность прогонов);</li>
+<li>использовать Вальда (p̂ ± z√(p̂(1−p̂)/n)) на n = 30;</li>
+<li>делать вывод о превосходстве по непарным интервалам.</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.03, точный повтор формулы, статус OK): при n = 30
+и p̂ = 0,60 интервал 95 %: [0,42; 0,75]; при p̂ = 0,733: [0,56; 0,86]. В лекции та же первая
+точка записана как «0,60 [0,42; 0,75], ширина примерно ±16 пунктов».</div>
+</details>
+
+<details class="fblock">
+<summary><b>Разрешающая способность малого бенчмарка</b> — ширина интервала и MDE</summary>
+<pre>W = U − L                      — ширина 95 %-го интервала (из формулы Уилсона)
+
+практический критерий: |p̂₁ − p̂₂| ≲ W ⇒ различие моделей неразрешимо</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>W</b> — ширина интервала для доли; при n = 30, p̂ = 0,60 составляет ≈ 0,33, т.е. примерно ±16 пунктов</li>
+<li><b>U</b>, <b>L</b> — границы интервала Уилсона (предыдущий блок)</li>
+<li><b>p̂₁</b>, <b>p̂₂</b> — точности двух моделей на одном бенчмарке</li>
+<li><b>MDE</b> (minimum detectable effect) — наименьший обнаружимый разрыв; по аналитическому разбору sample complexity для AIME при d = 0,10 — около 16 пунктов</li>
+</ul>
+<h4>Смысл</h4>
+<p>Бенчмарк из 30 задач физически не различает модели, разделённые меньше чем шириной
+интервала: заявленный разрыв в 10 пунктов на AIME тонет в статистическом шуме. Независимый
+аналитический разбор приходит к той же цифре (~16 пунктов при d = 0,10), и вывод лекции:
+одиночные AIME-баллы нельзя читать как точный рейтинг. Практический протокол: avg@k при ≥3
+прогонах, несколько сидов, интервал обязательно.</p>
+<h4>Как читать</h4>
+<p>Посчитать Wilson-интервал каждой точки → сравнить разницу точностей с шириной W → если
+разница меньше порядка W, объявлять «улучшение» некорректно; переходить к парному сравнению
+(Макнемар) или увеличивать n.</p>
+<h4>Границы применимости</h4>
+<p>W зависит от p̂ (максимум у p̂ ≈ 0,5) и от n как ~1/√n — удвоение набора уменьшает шум лишь
+в √2 раза; внутренняя недетерминированность модели (декод) добавляет дисперсию сверх
+биномиальной; для парных сравнений эффективная «разрешающая способность» выше — учитывается
+согласованность исходов.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>публиковать «+3 пункта» на 30 задачах;</li>
+<li>усреднять несколько прогонов и думать, что среднее убирает неопределённость доли (оно уменьшает только шум декода);</li>
+<li>сравнивать модели по перекрытию интервалов вместо парного теста.</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.03): n = 30, p̂ = 0,60 → [0,42; 0,75] (ширина ≈ 0,33,
+т.е. ±16 пунктов — цифра лекции); заявление аналитического разбора: на AIME невозможно
+увидеть разрыв ниже ~16 пунктов при d = 0,10 (цитата лекции, источник вторичный аналитический).</div>
+</details>
+
+<details class="fblock">
+<summary><b>Двухвыборочный z-тест разности долей</b> — сравнение независимых точностей</summary>
+<pre>z = ( p̂₁ − p̂₂ ) / √( p̄ · (1 − p̄) · (1/n₁ + 1/n₂) ) ,   p̄ = (x₁ + x₂) / (n₁ + n₂)
+
+p-значение = 2 · ( 1 − Φ(|z|) )</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>p̂₁</b>, <b>p̂₂</b> — выборочные доли успехов первой и второй модели, [0; 1]; <b>x₁</b>, <b>x₂</b> — числа успехов, целые</li>
+<li><b>n₁</b>, <b>n₂</b> — объёмы выборок (числа задач), целые</li>
+<li><b>p̄</b> — объединённая (pooled) доля при нулевой гипотезе о равенстве долей</li>
+<li><b>z</b> — стандартизованная статистика; безразмерная, типичный диапазон ±3</li>
+<li><b>Φ</b> — функция распределения стандартной нормальной; p-значение двустороннее</li>
+</ul>
+<h4>Смысл</h4>
+<p>Проверяет H₀: p₁ = p₂ по двум независимым выборкам: насколько наблюдаемая разница долей
+велика в единицах стандартной ошибки при склеенной доле. На малых бенчмарках он почти всегда
+бессилен: в примере курса разница 0,60 против 0,733 на 30 задачах даёт p ≈ 0,27 — «улучшение»
+незначимо. Именно поэтому для одних и тех же задач лекция рекомендует парный Макнемар,
+который гораздо мощнее.</p>
+<h4>Как читать</h4>
+<p>Посчитать p̄ → знаменатель (стандартная ошибка разности при H₀) → z → удвоенный хвост
+нормального. Условия применения: независимые выборки, n·p̄ достаточно велико для нормальной
+аппроксимации.</p>
+<h4>Границы применимости</h4>
+<p>Нормальная аппроксимация неприменима на малых n и краевых p̄ (правило типа np̄, n(1−p̄) ≥ 5–10
+формально нарушено уже при n = 30, p̄ ≈ 0,67 на грани); тест считает выборки независимыми, а
+два решения одной задачи коррелированы — для парных данных он неэффективен и консервативен.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>применять к парным данным (одни задачи, две модели) вместо Макнемара;</li>
+<li>трактовать p &gt; 0,05 как «модели равны»;</li>
+<li>сравнивать доли, полученные при разных температурах декода.</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.03, статус OK): сравнение p̂₁ = 0,60 и p̂₂ = 0,733 при
+n₁ = n₂ = 30 (т.е. x₁ = 18, x₂ = 22): z ≈ 1,10, p ≈ 0,27 — различие незначимо.</div>
+</details>
+
+<details class="fblock">
+<summary><b>Точный биномиальный тест Макнемара</b> — парное сравнение моделей на одних задачах</summary>
+<pre>n_d = b + c
+
+p-значение = 2 · Σ_{j = max(b,c)}^{n_d} C(n_d, j) · (1/2)^{n_d}</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>b</b> — число задач, которые модель А решила, а модель Б нет (расходящийся исход типа «улучшилось»), целое ≥ 0</li>
+<li><b>c</b> — число задач, которые решила Б, но не А («ухудшилось»), целое ≥ 0</li>
+<li><b>n_d</b> — общее число расходящихся пар, целое; согласованные задачи (обе решили / обе нет) в тест не входят</li>
+<li><b>C(n, j)</b> — биномиальный коэффициент, число сочетаний; <b>1/2</b> — вероятности типа исхода при H₀ (симметрия ошибок)</li>
+<li><b>p-значение</b> — двусторонняя вероятность получить перекос |b−c| или более сильный при H₀; [0; 1]</li>
+</ul>
+<h4>Смысл</h4>
+<p>Тест сравнивает модели на одних и тех же задачах, используя только расходящиеся исходы:
+при H₀ «модели одинаковы» каждая расходящаяся пара с равной вероятностью относится к b или
+к c, значит b ~ Binomial(n_d, 1/2), и p-значение — точный хвост биномиального распределения.
+Он гораздо мощнее сравнения двух долей, потому что вычитает общую трудность задач:
+согласованные исходы не несут информации о разнице моделей. Пример лекции: «улучшилось 6,
+ухудшилось 2» на 30 задачах — p ≈ 0,29, незначимо; значимость появляется примерно при 8:1.</p>
+<h4>Как читать</h4>
+<p>Построить таблицу сопряжённости 2×2 по задачам → взять только ячейки b и c → n_d = b+c →
+просуммировать биномиальные вероятности хвоста j ≥ max(b,c), умножить на 2 (двусторонность).</p>
+<h4>Границы применимости</h4>
+<p>Почему именно биномиальный, а не хи-квадрат: статистика χ² = (|b−c| − 1)²/(b+c) —
+асимптотическая аппроксимация, требующая большого числа расходящихся пар (практическое
+правило b+c ≥ 25); при n_d = 8 (пример курса) аппроксимация неприемлема, а точный тест
+корректен при любом n_d ≥ 1; тест проверяет только симметрию ошибок, не абсолютное качество;
+при n_d = 0 тест информации не даёт вовсе.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>включать согласованные задачи в знаменатель/статистику;</li>
+<li>применять асимптотическую (не точную) версию при малых b+c;</li>
+<li>делать тест по разным наборам задач для двух моделей (парность — обязательное условие).</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.03, второй метод — точный биномиальный, статус OK):
+b:c = 6:2 → p ≈ 0,289 (в лекции округлено до p ≈ 0,29 — незначимо); значимо примерно от 8:1,
+p ≈ 0,039 (в лекции p ≈ 0,04).</div>
+</details>
+
+<p class="small muted" style="margin-top:26px">Страница курса «Обучение с подкреплением для LLM»,
+раздел 5.10. Контрольные числа — журнал верификации ST-5.03 (двойной расчёт: точный
+биномиальный и закрытая форма); в JS интервалы Уилсона и p Макнемара считаются по тем же
+формулам, контрольные точки продублированы статически.</p>
+</main>
+
+<script>
+(function(){
+  function fmtP(p){ return '≈ ' + (p<0.001 ? p.toFixed(4) : p.toFixed(3)).replace('.',',').replace(/,$/,''); }
+  function wilson(k,n,z){
+    z=z||1.96; var p=k/n, d=1+z*z/n;
+    var c=(p+z*z/(2*n))/d;
+    var h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+    return [Math.max(0,c-h), Math.min(1,c+h)];
+  }
+  function ztest(k1,n1,k2,n2){
+    var p1=k1/n1,p2=k2/n2,pp=(k1+k2)/(n1+n2);
+    var se=Math.sqrt(pp*(1-pp)*(1/n1+1/n2)); if(!se) return [0,1];
+    var z=(p2-p1)/se;
+    var p=2*(1-normCdf(Math.abs(z)));
+    return [z,p];
+  }
+  function normCdf(x){ return 0.5*(1+erf(x/Math.SQRT2)); }
+  function erf(x){
+    var s=x<0?-1:1; x=Math.abs(x);
+    var t=1/(1+0.3275911*x);
+    var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+    return s*y;
+  }
+  function comb(n,k){ var r=1; for(var i=1;i<=k;i++){ r=r*(n-k+i)/i; } return r; }
+  function mcnemar(b,c){
+    var n=b+c; if(n===0) return 1;
+    var k=Math.max(b,c), s=0;
+    for(var i=k;i<=n;i++){ s+=comb(n,i); }
+    return Math.min(1, 2*s/Math.pow(2,n));
+  }
+  function pct(v){ return (v*100).toFixed(1)+'%'; }
+  function fr(v,d){ return v.toFixed(d===undefined?2:d).replace('.',','); }
+
+  /* --- интерактив 1 --- */
+  var CASES={
+    n20:{n:20,a:12,b:15,desc:'Метод A решил 12 из 20 (0,60), метод B — 15 из 20 (0,75). Разница «+3 задачи».'},
+    n30:{n:30,a:18,b:22,desc:'Метод A решил 18 из 30 (0,60), метод B — 22 из 30 (≈0,733). Те же доли, чуть больше данных.'}
+  };
+  var bA=document.getElementById('n20'), bB=document.getElementById('n30');
+  function drawCase(key){
+    var cs=CASES[key], w1=wilson(cs.a,cs.n), w2=wilson(cs.b,cs.n), zz=ztest(cs.a,cs.n,cs.b,cs.n);
+    document.getElementById('pairDesc').textContent=cs.desc;
+    document.getElementById('aTxt').textContent=cs.a+'/'+cs.n+' = '+fr(cs.a/cs.n)+' · Wilson ≈ ['+fr(w1[0])+'; '+fr(w1[1])+']';
+    document.getElementById('bTxt').textContent=cs.b+'/'+cs.n+' = '+fr(cs.b/cs.n)+' · Wilson ≈ ['+fr(w2[0])+'; '+fr(w2[1])+']';
+    var aBar=document.getElementById('aBar'), bBar=document.getElementById('bBar');
+    aBar.style.left=pct(w1[0]); aBar.style.width=pct(w1[1]-w1[0]);
+    bBar.style.left=pct(w2[0]); bBar.style.width=pct(w2[1]-w2[0]);
+    document.getElementById('aPt').style.left=pct(cs.a/cs.n);
+    document.getElementById('bPt').style.left=pct(cs.b/cs.n);
+    document.getElementById('zTxt').textContent='z ≈ '+fr(zz[0])+', p ≈ '+fr(zz[1]);
+    var v=document.getElementById('v1');
+    var sig=zz[1]<0.05;
+    var diff=cs.b-cs.a;
+    v.classList.toggle('warn',!sig);
+    v.innerHTML=sig
+      ? 'p &lt; 0,05: различие проходит порог — но только при заявленном протоколе (те же задачи, те же сиды, avg@k).'
+      : 'Интервалы перекрываются почти полностью, p ≫ 0,05 — <strong>улучшение не значимо</strong>. С таким же успехом «+'+diff+' задач'+(diff===1?'а':'')+'» — шум декода.';
+    bA.classList.toggle('on',key==='n20'); bB.classList.toggle('on',key==='n30');
+  }
+  bA.addEventListener('click',function(){drawCase('n20');});
+  bB.addEventListener('click',function(){drawCase('n30');});
+
+  /* --- интерактив 2 --- */
+  var sb=document.getElementById('sb'), sc=document.getElementById('sc');
+  function drawMc(){
+    var b=parseInt(sb.value,10), c=parseInt(sc.value,10), p=mcnemar(b,c);
+    document.getElementById('sbOut').textContent=b;
+    document.getElementById('scOut').textContent=c;
+    document.getElementById('mcLine').textContent=b+' : '+c+' → точный p '+fmtP(p);
+    var v=document.getElementById('v2'), sig=p<0.05;
+    v.classList.toggle('warn',!sig);
+    if(b+c===0){
+      v.innerHTML='Расхождений нет вообще: тесту не на чём работать. Либо модели совпали, либо выборка слишком легкая.';
+      return;
+    }
+    var lead=b>c?'новая модель впереди':'старая модель впереди';
+    v.innerHTML=sig
+      ? 'p &lt; 0,05: расхождения смещены в пользу той, что ведёт ('+lead+') — при условии, что задачи одни и те же и сравнение заявлено заранее, а не выбрано после десяти попыток.'
+      : 'p &gt; 0,05: <strong>значимо не выглядит</strong> ('+lead+'). Даже соотношение 3:1 в свою пользу на такой базе — не доказательство.';
+  }
+  sb.addEventListener('input',drawMc);
+  sc.addEventListener('input',drawMc);
+
+  drawCase('n20'); drawMc();
+})();
+</script>
+</body>
+</html>

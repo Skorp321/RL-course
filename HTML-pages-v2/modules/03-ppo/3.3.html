@@ -1,0 +1,139 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Оценщики KL по токенам · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="18"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details open><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a class="active" href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 3.3　 /　 KL, TRPO и PPO</div><h1>Оценщики KL по токенам</h1><p class=lead>Почему k3 и k1 дают одно ожидание при общей поддержке?</p><small>Перед уроком　<a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a></small><section id="s0"><h2>Термины</h2><p><b>Control variate</b> — добавка с известным ожиданием для изменения дисперсии оценки.</p><p><b>Unbiased estimator</b> — Оценка, ожидание которой совпадает с целевой величиной.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>k</mi><mn>3</mn></msub><mo>=</mo><mi>u</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>u</mi><mo separator="true">,</mo><mspace width="1em"/><mi>u</mi><mo>=</mo><mi>q</mi><mi mathvariant="normal">/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">k_3=u-1-\log u,\quad u=q/p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mord">/</span><span class="mord mathnormal">p</span></span></span></span></span></div><blockquote>При выборке из p среднее q/p равно единице. k1=−log u, а k2=(log u)²/2 получается разложением k3 около log u=0 и в общем случае смещён. Неотрицательность k3 следует из log u≤u−1.</blockquote><p>1. Награда RM ставится на последний токен ответа.</p><p>2. KL-штраф вычитается с каждого токена: за каждый токен t считается log(π_RL(a_t|·)/π_SFT(a_t|·)) и вычитается с коэффициентом β (в рецепте InstructGPT β = 0.02²). Целевая функция — формула (2) статьи¹:</p><p>Формула. objective(φ)=𝔼_(x,y)∼ D_π_φ[r_θ(x,y)-βlog(π_φ^(RL)(y|x))/(π^(SFT)(y|x))]+γ 𝔼_x∼ D_pretrain[logπ_φ^(RL)(x)].</p><p>3. GAE считается по токенам ответа при γ=1.0, λ≈0.95 (типовые дефолты реализаций, например TRL⁶): поскольку «среда» внутри ответа не переходит никуда, единственный источник сигнала — плотный член −β·KL_t и разреженная сумма наград на конце. Критик предсказывает частичную ценность префикса ответа.</p><p>Интерпретация перетокенового KL важна: это не только регулятор. Он превращает разреженную награду в плотный поток сигналов (каждый токен получает свой член преимущества), радикально снижая дисперсию credit assignment — ценой смещения цели: политика штрафуется за любое отклонение от reference, включая полезное. Весь дальнейший раздел — история про то, как этот компромисс выплата/смещение ведёт себя за пределами штатного режима.</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>035　Перетокеновый KL-пенальти (награда на токен)</summary><p><strong>Где:</strong> §4, реализационная схема: награда RM на последнем токене, KL — с каждого.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>r_t = r_RM(x, y) · [t = T] − β · ( log π_φ(a_t | x, a_&lt;t) − log π_SFT(a_t | x, a_&lt;t) )
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>t</code> — индекс токена в ответе, 1…T</li>
+<li><code>a_t</code> — t-й токен ответа; <code>a_&lt;t</code> — префикс ответа до него</li>
+<li><code>[t = T]</code> — индикатор: 1 на последнем токене, иначе 0 (сюда приходит скаляр RM)</li>
+<li><code>β</code> — коэффициент штрафа (0,02 в рецепте)</li>
+<li><code>log π_φ(a_t|·) − log π_SFT(a_t|·)</code> — лог-отношение политик на выбранном токене (оценка k1)</li>
+</ul>
+<p><strong>Смысл:</strong> Скалярная награда эпизода распределяется по токенам так, чтобы у каждого токена был собственный сигнал преимущества: разреженное «+r_RM в конце» плюс плотный поток «−β·KL_t везде». Плотный член радикально снижает дисперсию credit assignment (каждый токен получает градиент), но смещает цель: штрафуется любое отклонение от reference, включая полезное.</p>
+<p><strong>Как читать / вывод:</strong> Реализуется как модификация награды до GAE; при γ = 1, λ ≈ 0,95 (дефолты TRL) преимущество токена аккумулирует будущий член RM и накопленный штраф.</p>
+<p><strong>Границы применимости:</strong> Смещение приемлемо при малых KL-бюджетах; при больших β или длинных ответах сумма штрафов начинает доминировать над наградой, длина обрезается искусственно.</p>
+<p><strong>Типовые ошибки:</strong> (1) ставить RM-награду каждому токену вместо последнего — взрыв масштаба награды в T раз; (2) использовать знаковую оценку k1 без контроля — суммарный штраф может стать отрицательным и превратиться в бонус (см. блок про k1/k3).</p>
+</details><details><summary>036　Оценка KL k1: лог-отношение на выборке</summary><p><strong>Где:</strong> §4; стандартная односэмплная оценка KL(π_φ‖π_SFT).</p>
+<p><strong>Формула:</strong></p>
+<pre><code>d_t = k1_t = log π_φ(a_t | ·) − log π_SFT(a_t | ·) ,   Σk1 = Σ_t k1_t
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>d_t</code> — лог-отношение политик на выбранном токене; вещественное, любого знака</li>
+<li><code>k1_t</code> — та же величина, имя оценки в реализациях (TRL и др.)</li>
+<li><code>Σk1</code> — сумма по токенам ответа; оценка накопленного KL траектории</li>
+</ul>
+<p><strong>Смысл:</strong> Математическое ожидание k1 по действиям из π_φ в точности равно KL-дивергенции — оценка несмещена. Но на ОДНОЙ выборке (один ответ) она знакопеременна: там, где политика стала увереннее reference, k1 &gt; 0; где осторожнее — k1 &lt; 0. Поэтому Σk1 конкретного ответа может быть отрицательной, и тогда «штраф» увеличивает награду.</p>
+<p><strong>Как читать / вывод:</strong> Несмещённость: 𝔼_{a∼π_φ}[log(π_φ/π_SFT)] = KL ≥ 0, но дисперсия высока и симметрична вокруг KL.</p>
+<p><strong>Границы применимости:</strong> Как обучение — корректно (в среднем); как награда отдельного ответа — допускает вознаграждение за расхождение, если расхождение «в безопасную сторону».</p>
+<p><strong>Типовые ошибки:</strong> (1) удивляться отрицательному KL в логах прогона — на уровне батча это норма при малых β; (2) использовать Σk1 одного ответа как метру «насколько ушли» — для метрик нужен k3 или явный KL.</p>
+<p><strong>Числовой пример</strong> (s2-s2): логвероятности политики (−0,5; −1,2; −0,3; −2,0; −0,8), reference (−0,6; −1,0; −0,4; −1,5; −0,9): d = (+0,1; −0,2; +0,1; −0,5; +0,1), <strong>Σk1 = −0,4</strong> — отрицательная, несмотря на «настоящий» неотрицательный KL.</p>
+</details><details><summary>037　Оценка KL k3: неотрицательная несмещённая оценка</summary><p><strong>Где:</strong> §4; альтернативная оценка, используемая в PPO-реализациях Schulman.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>k3_t = e^(−d_t) + d_t − 1 ,   где d_t = log π_φ(a_t|·) − log π_SFT(a_t|·)
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>d_t</code> — лог-отношение политик на токене (как в k1)</li>
+<li><code>e^(−d_t)</code> — обратное отношение вероятностей π_SFT/π_φ на выбранном токене</li>
+<li><code>−1</code> и <code>+d_t</code> — линейная коррекция, делающая оценку неотрицательной и несмещённой</li>
+</ul>
+<p><strong>Смысл:</strong> Функция f(d) = e^(−d) + d − 1 неотрицательна для всех d (следствие неравенства e^x ≥ 1 + x при x = −d) и обращается в 0 только при d = 0. Её математическое ожидание по π_φ тоже равно KL(π_φ‖π_SFT) — то есть k3 несмещённа, как k1, но НЕ знакопеременна: каждый токен добавляет к штрафу неотрицательное число. Это делает её пригодной именно как награда, а не только как метрика.</p>
+<p><strong>Как читать / вывод:</strong> Малые |d|: k3 ≈ d²/2 (квадратичный режим, близка к половине квадрата лог-отношения); большие положительные d (политика резко увереннее ref) растут экспоненциально — сильный локальный штраф за резкие сдвиги.</p>
+<p><strong>Границы применимости:</strong> При очень больших d оценка имеет большую дисперсию (экспонента редких событий); численно считают через expm1: k3 = expm1(−d) + d.</p>
+<p><strong>Типовые ошибки:</strong> (1) считать k3 оценкой симметричной KL — это по-прежнему оценка направленной KL(π_φ‖π_SFT); (2) путать k3 с квадратом k1: k3 ≈ k1²/2 только при малых отклонениях.</p>
+<p><strong>Числовой пример (s2-s2):</strong> для d = (+0,1; −0,2; +0,1; −0,5; +0,1): вклады 0,00484; 0,02140; 0,00484; 0,14872; 0,00484; <strong>Σk3 ≈ 0,18464</strong> (против Σk1 = −0,4 того же ответа). Проверка через expm1 совпала.</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="6"></div><p><a class=cta href="../../labs/u2-kl-token.html">Дополнительный разбор с примерами →</a></p></section><section id="s4"><h2>Практика PyTorch</h2><p>Вектор из 128 действий собран один раз. Эталон равномерный, поэтому на первом rollout штраф нулевой. Экспонента разности log_prob даёт отношение без деления малых вероятностей. Скалярный критик не различает примеры. Поэтому explained variance близка к нулю. Здесь один minibatch на эпоху. На длинных ответах перед усреднением исключите padding и нормируйте по числу включённых позиций. В полном RLHF замените скалярные logits и V выходами моделей.</p><p>Практикум 4 · ppo.py　<a href="../../practice/pytorch/ppo.py" download>Скачать .py</a>　<a href="../../practice/notebooks/ppo.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Один rollout, четыре эпохи. Среда завершает эпизод после действия.
+def surrogate(logp, old, a, eps=.2):
+    w = (logp-old).exp()
+    return torch.minimum(w*a, w.clamp(1-eps,1+eps)*a)
+
+z = torch.tensor(0., requires_grad=True)
+v = torch.tensor(.5, requires_grad=True)
+opt = torch.optim.SGD([z,v],lr=.8)
+with torch.no_grad():
+    behavior = torch.distributions.Bernoulli(logits=z.clone())
+    action = behavior.sample((128,))
+    old = behavior.log_prob(action)
+    returns = action - .05*(old-math.log(.5))
+    a = returns-v
+for epoch in range(4):
+    pi = torch.distributions.Bernoulli(logits=z)
+    lp = pi.log_prob(action)
+    value_loss = (v-returns).square().mean()
+    loss = -surrogate(lp,old,a).mean()+.5*value_loss-.01*pi.entropy()
+    opt.zero_grad()
+    loss.backward()
+    with torch.no_grad():
+        # Все метрики относятся к одной политике до шага.
+        assert pi.entropy().item() &lt;= math.log(2)+1e-6
+        kl = torch.distributions.kl_divergence(behavior,pi)
+        clip = ((lp-old).exp().sub(1).abs()&gt;.2).float().mean()
+        ev = 1-(returns-v).var()/returns.var()
+        print(epoch, float(kl), float(clip), float(pi.entropy()), float(value_loss),float(ev))
+    opt.step()
+assert z.item()&gt;0
+assert torch.allclose(surrogate(torch.tensor([1.5]).log(),torch.zeros(1),torch.ones(1)),torch.tensor([1.2]))
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 3.3</b><p>При q/p=2 вычислите k1 и k3.</p><details><summary>Решение</summary>−ln 2 ≈ −0,693 и 1−ln 2 ≈ 0,307. Отдельная k1 может быть отрицательной.</details></article><details><summary>Почему k3 и k1 дают одно ожидание при общей поддержке?</summary>При выборке из p среднее q/p равно единице. k1=−log u, а k2=(log u)²/2 получается разложением k3 около log u=0 и в общем случае смещён. Неотрицательность k3 следует из log u≤u−1.</details><fieldset><legend>Добавка с известным ожиданием для изменения дисперсии оценки. Какой это термин?</legend><button data-right="1">Control variate</button><button data-right="0">Support</button><button data-right="0">Regularization</button><details><summary>Объяснение</summary>Control variate — добавка с известным ожиданием для изменения дисперсии оценки</details></fieldset><fieldset><legend>Оценка, ожидание которой совпадает с целевой величиной. Какой это термин?</legend><button data-right="1">Unbiased estimator</button><button data-right="0">Partition function</button><button data-right="0">Actor</button><details><summary>Объяснение</summary>Unbiased estimator — Оценка, ожидание которой совпадает с целевой величиной</details></fieldset><fieldset><legend>Ожидаемая неожиданность результата под его собственным распределением. Какой это термин?</legend><button data-right="0">Epoch</button><button data-right="0">Cross-entropy</button><button data-right="1">Entropy</button><details><summary>Объяснение</summary>Entropy — ожидаемая неожиданность результата под его собственным распределением</details></fieldset><fieldset><legend>Фиксированная политика, задающая цену отклонения. Какой это термин?</legend><button data-right="1">Reference policy</button><button data-right="0">Pairwise preference</button><button data-right="0">Data leakage</button><details><summary>Объяснение</summary>Reference policy — фиксированная политика, задающая цену отклонения</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="https://arxiv.org/abs/1502.05477">TRPO • локальная аппроксимация, §4–5 ↗</a></p><p><a href="https://arxiv.org/abs/1707.06347">PPO • clipped surrogate, §3 ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

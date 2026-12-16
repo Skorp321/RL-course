@@ -1,0 +1,119 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Actor-Critic и обучение критика · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="13"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details open><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a class="active" href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 2.5　 /　 Градиент политики</div><h1>Actor-Critic и обучение критика</h1><p class=lead>Почему квадрат ошибки даёт условное среднее?</p><small>Перед уроком　<a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a></small><section id="s0"><h2>Термины</h2><p><b>Critic</b> — модель ожидаемого возврата при текущей политике.</p><p><b>Actor</b> — Параметризованная политика, выбирающая действия.</p><p><b>Value head</b> — Слой, предсказывающий скаляр ценности по скрытому состоянию.</p><p><b>MSE</b> — Среднее квадратов ошибок прогноза.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mi>V</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">(</mo><msub><mi>V</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>−</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false">(</mo><mi>G</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L_V=\tfrac12(V_\phi(s)-\mathrm{sg}(G))^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm" style="margin-right:0.01389em;">sg</span></span><span class="mopen">(</span><span class="mord mathnormal">G</span><span class="mclose">)</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></div><blockquote>Производная ожидаемой половины квадрата по скалярному прогнозу v равна v−E[G∣s]. Вторая производная равна единице. Цель фиксируем оператором остановки градиента sg.</blockquote><p>5. Baseline, преимущество и GAE</p><p>Заметим, что вычитание из возвратов любой функции состояния b(s), не зависящей от действия, не смещает градиент:</p><p>Формула. 𝔼ₐ ∼ π_θ[ b(s) ∇_θ log π_θ(a | s) ] = b(s) Σₐ π_θ(a| s) ∇_θ log π_θ(a| s) = b(s) ∇_θ Σₐ π_θ(a| s)_=1 = 0.</p><p>При этом дисперсия оценки падает — особенно когда b(s) ≈ V^π(s). С оптимальным по дисперсии baseline получаем оценку через функцию преимущества:</p><p>Формула. A^π(s,a) = Q^π(s,a) - V^π(s), ∇_θ J = 𝔼[ Σₜ ∇_θ log π_θ(aₜ | sₜ) A(sₜ, aₜ) ].</p><p>Преимущество — «насколько это действие лучше среднего поведения в этом состоянии» — естественная валюта кредитования токенов. Осталось оценить A по данным. Есть два крайних оценщика:</p><p>Монте-Карло: Âₜ = Gₜ - V(sₜ) — несмещён, но чудовищно дисперсенен (вся случайность хвоста траектории внутри).</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>020　Градиент политики через преимущество</summary><p><strong>Где:</strong> подраздел 5</p>
+<p><strong>Формула:</strong></p>
+<pre><code>∇_θ J = 𝔼[ Σₜ ∇_θ log π_θ(aₜ | sₜ) · A(sₜ, aₜ) ]
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>∇_θ J</code> — градиент целевой функции политики</li>
+<li><code>𝔼[·]</code> — ожидание по траекториям из текущей политики (индекс опущен, как в лекции)</li>
+<li><code>Σₜ</code> — сумма по токенам ответа</li>
+<li><code>∇_θ log π_θ(aₜ | sₜ)</code> — направление чувствительности параметров к токену aₜ в префиксе sₜ</li>
+<li><code>A(sₜ, aₜ)</code> — преимущество действия (формула 11): на сколько токен лучше среднего продолжения из этого состояния; скаляр любого знака</li>
+</ul>
+<p><strong>Смысл:</strong> после вычитания оптимального по дисперсии baseline градиент записывается через функцию преимущества — «естественную валюту кредитования токенов»: каждый токен усиливается или подавляется пропорционально тому, насколько он улучшил ожидаемый исход относительно типичного поведения политики в этом месте.</p>
+<p><strong>Как читать / вывод:</strong> формально — применение трюка к R(τ) − b(τ) с b, собранным из V; практически — подставить вместо R(τ) в REINFORCE оценку Âₜ, посчитанную по данным (MC, TD или GAE). Все алгоритмы курса — эта одна формула с разными оценщиками A.</p>
+<p><strong>Границы применимости:</strong> точна при истинном A; на практике A заменяется оценкой со своим компромиссом смещение/дисперсия (GAE) и, в off-policy режимах, требует importance-поправок (блок 6).</p>
+<p><strong>Типовые ошибки:</strong> (1) подставлять в A величину, зависящую от θ, без понимания, что она трактуется как константа (stop-gradient) — это осознанное приближение, а не тождество; (2) путать A(s,a) с наградой rₜ: rₜ почти всегда ноль, а A — про будущее.</p>
+</details><details><summary>026　Полный лосс PPO для RLHF-пост-тренинга</summary><p><strong>Где:</strong> подраздел 7</p>
+<p><strong>Формула:</strong></p>
+<pre><code>L^PPO = 𝔼ₜ [ L^CLIPₜ − c_V · ( V_φ(sₜ) − Ĝₜ )² + c_S · S[π_θ](sₜ) ]
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>L^PPO</code> — полный лосс (максимизируется), скаляр</li>
+<li><code>𝔼ₜ[·]</code> — среднее по всем токенам ответов в батче</li>
+<li><code>L^CLIPₜ</code> — клипнутая суррогатная цель на токен t (формула 25)</li>
+<li><code>c_V</code> — вес потери критика; типовое значение c_V ≈ 0,5 (из оригинальной статьи)</li>
+<li><code>V_φ(sₜ)</code> — предсказание ценности состояния sₜ критиком с параметрами φ</li>
+<li><code>φ</code> — параметры value-головы критика (копии политики с регрессионной головой)</li>
+<li><code>Ĝₜ</code> — целевой возврат для шага t: MC-возврат или возврат, скользящий по GAE</li>
+<li><code>( V_φ(sₜ) − Ĝₜ )²</code> — квадратичная (MSE) потеря критика</li>
+<li><code>c_S</code> — вес бонуса энтропии; типовое значение c_S ≈ 0,01</li>
+<li><code>S[π_θ](sₜ)</code> — энтропия распределения политики в состоянии sₜ: −Σ_a π log π по действиям; поощряет разнообразие</li>
+</ul>
+<p><strong>Смысл:</strong> сумма трёх членов: улучшаем политику консервативно (клипнутый суррогат), учим критик предсказывать возврат (MSE) и платим бонус за энтропию, противодействуя преждевременному схлопыванию в детерминированный режим. Инженерные нюансы: предсказания ценности тоже клиппуют относительно старой копии критика (иначе одно плохое обновление искажает advantage на всём следующем батче и цикл самораскручивается); критик часто инициализируют весами SFT-модели — языковые признаки уже выучены, остаётся отрастить регрессионную голову.</p>
+<p><strong>Как читать / вывод:</strong> каждый механизм стабилизации политики имеет симметричный механизм стабилизации критика; забывать про второй при наличии первого — типовой источник «странных» прогонов. Цена конструкции — четыре модели одновременно (политика, критик, reward-модель, reference-модель) и чувствительность к качеству критика.</p>
+<p><strong>Границы применимости:</strong> полная форма нужна в PPO-RLHF; в бандитных/групповых методах (раздел 4) член с критиком исчезает вовсе. Значения c_V ≈ 0,5, c_S ≈ 0,01 — типовые, но не обязательные.</p>
+<p><strong>Типовые ошибки:</strong> (1) перепутать знак MSE-члена (он вычитается из максимизируемого лосса, т.е. минимизируется); (2) забыть клиппинг value-предсказаний; (3) задрать c_S и получить раздутую энтропию/мусорные траектории, или обнулить и получить преждевременную детерминацию.</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="5"></div></section><section id="s4"><h2>Практика PyTorch</h2><p>Вектор ценностей длиннее наград на одну позицию. Маска done обнуляет продолжение на настоящем терминале. Состояние после внешнего обрыва требует отдельной оценки. Цикл идёт назад по последней оси и совместим с батчем. Преимущество плюс старое V образует фиксированную цель критика. Если забыть detach, производная разности V и этой цели сократится. В примере показан один backward для выбранного на каждом шаге действия 1.</p><p>Практикум 3 · gae.py　<a href="../../practice/pytorch/gae.py" download>Скачать .py</a>　<a href="../../practice/notebooks/gae.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Последняя ось — время. V содержит дополнительный bootstrap.
+@torch.no_grad()
+def gae(r, v, done, gamma=1., lam=.9):
+    carry = 0.
+    out = torch.zeros_like(r)
+    for t in reversed(range(r.size(-1))):
+        g = gamma*(1.-done[...,t])
+        delta = r[...,t]+g*v[...,t+1]-v[...,t]
+        carry = delta+g*lam*carry
+        out[...,t] = carry
+    return out
+
+v = torch.full((4,),.5,requires_grad=True)
+a = gae(torch.tensor([0.,0.,1.]), v, torch.tensor([0.,0.,1.]))
+assert torch.allclose(a,torch.tensor([.405,.45,.5]))
+target = (v[:-1]+a).detach()
+logits = torch.zeros(3,2,requires_grad=True)
+loss = -(logits.log_softmax(-1)[:,1]*a).mean()+.5*(v[:-1]-target).square().mean()
+loss.backward()
+print(a, v.grad, logits.grad)
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 2.5</b><p>Критик предсказал 0,2 при цели 1. Шаг 0,1 по половине квадрата. Новый прогноз?</p><details><summary>Решение</summary>Производная −0,8, поэтому скалярный прогноз после шага равен 0,28.</details></article><details><summary>Почему квадрат ошибки даёт условное среднее?</summary>Производная ожидаемой половины квадрата по скалярному прогнозу v равна v−E[G∣s]. Вторая производная равна единице. Цель фиксируем оператором остановки градиента sg.</details><fieldset><legend>Модель ожидаемого возврата при текущей политике. Какой это термин?</legend><button data-right="1">Critic</button><button data-right="0">Stop gradient</button><button data-right="0">Regularization</button><details><summary>Объяснение</summary>Critic — модель ожидаемого возврата при текущей политике</details></fieldset><fieldset><legend>Параметризованная политика, выбирающая действия. Какой это термин?</legend><button data-right="0">Rollout</button><button data-right="0">KL divergence</button><button data-right="1">Actor</button><details><summary>Объяснение</summary>Actor — Параметризованная политика, выбирающая действия</details></fieldset><fieldset><legend>Слой, предсказывающий скаляр ценности по скрытому состоянию. Какой это термин?</legend><button data-right="0">GAE</button><button data-right="1">Value head</button><button data-right="0">Objective</button><details><summary>Объяснение</summary>Value head — Слой, предсказывающий скаляр ценности по скрытому состоянию</details></fieldset><fieldset><legend>Среднее квадратов ошибок прогноза. Какой это термин?</legend><button data-right="1">MSE</button><button data-right="0">Lambda return</button><button data-right="0">Off-policy</button><details><summary>Объяснение</summary>MSE — Среднее квадратов ошибок прогноза</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="http://incompleteideas.net/book/the-book-2nd.html">Алгоритмы RL • Sutton & Barto, главы 3, 5, 6 и 13 ↗</a></p><p><a href="https://arxiv.org/abs/1506.02438">GAE • смесь оценок, §3 ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

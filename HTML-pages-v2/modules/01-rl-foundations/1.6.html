@@ -1,0 +1,134 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Уравнения Беллмана · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="6"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details open><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a class="active" href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 1.6　 /　 Основы RL для LLM</div><h1>Уравнения Беллмана</h1><p class=lead>Откуда берётся единственность решения при γ=1 в дереве ответов?</p><small>Перед уроком　<a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a></small><section id="s0"><h2>Термины</h2><p><b>Bellman expectation equation</b> — равенство ценности и ожидаемой суммы ближайшей награды и дисконтированной ценности продолжения.</p><p><b>Policy evaluation</b> — Вычисление ценностей фиксированной политики.</p><p><b>Terminal state</b> — Состояние, после которого будущих наград нет.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>V</mi><mi>π</mi></msup><mo>=</mo><msup><mi>r</mi><mi>π</mi></msup><mo>+</mo><mi>γ</mi><msup><mi>P</mi><mi>π</mi></msup><msup><mi>V</mi><mi>π</mi></msup></mrow><annotation encoding="application/x-tex">V^\pi=r^\pi+\gamma P^\pi V^\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7144em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7977em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9088em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">π</span></span></span></span></span></span></span></span></span></span></span></span></div><blockquote>Исключим терминалы с нулевой ценностью. Переход всегда увеличивает длину. Поэтому при горизонте H матрица P в степени H равна нулю и обратная к I−P есть конечная геометрическая сумма.</blockquote><p>Формула. V^π(s) = Σₐ π(a | s) Σₛ&#x27; P(s&#x27; | s,a) [ R(s,a,s&#x27;) + γ V^π(s&#x27;) ],</p><p>Формула. Q^π(s,a) = Σₛ&#x27; P(s&#x27; | s,a) [ R(s,a,s&#x27;) + γ Σₐ&#x27; π(a&#x27; | s&#x27;) Q^π(s&#x27;,a&#x27;) ].</p><p>Смысл для нас: V^π(sₜ) — это «сколько полезности ещё ждать, если продолжать генерацию из текущего префикса по текущей политике». В PPO-RLHF отдельная value-модель (критик) — копия политики с регрессионной головой — обучается предсказывать V^π для частичных ответов; она нужна, чтобы понимать, насколько хорош каждый конкретный токен в середине ответа, а не только весь ответ целиком. Язык здесь важен: критик оценивает ожидания политики, а не истину — его ошибки (смещённость) напрямую попадают в advantage-оценки и далее в градиент.</p><p>Введём ещё две величины, на которых держится весь дальнейший аппарат. Преимущество действия — на сколько оно лучше среднего при данном состоянии:</p><p>Формула. A^π(s,a) = Q^π(s,a) - V^π(s), V^π(s) = 𝔼ₐ∼π(·|s)[Q^π(s,a)],</p><p>поэтому среднее преимущество по политике всегда нулевое: 𝔼ₐ∼π[A^π(s,a)] = 0. Это значит, что A измеряет именно относительное качество действия, и оптимизация по A не может «накрутить» себе уровень награды — только перераспределить вероятность между действиями внутри состояния. Второе — TD-остаток δₜ = rₜ + γ V^π(sₜ+1) - V^π(sₜ): одношаговая оценка преимущества, в которой неизвестные Q заменены оценкой следующего состояния через V. Если критик точен, 𝔼[δₜ] = A^π(sₜ,aₜ); если нет — ошибка критика входит в оценку прямо. Отсюда практический симптом, который вы будете видеть в логах: когда критик плохо обучен, кривая ценности V выглядит «зашумлённой», а advantage-оценки систематически одного знака на длинных участках ответа — признак того, что кредитование токеном работает плохо.</p><p>Полезно также понимать связь с временны́ми рядами: V^π — это решение линейной системы (I - γ P^π) V = R^π, а итерационные методы её решения (value iteration, TD-learning) сходятся к фиксированной точке сжатия. Для LLM мы, разумеется, систему не решаем — обучаем нейросеть приближать V^π на посещённых состояниях, и эта аппроксимация — источник всей смещённости, о которой пойдёт речь в блоке про GAE.</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>009　Уравнение Беллмана для V^π</summary><p><strong>Где:</strong> подраздел 3</p>
+<p><strong>Формула:</strong></p>
+<pre><code>V^π(s) = Σ_a π(a | s) · Σ_{s'} P(s' | s, a) · [ R(s, a, s') + γ · V^π(s') ]
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>V^π(s)</code> — ценность состояния слева; скаляр</li>
+<li><code>Σ_a</code> — сумма по всем действиям a из состояния s (для LLM — по всему словарю)</li>
+<li><code>π(a | s)</code> — вероятность выбрать действие a в состоянии s согласно политике</li>
+<li><code>Σ_{s'}</code> — сумма по всем возможным следующим состояниям s′</li>
+<li><code>P(s' | s, a)</code> — вероятность перехода в s′ из пары (s, a); в генерации текста детерминирована (равна 1 для склейки префикса с токеном, 0 иначе)</li>
+<li><code>R(s, a, s')</code> — математическое ожидание мгновенной награды за переход s → s′ действием a</li>
+<li><code>γ</code> — дисконт; <code>V^π(s')</code> — ценность следующего состояния (та же функция, рекурсивно)</li>
+</ul>
+<p><strong>Смысл:</strong> разложение «мгновенная награда плюс оценённое следующее состояние»: ценность состояния есть средневзвешенная по действиям и переходам ценность одного шага плюс обесцененная ценность продолжения. Рекурсивность — источник итеративных методов (value iteration, TD-learning), сходящихся к фиксированной точке сжатия.</p>
+<p><strong>Как читать / вывод:</strong> для текстового MDP внутренняя сумма по s′ схлопывается в одно слагаемое (переход детерминирован), и остаётся среднее по токенам словаря: V(s) = Σ_a π(a|s)·[r + γV(sa)].</p>
+<p><strong>Границы применимости:</strong> точно — для марковских процессов с известной моделью; в LLM V^π приближается нейросетью на посещённых состояниях, и эта аппроксимация — источник смещённости advantage-оценок (блок GAE).</p>
+<p><strong>Типовые ошибки:</strong> (1) забыть среднее по π(a|s) и записать максимум — это уже Беллман для оптимальной ценности, другая функция; (2) использовать уравнение как алгоритм обучения без бутстрэпа-оценки — в LLM система решается только приближённо.</p>
+</details><details><summary>010　Уравнение Беллмана для Q^π</summary><p><strong>Где:</strong> подраздел 3</p>
+<p><strong>Формула:</strong></p>
+<pre><code>Q^π(s,a) = Σ_{s'} P(s' | s, a) · [ R(s, a, s') + γ · Σ_{a'} π(a' | s') · Q^π(s', a') ]
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>Q^π(s,a)</code> — ценность пары «состояние–действие»; скаляр</li>
+<li><code>Σ_{s'}</code>, <code>P(s' | s, a)</code>, <code>R(s, a, s')</code> — то же, что в уравнении для V: переход и мгновенная награда</li>
+<li><code>γ</code> — дисконт будущего</li>
+<li><code>Σ_{a'}</code> — сумма по всем действиям a′ в следующем состоянии s′</li>
+<li><code>π(a' | s')</code> — вероятность выбора следующего действия a′ политикой π</li>
+<li><code>Q^π(s', a')</code> — ценность пары в следующем состоянии (рекурсивный вызов той же функции)</li>
+</ul>
+<p><strong>Смысл:</strong> то же разложение «шаг плюс продолжение», но для зафиксированного первого действия: после него дальше правит политика, поэтому будущее усредняется по π. Вместе с уравнением для V образует систему, из которой следует связь V(s) = 𝔼_{a∼π}[Q(s,a)].</p>
+<p><strong>Как читать / вывод:</strong> читается слева направо: «сейчас гарантированно делаем a, получаем R, затем всё решает политика» — последнее среднее по a′ отличает уравнение для Q от уравнения для V.</p>
+<p><strong>Границы применимости:</strong> как и для V — марковость и известность P, R; в LLM обе суммы (по словарю и по всем префиксам) не вычисляются явно, Q используется как теоретический объект в определениях преимущества.</p>
+<p><strong>Типовые ошибки:</strong> (1) усреднять по π(a′|s′) на первом действии тоже — тогда получится V, а не Q; (2) для текста пытаться вычислять sums по словарю на каждом шаге вместо работы с выборочными оценками.</p>
+</details><details><summary>013　Уравнение Беллмана как линейная система</summary><p><strong>Где:</strong> подраздел 3, абзац о связи с временны́ми рядами</p>
+<p><strong>Формула:</strong></p>
+<pre><code>(I − γ · P^π) · V = R^π
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>I</code> — единичная матрица (того же размера, что матрица переходов)</li>
+<li><code>γ</code> — дисконт, 0 &lt; γ ≤ 1; при γ &lt; 1 оператор — сжатие</li>
+<li><code>P^π</code> — матрица переходов «при политике π»: элемент [s, s′] равен Σ_a π(a|s)·P(s′|s,a); размерность |S|×|S|</li>
+<li><code>V</code> — вектор ценностей всех состояний (столбец длины |S|), неизвестное системы</li>
+<li><code>R^π</code> — вектор ожидаемых мгновенных наград по состояниям (элемент [s] = 𝔼[r | s] при следовании π)</li>
+<li><code>·</code> — матричное умножение; <code>−</code> — поэлементное вычитание матриц</li>
+</ul>
+<p><strong>Смысл:</strong> V^π — решение линейной системы; итерационные методы её решения (value iteration, TD-learning) сходятся к фиксированной точке сжатия. Это теоретическая опора бутстрэпа: обновлять оценку через «правую часть Беллмана» законно, потому что итерации сходятся к истинному V^π.</p>
+<p><strong>Как читать / вывод:</strong> формальное решение V = (I − γP^π)⁻¹·R^π; итерация V ← R^π + γP^π·V — это и есть value iteration / ожидание TD-обновлений.</p>
+<p><strong>Границы применимости:</strong> точное решение имеет смысл только в табличном случае; для LLM систему не решают — обучают нейросеть приближать V^π на посещённых состояниях, и эта аппроксимация — источник всей смещённости блока GAE.</p>
+<p><strong>Типовые ошибки:</strong> (1) писать систему для Q без учёта, что P^π уже включает усреднение по политике; (2) утверждать сходимость итераций при γ = 1 без условий (в бесконечном горизонте без дисконта сжатие может не быть сжимающим).</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="1"></div></section><section id="s4"><h2>Практика PyTorch</h2><p>Вектор ценностей длиннее наград на одну позицию. Маска done обнуляет продолжение на настоящем терминале. Состояние после внешнего обрыва требует отдельной оценки. Цикл идёт назад по последней оси и совместим с батчем. Преимущество плюс старое V образует фиксированную цель критика. Если забыть detach, производная разности V и этой цели сократится. В примере показан один backward для выбранного на каждом шаге действия 1.</p><p>Практикум 3 · gae.py　<a href="../../practice/pytorch/gae.py" download>Скачать .py</a>　<a href="../../practice/notebooks/gae.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Последняя ось — время. V содержит дополнительный bootstrap.
+@torch.no_grad()
+def gae(r, v, done, gamma=1., lam=.9):
+    carry = 0.
+    out = torch.zeros_like(r)
+    for t in reversed(range(r.size(-1))):
+        g = gamma*(1.-done[...,t])
+        delta = r[...,t]+g*v[...,t+1]-v[...,t]
+        carry = delta+g*lam*carry
+        out[...,t] = carry
+    return out
+
+v = torch.full((4,),.5,requires_grad=True)
+a = gae(torch.tensor([0.,0.,1.]), v, torch.tensor([0.,0.,1.]))
+assert torch.allclose(a,torch.tensor([.405,.45,.5]))
+target = (v[:-1]+a).detach()
+logits = torch.zeros(3,2,requires_grad=True)
+loss = -(logits.log_softmax(-1)[:,1]*a).mean()+.5*(v[:-1]-target).square().mean()
+loss.backward()
+print(a, v.grad, logits.grad)
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 1.6</b><p>Из корня с наградой 1 переходим в состояние ценности 4. γ=0,75. Какова ценность корня?</p><details><summary>Решение</summary>Для единственного перехода V=1+0,75×4=4.</details></article><details><summary>Откуда берётся единственность решения при γ=1 в дереве ответов?</summary>Исключим терминалы с нулевой ценностью. Переход всегда увеличивает длину. Поэтому при горизонте H матрица P в степени H равна нулю и обратная к I−P есть конечная геометрическая сумма.</details><fieldset><legend>Равенство ценности и ожидаемой суммы ближайшей награды и дисконтированной ценности продолжения. Какой это термин?</legend><button data-right="0">Rollout</button><button data-right="0">Alignment</button><button data-right="1">Bellman expectation equation</button><details><summary>Объяснение</summary>Bellman expectation equation — равенство ценности и ожидаемой суммы ближайшей награды и дисконтированной ценности продолжения</details></fieldset><fieldset><legend>Вычисление ценностей фиксированной политики. Какой это термин?</legend><button data-right="1">Policy evaluation</button><button data-right="0">Sparse reward</button><button data-right="0">State</button><details><summary>Объяснение</summary>Policy evaluation — Вычисление ценностей фиксированной политики</details></fieldset><fieldset><legend>Состояние, после которого будущих наград нет. Какой это термин?</legend><button data-right="1">Terminal state</button><button data-right="0">Bellman expectation equation</button><button data-right="0">Contextual bandit</button><details><summary>Объяснение</summary>Terminal state — Состояние, после которого будущих наград нет</details></fieldset><fieldset><legend>Сумма будущих наград с весами по времени относительно текущего шага. Какой это термин?</legend><button data-right="1">Return</button><button data-right="0">State</button><button data-right="0">Score function</button><details><summary>Объяснение</summary>Return — сумма будущих наград с весами по времени относительно текущего шага</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="http://incompleteideas.net/book/the-book-2nd.html">Алгоритмы RL • Sutton & Barto, главы 3, 5, 6 и 13 ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

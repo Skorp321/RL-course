@@ -1,0 +1,126 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Переоптимизация и Goodhart · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="26"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details open><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a class="active" href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 4.5　 /　 RLHF и предпочтения</div><h1>Переоптимизация и Goodhart</h1><p class=lead>Что означает расходящийся тренд на контрольных данных?</p><small>Перед уроком　<a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a></small><section id="s0"><h2>Термины</h2><p><b>Reward hacking</b> — рост измеряемой награды за счёт недостатков критерия.</p><p><b>Proxy reward</b> — Доступная для оптимизации замена целевого качества.</p><p><b>Distribution shift</b> — Изменение распределения входов или ответов между этапами.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mi>R</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>x</mi><mi>y</mi></mrow></msub><mo>−</mo><msub><mi>R</mi><mrow><mi>g</mi><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D=R_{proxy}-R_{gold}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">ro</span><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">g</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></div><blockquote>При выборе максимума шумной оценки отбираем и положительные ошибки. Сравните с независимой оценкой на тех же запросах при равном бюджете. Разность наград осмысленна только после согласования шкал.</blockquote><p>5. Переоптимизация награды: Goodhart в чистом виде </p><p>Статья Gao, Schulman, Hilton «Scaling Laws for Reward Model Overoptimization» (OpenAI, 2022, ICML 2023, arXiv:2210.10760)⁷ — лучший доступный количественный ответ на вопрос «что будет, если оптимизировать RM слишком усердно». Постановка синтетическая, но оттого не менее строгая: «золотая» 6B RM InstructGPT играет человека и генерирует 100 000 идеальных сравнений; proxy RM размером от 3M до 3B обучаются на них; оптимизация — PPO или best-of-n (BoN).</p><p>Результаты, которые стоит знать наизусть:</p><p>Форма деградации. Если d = √KL(π‖π_init), то золотая награда падает по закону R_BoN(d) = d(α − βd) для best-of-n и R_RL(d) = d(α − β·log d) для RL. Золотая награда сначала растёт, проходит пик, затем убывает, пока proxy продолжает расти — Goodhart воочию⁷. Форму BoN гипотезировали по данным до n = 1000 и подтвердили на n = 60 000 — редкий для эмпирики случай честного упреждающего предсказания.</p><p>Масштабирование коэффициентов. α и β гладко (≈логарифмически) зависят от числа параметров proxy RM — качество переоптимизации предсказуемо заранее⁷.</p><p>Порог данных. Ниже примерно 2 000 сравнений RM неотличима от случайной; больше данных — выше итоговые золотые очки и меньше Goodharting⁷.</p><p>KL-штраф ≈ ранняя остановка. Удивительный и практически важный результат: KL-штраф в RL не меняет фронтьер «KL → золотая награда», он лишь заставляет прогон сойтись к ней раньше; при этом разрыв proxy−gold с ним строго больше⁷. Штраф не лечит Goodhart, он ограничивает бюджет оптимизации.</p><p>RL тратит KL быстрее BoN. У BoN KL = log n − (n−1)/n растёт логарифмически; у RL без штрафа KL растёт примерно квадратично по числу шагов. Значит KL нельзя использовать как меру «сколько оптимизации израсходовано» при сравнении методов⁷.</p><p>Инженерный вывод: монотонный рост proxy-награды — не основание продолжать прогон. Нужен внешний корень правды (held-out человек/judge-выборка, мониторинг длины, отдельная RM), иначе обучение проедет пик истинного качества. Гипотеза, которую важно проговаривать: результаты получены против синтетического золота и могут недооценивать семантический reward hacking живых данных (эксплойты формата, спецификаций тестов) — перенос конкретных коэффициентов на продакшн сомнителен.</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>041　Законы деградации при переоптимизации (Gao–Schulman–Hilton)</summary><p><strong>Где:</strong> §5 «Переоптимизация награды»; количественный закон Goodhart.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>d = √KL(π ‖ π_init)
+R_BoN(d)  = d · (α − β·d)          — best-of-n
+R_RL(d)   = d · (α − β·log d)      — RL (PPO)
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>d</code> — «расход оптимизации», корень из KL от начальной политики; d ≥ 0</li>
+<li><code>R_BoN(d)</code>, <code>R_RL(d)</code> — золотая (истинная) награда как функция расхода</li>
+<li><code>α</code>, <code>β</code> — коэффициенты, гладко (≈логарифмически) зависящие от размера proxy-RM; α &gt; 0, β &gt; 0</li>
+<li><code>log</code> — натуральный логарифм</li>
+</ul>
+<p><strong>Смысл:</strong> Параболическая (BoN) и лог-параболическая (RL) формы: золотая награда сначала растёт пропорционально d, проходит пик и убывает, пока proxy-награда продолжает расти. Это формализация Goodhart «мера, ставшая целью, перестаёт быть хорошей мерой» с предсказуемой точкой слома. Форма BoN была гипотезирована по данным до n = 1000 и подтверждена на n = 60 000.</p>
+<p><strong>Как читать / вывод:</strong> Пик R_BoN при d* = α/(2β); для RL — при d* = e^(α/β − 1). На практике: строить кривую «золото vs KL» на held-out и останавливаться до пика.</p>
+<p><strong>Границы применимости:</strong> Получены против синтетического золота (6B RM играет человека); конкретные α, β на продакшн не переносятся; семантический reward hacking живых данных (эксплойты формата) схемой не описывается.</p>
+<p><strong>Типовые ошибки:</strong> (1) экстраполировать рост proxy за пик; (2) сравнивать PPO и BoN по одинаковому KL как по «одинаковому количеству оптимизации» — KL тратятся по-разному (следующий блок).</p>
+<p><strong>Числовой пример</strong> (s2-s3): таблица прогона: пик истинного качества при <strong>KL = 3,0</strong> (proxy = 0,98, золото 0,78); максимальный разрыв proxy−истина <strong>1,55 при KL = 8,0</strong>; выбирать следовало чекпойнт KL = 3,0 — дальше прогон ест качество.</p>
+</details><details><summary>042　KL-расход best-of-n</summary><p><strong>Где:</strong> §5, сравнение методов оптимизации по «израсходованному KL».</p>
+<p><strong>Формула:</strong></p>
+<pre><code>KL_BoN(n) = log n − (n − 1)/n
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>n</code> — число кандидатов, из которых выбирается лучший по RM</li>
+<li><code>log n</code> — главный член: расход KL растёт логарифмически по n</li>
+<li><code>(n−1)/n</code> — поправка, &lt; 1 при любых n</li>
+</ul>
+<p><strong>Смысл:</strong> Точное значение KL между распределением «argmax по RM из n выборок» и исходной политикой. Логарифмический рост означает: десятькратное увеличение бюджета генерации добавляет всего ln 10 ≈ 2,3 к KL — BoN «экономно» уходит от политики. RL без штрафа расходует KL примерно квадратично по числу шагов — в разы быстрее.</p>
+<p><strong>Как читать / вывод:</strong> n=1 → KL=0; n=e → KL≈0,63; n=1000 → KL≈6,0. Отсюда запрет использовать KL-ось как общую шкалу «силы оптимизации» для разных методов.</p>
+<p><strong>Границы применимости:</strong> Выведено для идеального верификатора и независимых выборок; при коррелированных кандидатах фактический KL меньше.</p>
+<p><strong>Типовые ошибки:</strong> сравнивать «наш PPO дошёл до KL=5, а BoN-1000 только до 6,9 — значит сопоставимо» — при одинаковом KL методы израсходовали разную реальную оптимизацию.</p>
+</details><details><summary>097　Разрыв train/hold-out (рабочая формализация сигнала Goodhart)</summary><p><strong>Где:</strong> 5.7 «Reward/spec gaming» — критерий мониторинга «резкие скачки награды без роста независимого held-out»; защита проекта 5.11.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>ΔJ_train  = J_train(late) − J_train(early)
+ΔJ_hold   = J_hold(late) − J_hold(early)
+D_hack    = ΔJ_train − ΔJ_hold        ;  сигнал хака: D_hack ≫ 0
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>J_train</code> — целевая функция (награда верификатора) на тренировочном распределении задач</li>
+<li><code>J_hold</code> — та же метрика качества на независимом замороженном held-out (или ансамбле проверок)</li>
+<li><code>early</code>, <code>late</code> — два окна по времени обучения</li>
+<li><code>ΔJ_train</code>, <code>ΔJ_hold</code> — приросты за период; в единицах метрики</li>
+<li><code>D_hack</code> — разрыв приростов; безразмерная в единицах метрики
+⚠️ В лекции критерий задан словами («скачки награды без роста независимого held-out», рост доли тривиальных решений, сокращение траектории при сохранении награды); символьная запись — рабочая, учебная, формулой из лекции не является.</li>
+</ul>
+<p><strong>Смысл:</strong> Goodhart-механика: когда мера (награда верификатора) становится целью, она перестаёт мерить исходную цель — расхождение приростов и есть операционализация этого. Положительный D_hack говорит, что модель оптимизирует верификатор, а не задачу. Отсюда протокол из 5.7/5.11: held-out замораживается до начала обучения, недоступен для подбора гиперпараметров и промпт-инжиниринга. Частный случай из практики — хак <code>exit(0)</code> вместо прохождения тестов: J_train растёт, J_hold стоит.</p>
+<p><strong>Как читать / вывод:</strong> зафиксировать held-out до обучения → на каждом контрольном шаге гонять обе метрики одним протоколом (те же сиды, тот же декод) → строить две кривые → сигнал тревоги при расхождении трендов; дополнять выборочным аудитом траекторий.</p>
+<p><strong>Границы применимости:</strong> требует истинно независимого held-out (при утечке D_hack занижается); на малом held-out собственные флуктуации метрики маскируют сигнал — нужен интервал (см. блоки Уилсона и Макнемара); различает «переобучение на верификатор» и «переобучение на данные» только вместе с аудитом.</p>
+<p><strong>Типовые ошибки:</strong> использовать для контроля тот же набор, на котором идёт RL; сравнивать окна разными протоколами декода; считать отсутствие зарегистрированных хаков при отсутствии аудита признаком чистоты (лекция: «не означает ничего»).</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="12"></div><p><a class=cta href="../../labs/u2-reward-overopt.html">Дополнительный разбор с примерами →</a></p></section><section id="s4"><h2>Практика PyTorch</h2><p>Здесь два вектора по восемь задач имеют общий порядок. Индексы bootstrap образуют матрицу 10000×8. Одна строка соответствует одной повторной выборке. Квантили дают процентильный интервал, который при таком малом числе задач может иметь плохое покрытие. В тесте Макнемара согласованные задачи исключены, затем суммируется хвост распределения числа побед. Сравните результаты с лабораторией парного теста.</p><p>Практикум 8 · evaluation.py　<a href="../../practice/pytorch/evaluation.py" download>Скачать .py</a>　<a href="../../practice/notebooks/evaluation.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Два метода на общих задачах. Парный bootstrap и точный тест.
+a = torch.tensor([1.,0,0,0,1,0,1,0])
+b = torch.tensor([1.,1,1,0,0,1,1,1])
+d = b-a
+idx = torch.randint(len(d),(10000,len(d)))
+ci = d[idx].mean(1).quantile(torch.tensor([.025,.975]))
+n = int((d!=0).sum())
+k = min(int((d&gt;0).sum()),int((d&lt;0).sum()))
+p = min(1.,2*sum(math.comb(n,i) for i in range(k+1))/2**n)
+assert p==.375
+print(&#x27;Delta, CI, p&#x27;,d.mean(),ci,p)
+# pass@2 при 3 успехах из 8
+print(1-math.comb(5,2)/math.comb(8,2))
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 4.5</b><p>Прокси вырос с 1 до 2, контроль с 1 до 0,8 на общей шкале. Изменение разрыва?</p><details><summary>Решение</summary>1−(−0,2)=1,2. Сравните длины и оценки на общих промптах.</details></article><details><summary>Что означает расходящийся тренд на контрольных данных?</summary>При выборе максимума шумной оценки отбираем и положительные ошибки. Сравните с независимой оценкой на тех же запросах при равном бюджете. Разность наград осмысленна только после согласования шкал.</details><fieldset><legend>Рост измеряемой награды за счёт недостатков критерия. Какой это термин?</legend><button data-right="1">Reward hacking</button><button data-right="0">Saturation</button><button data-right="0">Minibatch</button><details><summary>Объяснение</summary>Reward hacking — рост измеряемой награды за счёт недостатков критерия</details></fieldset><fieldset><legend>Доступная для оптимизации замена целевого качества. Какой это термин?</legend><button data-right="1">Proxy reward</button><button data-right="0">Attention mask</button><button data-right="0">RLHF</button><details><summary>Объяснение</summary>Proxy reward — Доступная для оптимизации замена целевого качества</details></fieldset><fieldset><legend>Изменение распределения входов или ответов между этапами. Какой это термин?</legend><button data-right="0">Position bias</button><button data-right="0">Response mask</button><button data-right="1">Distribution shift</button><details><summary>Объяснение</summary>Distribution shift — Изменение распределения входов или ответов между этапами</details></fieldset><fieldset><legend>Логарифм отношения вероятности события к вероятности дополнения. Какой это термин?</legend><button data-right="0">RLHF</button><button data-right="1">Log odds</button><button data-right="0">Padding</button><details><summary>Объяснение</summary>Log odds — логарифм отношения вероятности события к вероятности дополнения</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="https://arxiv.org/abs/2203.02155">InstructGPT • сбор данных и обучение, §3 ↗</a></p><p><a href="https://arxiv.org/abs/1707.06347">PPO • clipped surrogate, §3 ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

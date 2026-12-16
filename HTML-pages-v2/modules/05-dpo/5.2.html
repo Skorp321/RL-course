@@ -1,0 +1,139 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Градиент DPO и насыщение · RL для LLM</title>
+<link rel=stylesheet href="../../assets/vendor/katex.min.css"><link rel=stylesheet href="../../assets/style.css">
+<body data-root="../../" data-id="29"><header><button id=menu aria-label="Оглавление">☰</button><a href="../../index.html" class=brand>◈　RL / LLM</a><input type=search placeholder="Поиск по курсу…" aria-label="Поиск по курсу"><span id=count></span><button id=theme aria-label="Сменить тему">◐</button></header><div id=results hidden></div>
+<nav><a href="../../index.html">Обзор курса</a><details><summary>01　Основы RL для LLM</summary><a href="../../modules/01-rl-foundations/1.1.html">1.1 · От предобучения к SFT и RL</a><a href="../../modules/01-rl-foundations/1.2.html">1.2 · Генерация как MDP</a><a href="../../modules/01-rl-foundations/1.3.html">1.3 · Политика и вероятность траектории</a><a href="../../modules/01-rl-foundations/1.4.html">1.4 · Награда, возврат и дисконт</a><a href="../../modules/01-rl-foundations/1.5.html">1.5 · Ценность состояния и действия</a><a href="../../modules/01-rl-foundations/1.6.html">1.6 · Уравнения Беллмана</a><a href="../../modules/01-rl-foundations/1.7.html">1.7 · Monte Carlo и Temporal Difference</a><a href="../../modules/01-rl-foundations/1.8.html">1.8 · Контекстный бандит и полный ответ</a></details><details><summary>02　Градиент политики</summary><a href="../../modules/02-policy-gradient/2.1.html">2.1 · Ожидаемая награда</a><a href="../../modules/02-policy-gradient/2.2.html">2.2 · Теорема о градиенте политики</a><a href="../../modules/02-policy-gradient/2.3.html">2.3 · REINFORCE по токенам</a><a href="../../modules/02-policy-gradient/2.4.html">2.4 · Baseline и дисперсия</a><a href="../../modules/02-policy-gradient/2.5.html">2.5 · Actor-Critic и обучение критика</a><a href="../../modules/02-policy-gradient/2.6.html">2.6 · GAE через многошаговые возвраты</a><a href="../../modules/02-policy-gradient/2.7.html">2.7 · Importance sampling и смена политики</a></details><details><summary>03　KL, TRPO и PPO</summary><a href="../../modules/03-ppo/3.1.html">3.1 · Энтропия и направление KL</a><a href="../../modules/03-ppo/3.2.html">3.2 · Оптимальная политика с KL-штрафом</a><a href="../../modules/03-ppo/3.3.html">3.3 · Оценщики KL по токенам</a><a href="../../modules/03-ppo/3.4.html">3.4 · TRPO и естественный градиент</a><a href="../../modules/03-ppo/3.5.html">3.5 · Клиппинг PPO</a><a href="../../modules/03-ppo/3.6.html">3.6 · Полный шаг PPO</a></details><details><summary>04　RLHF и предпочтения</summary><a href="../../modules/04-rlhf/4.1.html">4.1 · Четыре модели RLHF</a><a href="../../modules/04-rlhf/4.2.html">4.2 · Сбор пар предпочтений</a><a href="../../modules/04-rlhf/4.3.html">4.3 · Bradley–Terry и Reward Model</a><a href="../../modules/04-rlhf/4.4.html">4.4 · От генерации до RLHF-PPO</a><a href="../../modules/04-rlhf/4.5.html">4.5 · Переоптимизация и Goodhart</a><a href="../../modules/04-rlhf/4.6.html">4.6 · RLAIF и модель-судья</a></details><details open><summary>05　Прямая оптимизация</summary><a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a><a class="active" href="../../modules/05-dpo/5.2.html">5.2 · Градиент DPO и насыщение</a><a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a><a href="../../modules/05-dpo/5.4.html">5.4 · IPO, KTO, ORPO и SimPO</a><a href="../../modules/05-dpo/5.5.html">5.5 · Длина, отбор и итерации DPO</a></details><details><summary>06　RLVR и рассуждения</summary><a href="../../modules/06-rlvr/6.1.html">6.1 · Проверяемые награды и RLVR</a><a href="../../modules/06-rlvr/6.2.html">6.2 · Групповое преимущество GRPO</a><a href="../../modules/06-rlvr/6.3.html">6.3 · GRPO в PyTorch</a><a href="../../modules/06-rlvr/6.4.html">6.4 · RLOO, REINFORCE++, DAPO и GSPO</a><a href="../../modules/06-rlvr/6.5.html">6.5 · DeepSeek-R1 и дистилляция</a><a href="../../modules/06-rlvr/6.6.html">6.6 · Бюджет поиска и pass@k</a></details><details><summary>07　Агенты и инфраструктура</summary><a href="../../modules/07-agentic-rl/7.1.html">7.1 · Многошаговая среда агента</a><a href="../../modules/07-agentic-rl/7.2.html">7.2 · Распределение заслуг между ходами</a><a href="../../modules/07-agentic-rl/7.3.html">7.3 · Инструменты, поиск и код</a><a href="../../modules/07-agentic-rl/7.4.html">7.4 · Rollout, vLLM и память GPU</a></details><details><summary>08　Оценка и проект</summary><a href="../../modules/08-evaluation/8.1.html">8.1 · Диагностика обучения</a><a href="../../modules/08-evaluation/8.2.html">8.2 · Статистика и парная оценка</a><a href="../../modules/08-evaluation/8.3.html">8.3 · Проект по пост-тренингу</a></details><h4>Справочники</h4><a href="../../reference/glossary.html">Глоссарий</a><a href="../../reference/formulas.html">Формулы</a><a href="../../reference/algorithms.html">Карта методов</a><a href="../../reference/comparison.html">Сравнение</a><a href="../../reference/sources.html">Библиотека</a><a href="../../reference/tasks.html">Банк задач</a></nav><main><div class=eyebrow>Урок 5.2　 /　 Прямая оптимизация</div><h1>Градиент DPO и насыщение</h1><p class=lead>Может ли вероятность победителя уменьшиться при падении loss?</p><small>Перед уроком　<a href="../../modules/05-dpo/5.1.html">5.1 · От оптимальной политики к DPO</a></small><section id="s0"><h2>Термины</h2><p><b>Margin</b> — знаковый зазор между оценками выбранного и отвергнутого ответов.</p><p><b>Saturation</b> — Область малой производной нелинейной функции.</p><p><b>Squeezing</b> — Снижение вероятности выбранного ответа при ещё более сильном снижении вероятности отвергнутого.</p></section><section id="s1"><h2>От задачи к формуле</h2><div class="math rendered"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="normal">∂</mi><mi mathvariant="normal">Δ</mi></msub><mi>L</mi><mo>=</mo><mo>−</mo><mi>β</mi><mi>σ</mi><mo stretchy="false">(</mo><mo>−</mo><mi>β</mi><mi mathvariant="normal">Δ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\partial_\Delta L=-\beta\sigma(-\beta\Delta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">Δ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mopen">(</span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span></span></div><blockquote>Да. Цель зависит от разности. Если log p победителя снизилась на 1, а проигравшего на 2, зазор вырос на 1. Контролируйте обе величины отдельно.</blockquote><p>3.2. DPO на практике: β, ref-модель, падение вероятностей, маскирование </p><p>β. В лоссе β играет двойную роль: коэффициент при исходном KL-штрафе и обратная «температура» сигмоиды. Практическая динамика такая: слишком малый β → аргумент сигмоиды мелкий, лосс насыщается неестественно рано, градиенты исчезают, а политика успевает уйти далеко от ref — именно там живёт вырожденный текст; слишком большой β → политика прижата к ref, обучение «успешно» завершается почти без изменения поведения[4]. Типовой диапазон в публикациях 2023–2024: 10⁻¹–10^(-3), стартовая точка часто 0.1 (DPO) / 2.0 (SimPO, см. ниже).</p><p>Ref-модель. Обычно это frozen SFT-копия. Два следствия: (а) память под вторую копию модели (для 8B в bf16 — ещё ~16 ГБ); (б) качество выравнивания наследует качество SFT — DPO не научит формату, которому не научил SFT. В итеративных схемах ref обновляют между раундами (см. 3.7)[5].</p><p>Феномен падения вероятностей. Главная диагностика, которую обязан видеть инженер: при офлайн-DPO лог-правдоподобие chosen может падать вместе с rejected — маржа растёт только потому, что rejected падает быстрее. Это «squeezing effect» (он же likelihood displacement): отрицательный градиент по rejected через связанную геометрию softmax перераспределяет массу прочь и от желаемых, и от несвязанных ответов; Ren &amp; Sutherland показали механизм через динамику в пространстве логитов и объяснили, почему on-policy варианты от этого страдают меньше[6]. Патология локализована: разрушительным подавление rejected становится, когда тот уже упал в «низковероятностную долину»[7]. Практические противоядия: ранняя остановка по правдоподобию chosen, малые lr, он-политические/итеративные данные, осознанное ограничение числа эпох (офлайн-DPO почти всегда 1 эпоха).</p><p>Согласованность награды и генерации. Второй тревожный факт: у DPO-моделей ранжирование по средней лог-вероятности (тому, что реально использует декодер) верно лишь примерно для половины обучающих троек — оптимизируется одна величина (log-ratio суммам), а генерируется по другой (средней на токен)[3].</p><p>Маскирование чатов. В мультитурновых диалогах лосс считается только по токенам ассистента: prompt-токены и системный блок маскируются (labels = −100 в реализациях TRL/OpenRLHF). Иначе лог-вероятности пользовательских реплик попадают в отношение и портят и лосс, и метрики[8].</p></section><section id="s2"><h2>Вывод и обозначения</h2><p>Раскройте выражение для разбора символов, допущений и ошибок.</p><details><summary>053　Неявная награда DPO (r̂_θ) — «секретная RM»</summary><p><strong>Где:</strong> 3.1, разбор градиента; 3.2 (роль в диагностике); обобщение — блок 22</p>
+<p><strong>Формула:</strong></p>
+<pre><code>r̂_θ(x,y) = β · log( π_θ(y|x) / π_ref(y|x) )
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>r̂_θ(x,y)</code> — неявная (имплицитная) награда, ℝ; «крышка» означает оценённую, а не заданную величину; индекс θ — зависит от параметров политики</li>
+<li><code>β</code> — β &gt; 0, тот же коэффициент, что в лоссе; задаёт масштаб награды</li>
+<li><code>π_θ(y|x)</code> — вероятность ответа у обучаемой политики, ∈ (0;1); равна Π_i π_θ(y_i | x, y_{&lt;i})</li>
+<li><code>π_ref(y|x)</code> — вероятность ответа у замороженного референса, ∈ (0;1)</li>
+<li><code>log( π_θ(y|x)/π_ref(y|x) )</code> — лог-отношение, ℝ; &gt; 0 если политика «вытянула» ответ выше SFT, &lt; 0 если «утащила» вниз</li>
+<li><code>x</code>, <code>y</code> — промпт и ответ; сравнимы только при одном x (см. блок 5 про g(x))</li>
+</ul>
+<p><strong>Смысл:</strong> вот та «секретная» модель наград, которая обучается бесплатно вместе с политикой: DPO не обучает RM отдельно, он переопределяет параметризацию так, что RM становится функцией от самой политики. Практическое следствие: после обучения у вас в руках есть скалярный скоринг ответов (например, для reranking кандидатов или фильтрации при rejection sampling) без единого дополнительного прогона отдельной модели. Второй важный смысл — диагностический: падение r̂ у chosen означает, что политика реально стала хуже по этой метрике, даже если лосс снижается.</p>
+<p><strong>Как читать / вывод:</strong> прямо из блока 5 с заменой π* на π_θ и отбрасыванием β·log Z(x) (константа по x не влияет на сравнения внутри промпта). Внутри лосса DPO аргумент сигмоиды есть ровно r̂_θ(x,y_w) − r̂_θ(x,yₗ).</p>
+<p><strong>Границы применимости:</strong> осмысленна только для сравнений при фиксированном x; абсолютные значения не интерпретируются (неизвестен сдвиг β·log Z(x)). Если π_ref присваивает ответу почти нулевую вероятность, лог-отношение взрывается и доминирует в лоссе. Для SimPO своя неявная награда (без ref, с нормировкой по длине — блок 20), для ORPO неявной награды нет вовсе (нет ref-модели).</p>
+<p><strong>Типовые ошибки:</strong> (1) сравнивают r̂ между разными промптами и делают выводы о «качестве» ответов глобально; (2) забывают множитель β и сообщают лог-отношение как награду; (3) используют r̂ как замену eval-набору: у DPO ранжирование по средней лог-вероятности (то, что использует декодер) верно лишь примерно для половины обучающих троек.</p>
+</details><details><summary>054　Градиент DPO и «вес ошибки ранжирования»</summary><p><strong>Где:</strong> 3.1, раздел «Что означает градиент»; механика squeezing — 3.2, 3.8</p>
+<p><strong>Формула:</strong></p>
+<pre><code>∇_θ L_DPO = − 𝔼_D[ σ( r̂_θ(x,yₗ) − r̂_θ(x,y_w) ) · ∇_θ( r̂_θ(x,y_w) − r̂_θ(x,yₗ) ) ]
+
+r̂_θ(x,y) = β · log( π_θ(y|x) / π_ref(y|x) )
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>∇_θ</code> — градиент по параметрам политики θ (вектор той же размерности, что θ)</li>
+<li><code>L_DPO</code> — лосс из блока 9</li>
+<li><code>σ( r̂_θ(x,yₗ) − r̂_θ(x,y_w) )</code> — скалярный «вес ошибки ранжирования», ∈ (0; 1); велик (→ 1), когда пара сильно перепутана (неявная награда chosen ниже rejected), мал (→ 0), когда пара уже ранжирована верно с большим запасом</li>
+<li><code>r̂_θ(x,y_w) − r̂_θ(x,yₗ)</code> — маржа неявных наград, ℝ</li>
+<li><code>∇_θ( r̂_θ(x,y_w) − r̂_θ(x,yₗ) )</code> — направление роста маржи; раскладывается в ∇_θ r̂_θ(x,y_w) − ∇_θ r̂_θ(x,yₗ), то есть «тянем вверх chosen, толкаем вниз rejected»</li>
+<li><code>β</code> — входит в r̂_θ, значит входит и в масштаб градиента</li>
+<li><code>𝔼_D</code> — среднее по батчу троек</li>
+<li><code>σ</code> — сигмоида (блок 6)</li>
+</ul>
+<p><strong>Смысл:</strong> градиент DPO — это взвешенная разность двух градиентов: усиления выбранного ответа и подавления отвергнутого, где вес — вероятность ошибки ранжирования. Сильно перепутанные пары тянут политику сильно, верно ранжированные почти не дают сигнала (насыщение сигмоиды). Именно этот второй факт объясняет, почему на лёгких/детерминированных данных сигнал быстро умирает, а на шумных — наоборот, шумные пары получают максимальный вес и затягивают модель в ошибку.</p>
+<p><strong>Как читать / вывод:</strong> дифференцируем L = −log σ(t) по θ: dL/dt = −σ(−t) = −σ(r̂ₗ − r̂_w), далее цепочка ∇_θ t = ∇_θ(r̂_w − r̂ₗ). Получаем запись выше. Педагогический вывод: «вес ошибки» — это единственное, чем DPO отличается от обычной разницы «увеличить правдоподобие chosen, уменьшить правдоподобие rejected»; всё остальное — геометрия softmax.</p>
+<p><strong>Границы применимости:</strong> через связанную геометрию softmax отрицательный градиент по rejected перераспределяет массу прочь и от желаемых, и от несвязанных ответов (squeezing effect / likelihood displacement); патология разрушительна, когда rejected уже упал в «низковероятностную долину». На собственных (on-policy) ответах та же геометрия безопаснее — отсюда эффективность итеративных схем. Противоядия: ранняя остановка по правдоподобию chosen, малые lr, он-политические данные, ≈1 эпоха.</p>
+<p><strong>Типовые ошибки:</strong> (1) радуются снижению лосса, не глядя на знак изменения правдоподобия chosen; (2) ждут, что «вес ошибки» сам отсеет шумные пары: на самом деле шумные пары получают наибольший вес; (3) считают градиент по rejected «локальным» — он действует на все логиты через нормировку softmax.</p>
+</details><details><summary>066　Сглаживание метки: лосс cDPO (формализация упоминания)</summary><p><strong>Где:</strong> 3.7 (пояснение «cDPO = DPO со сглаженной меткой ε против шума этикеток»). В лекции задано <strong>словесно</strong>; запись ниже — стандартная форма label smoothing для логистического лосса [1][15], чисел не содержит.</p>
+<p><strong>Формула:</strong></p>
+<pre><code>L_cDPO = − 𝔼_{(x, y_w, yₗ) ∼ D}[ ( 1 − ε ) · log σ( t_θ ) + ε · log σ( −t_θ ) ]
+
+t_θ = β · log( π_θ(y_w|x) / π_ref(y_w|x) ) − β · log( π_θ(yₗ|x) / π_ref(yₗ|x) )
+</code></pre>
+<p><strong>Символы:</strong></p>
+<ul>
+<li><code>L_cDPO</code> — минимизируемый лосс, ≥ 0</li>
+<li><code>ε</code> — уровень шума этикеток / доля сглаживания, ε ∈ [0; 0,5); ε = 0 сводит лосс к обычному DPO</li>
+<li><code>1 − ε</code> — вес правильной ориентации пары</li>
+<li><code>t_θ</code> — маржа неявных наград (аргумент сигмоиды DPO), ℝ</li>
+<li><code>σ( t_θ )</code> — вероятность того, что пара ранжирована правильно, ∈ (0;1)</li>
+<li><code>σ( −t_θ )</code> = 1 − σ(t_θ) — вероятность обратной (перепутанной) ориентации</li>
+<li><code>β</code>, <code>π_θ</code>, <code>π_ref</code>, <code>x</code>, <code>y_w</code>, <code>yₗ</code>, <code>D</code>, <code>𝔼</code> — как в блоке 9</li>
+</ul>
+<p><strong>Смысл:</strong> если часть меток перепутана (annotator ошибся), честная модель предпочтений должна ставить вероятность предпочтения не к 1, а к 1 − ε. Тогда лосс перестаёт бесконечно наказывать за «недостаточно уверенное» ранжирование зашумлённых пар и не даёт шумным примерам (которые в обычном DPO получают максимальный вес ошибки) бесконтрольно тянуть модель.</p>
+<p><strong>Как читать / вывод:</strong> правдоподобие пары при шуме ε есть (1 − ε)·σ(t) + ε·σ(−t); логарифм суммы на практике аппроксимируют взвешенной суммой логарифмов — это и есть запись выше. Предел ε → 0 даёт DPO; ε → 0,5 лосс теряет сигнал.</p>
+<p><strong>Границы применимости:</strong> помогает против <strong>шума</strong> меток, но не против детерминизма малых датасетов (там нужен IPO); требует оценки/гипотезы об уровне шума ε. Off-policy squeezing не лечит.</p>
+<p><strong>Типовые ошибки:</strong> (1) ставят ε &gt; 0,5 — знак предпочтения размывается и обучение идёт «в обе стороны»; (2) применяют cDPO вместо фильтрации пар, когда часть данных просто мусорная; (3) забывают, что ε — это гиперпараметр домена, а не универсальная константа.</p>
+</details></section><section id="s3"><h2>Эксперимент</h2><div class=experiment data-i="9"></div></section><section id="s4"><h2>Практика PyTorch</h2><p>Здесь logits уже выровнены с метками ответа. На выходе sequence — скаляр на строку. Чётная строка пары соответствует победителю. reshape сохраняет этот порядок, поэтому перемешивайте пары целиком. В начале политика совпадает с эталоном. Значение loss равно ln 2, а градиент ненулевой. Вызов gradcheck использует float64 и сравнивает производную с численной оценкой.</p><p>Практикум 6 · dpo.py　<a href="../../practice/pytorch/dpo.py" download>Скачать .py</a>　<a href="../../practice/notebooks/dpo.ipynb" download>Notebook</a></p><button class=copy>Копировать код</button><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Строки идут парами chosen, rejected. Вход — только позиции ответа.
+def sequence(z, ids, mask):
+    lp = z.log_softmax(-1).gather(-1,ids[...,None]).squeeze(-1)
+    return (lp*mask).sum(-1)
+def dpo(lp, ref, beta):
+    winner, loser = (lp-ref.detach()).reshape(-1,2).unbind(-1)
+    return -F.logsigmoid(beta*(winner-loser)).mean()
+
+z = torch.zeros(2,2,2,requires_grad=True)
+ids = torch.tensor([[1,1],[0,1]])
+mask = torch.tensor([[1,1],[1,0]])
+lp = sequence(z,ids,mask)
+ref = lp.detach().clone()
+loss = dpo(lp, ref, .2)
+loss.backward()
+assert abs(loss.item()-math.log(2))&lt;1e-6
+assert z.grad[1,1].abs().sum()==0
+assert torch.autograd.gradcheck(lambda x:dpo(x,ref.double(),.2),(lp.detach().double().requires_grad_(),))
+print(loss.item(), z.grad)
+</code></pre></section><section id="s5"><h2>Сквозной пример</h2><details><summary>Дерево AA, AB, BA, BB · сравнение градиентов</summary><p>Пусть A и B равновероятны в корне. На втором шаге A имеет вероятность 0,8 после любого префикса. Успех — две одинаковые буквы. Получаем вероятности AA, AB, BA, BB соответственно 0,4, 0,1, 0,4, 0,1. При γ=1 имеем Q(A)=0,8, Q(B)=0,2 и V=0,5. Преимущество A равно 0,3.</p><div class=experiment data-i="1"></div><p>На траектории AA при наградах 0 и 1 получаем δ₀=0,3 и δ₁=0,2. Значит при λ=0,9 оценка GAE равна 0,48. Производная J по первому логиту A равна 0,5 × 0,5 × (0,8−0,2) = 0,15. Для одного AA вклад REINFORCE без базы равен 0,4 × 1 × 0,5 = 0,2. Вычитаем 0,05 от BB и восстанавливаем 0,15.</p><p>Вместо сэмплирования перебираем все четыре ответа. Граф политики отделён от весов выборки prob. В начальной точке точный градиент, REINFORCE и PPO совпадают. Для DPO нужны пары, для GRPO задана искусственная равномерная группа. Поэтому их градиенты не обязаны совпадать с точной производной ожидаемой награды.</p><a download href="../../practice/pytorch/tree.py">Скачать tree.py</a> · <a download href="../../practice/notebooks/tree.ipynb">Notebook</a><pre><code class="language-python">import math, torch
+import torch.nn.functional as F
+torch.manual_seed(7)
+torch.set_num_threads(1)
+
+# Общее дерево. Индексы префиксов 0=корень, 1=A, 2=B.
+# Две позиции ответа, словарь A=0, B=1. Награда за совпадение.
+paths = torch.tensor([[0,0],[0,1],[1,0],[1,1]])
+reward = (paths[:,0]==paths[:,1]).double()
+base = torch.tensor([[.5,.5],[.8,.2],[.8,.2]],dtype=torch.double).log()
+def log_tokens(z):
+    p = z.log_softmax(-1)
+    a,b = paths.T
+    return torch.stack([p[0,a],p[1+a,b]],dim=1)  # [4,2]
+
+old = log_tokens(base)
+prob = old.sum(1).exp()
+assert torch.allclose(prob,torch.tensor([.4,.1,.4,.1],dtype=torch.double))
+v = (prob*reward).sum()
+assert abs(v.item()-.5)&lt;1e-8
+# Одинаковая стартовая политика. В DPO заданы пары AA&gt;AB и BB&gt;BA.
+# GRPO использует фиксированную группу из четырёх разных продолжений.
+def objectives(z):
+    lp = log_tokens(z)
+    ratio = (lp-old).exp()
+    adv = (reward-v)[:,None]
+    def gain(a):
+        return torch.minimum(ratio*a,ratio.clamp(.8,1.2)*a)
+    gap = (lp-old).sum(1)
+    return {
+        &#x27;exact&#x27;: -(lp.sum(1).exp()*reward).sum(),
+        &#x27;reinforce&#x27;: -(prob*adv[:,0]*lp.sum(1)).sum(),
+        &#x27;ppo&#x27;: -(prob*gain(adv).sum(1)).sum(),
+        &#x27;dpo&#x27;: -F.logsigmoid(.2*(gap[[0,3]]-gap[[1,2]])).mean(),
+        &#x27;grpo&#x27;: -gain((reward[:,None]-.5)/.5).mean()
+    }
+grads = {}
+for name in objectives(base):
+    z = base.clone().requires_grad_()
+    loss = objectives(z)[name]
+    grad, = torch.autograd.grad(loss,z)
+    grads[name] = grad
+    # Центральная разность независимо проверяет autograd для всех логитов.
+    for j in range(z.numel()):
+        dz = torch.zeros_like(base)
+        dz.view(-1)[j] = 1e-5
+        fd = (objectives(base+dz)[name]-objectives(base-dz)[name])/2e-5
+        assert torch.allclose(fd,grad.reshape(-1)[j],atol=1e-7)
+    new = base-.3*grad
+    print(name, &#x27;J after step&#x27;,-objectives(new)[&#x27;exact&#x27;].item())
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;reinforce&#x27;])
+assert torch.allclose(grads[&#x27;exact&#x27;],grads[&#x27;ppo&#x27;])
+</code></pre></details></section><section id="s6"><h2>Самопроверка</h2><article><b>Задача 5.2</b><p>β=0,2, Δ=0. Чему равна производная DPO по Δ?</p><details><summary>Решение</summary>−0,2×0,5=−0,1.</details></article><details><summary>Может ли вероятность победителя уменьшиться при падении loss?</summary>Да. Цель зависит от разности. Если log p победителя снизилась на 1, а проигравшего на 2, зазор вырос на 1. Контролируйте обе величины отдельно.</details><fieldset><legend>Знаковый зазор между оценками выбранного и отвергнутого ответов. Какой это термин?</legend><button data-right="0">IPO</button><button data-right="0">ORM</button><button data-right="1">Margin</button><details><summary>Объяснение</summary>Margin — знаковый зазор между оценками выбранного и отвергнутого ответов</details></fieldset><fieldset><legend>Область малой производной нелинейной функции. Какой это термин?</legend><button data-right="0">SimPO</button><button data-right="0">Reward hacking</button><button data-right="1">Saturation</button><details><summary>Объяснение</summary>Saturation — Область малой производной нелинейной функции</details></fieldset><fieldset><legend>Снижение вероятности выбранного ответа при ещё более сильном снижении вероятности отвергнутого. Какой это термин?</legend><button data-right="0">ORM</button><button data-right="1">Squeezing</button><button data-right="0">Bradley–Terry</button><details><summary>Объяснение</summary>Squeezing — Снижение вероятности выбранного ответа при ещё более сильном снижении вероятности отвергнутого</details></fieldset><fieldset><legend>Зависимость предпочтения судьи от позиции кандидата. Какой это термин?</legend><button data-right="1">Position bias</button><button data-right="0">Verifier</button><button data-right="0">KTO</button><details><summary>Объяснение</summary>Position bias — зависимость предпочтения судьи от позиции кандидата</details></fieldset><p><a href="../../reference/tasks.html">Перейти к задачам из банка →</a></p></section><section id="s7"><h2>Читать дальше</h2><p><a href="https://arxiv.org/abs/2305.18290">DPO • переход от награды к парам, §4 и приложение ↗</a></p><p><a href="https://arxiv.org/abs/2405.14734">SimPO • нормировка длины ↗</a></p><p><a href="https://arxiv.org/abs/2402.01306">KTO • бинарная обратная связь ↗</a></p><p><a href="https://arxiv.org/abs/2403.07691">ORPO • логарифм шансов ↗</a></p><p><a href="https://arxiv.org/abs/2310.12036">IPO • конечный зазор ↗</a></p></section><button class=cta id=finish>Отметить пройденным</button><footer>Далее　<a href="../../modules/05-dpo/5.3.html">5.3 · DPO в PyTorch</a></footer></main><aside><h4>В уроке</h4><a href="#s0">Термины</a><a href="#s1">От задачи к формуле</a><a href="#s2">Вывод и обозначения</a><a href="#s3">Эксперимент</a><a href="#s4">Практика PyTorch</a><a href="#s5">Сквозной пример</a><a href="#s6">Самопроверка</a><a href="#s7">Читать дальше</a></aside>
+<script src="../../assets/vendor/katex.min.js"></script><script src="../../assets/vendor/highlight.js"></script><script src="../../assets/search.js"></script><script src="../../assets/lab.js"></script><script src="../../assets/app.js"></script></body></html>

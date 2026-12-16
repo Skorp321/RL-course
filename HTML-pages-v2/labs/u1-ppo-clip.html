@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зачем PPO нужен клиппинг — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,sans-serif;margin:0;padding:24px 14px}
+main{max-width:760px;margin:0 auto}
+h1,h2{font-family:Georgia,'Times New Roman',serif;line-height:1.25}
+h1{font-size:1.85rem;margin:.2em 0 .25em}
+h2{font-size:1.3rem;margin-top:1.9em}
+.crumb{color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+.lead{font-size:1.05rem;margin:.4em 0 0}
+.track{display:block;width:100%;height:auto;margin:10px 0 16px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fffdf9;padding:16px 18px;margin:22px 0}
+.formula{font-family:Georgia,'Times New Roman',serif;font-size:1.08rem;background:#fff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{border-color:var(--accent);background:#e7f5f4;font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:.95rem}
+input[type=range]{width:100%;accent-color:#1ab3b0;height:34px}
+.fieldlabel{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600;margin-top:10px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 4px}
+.ro{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ro b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.ro span{color:var(--muted);font-size:.85rem}
+.ro.obj b{color:var(--accent)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.swatch{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+svg.chart{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.takeaway{border-left:4px solid var(--reward);background:#fff;border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}
+details.answer{margin-top:16px}
+details.answer summary{display:inline-block;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;list-style:none}
+details.answer summary::-webkit-details-marker{display:none}
+details.answer summary:hover{border-color:var(--accent)}
+details.answer[open] summary{margin-bottom:10px}
+.answer-body{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:14px 0}
+.fblock summary{cursor:pointer;padding:12px 16px;border-radius:12px}
+.fblock summary:hover b{color:var(--accent)}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.fblock[open] summary{border-bottom:1px dashed var(--line);margin-bottom:4px}
+.fblock .fb{padding:2px 16px 14px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.92rem;line-height:1.5;background:#efebe3;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
+.fblock ul{margin:8px 0;padding-left:22px}
+.fblock li{margin:4px 0}
+.fblock code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.9em;background:#efebe3;border-radius:4px;padding:1px 4px}
+.fblock p{margin:8px 0}
+.fb-h{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 2px}
+footer{margin:34px 0 8px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:420px){ body{padding:16px 8px} h1{font-size:1.5rem} .readout{grid-template-columns:1fr 1fr} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body><a style="display:block;padding:14px;background:#133e39;color:white" href="../modules/03-ppo/3.5.html">← К уроку 3.5</a>
+<main>
+<p class="crumb">Обучение с подкреплением для LLM · раздел 1</p>
+<h1>Зачем PPO нужен клиппинг</h1>
+<svg class="track" viewBox="0 0 640 44" role="presentation" aria-hidden="true">
+  <line x1="30" y1="22" x2="610" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="22" r="8" fill="#1ab3b0"/>
+  <circle cx="175" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="320" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="465" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+  <circle cx="610" cy="22" r="8" fill="#ffffff" stroke="#dcd7cc" stroke-width="2.5"/>
+</svg>
+<p class="lead">Поймёте на одном графике, почему PPO берёт минимум двух веток и как клиппинг превращает «усиливай хороший токен бесконечно» в потолок с обнулённым градиентом.</p>
+
+<h2>Дорогой rollout хочется переиспользовать</h2>
+<p>Формула градиента политики честна только для свежей выборки: ожидание берётся по τ ∼ π_θ. Но генерация ответов — самая дорогая часть пайплайна, и обновлять веса один раз на сгенерированный батч расточительно. Хочется несколько эпох мини-батчами по старым данным, то есть оптимизировать π_θ на выборке из π_old. Это off-policy ситуация, которую корректно обслуживает importance sampling с весами w = π_θ / π_old — но дисперсия весов взрывается экспоненциально, стоит политикам разойтись.</p>
+<p>TRPO ограничил расхождение политик через KL-доверительную область — гарантированно, но дорого: вторые производные, сопряжённые градиенты, четыре большие модели стека RLHF такого не потянут. PPO заменяет машинерии доверительной области простой эвристикой:</p>
+<div class="formula">L(θ) = 𝔼ₜ [ min( wₜ·Âₜ , clip(wₜ, 1−ε, 1+ε)·Âₜ ) ],&nbsp;&nbsp; wₜ = π_θ(aₜ|sₜ) / π_old(aₜ|sₜ)</div>
+
+<h2>Логика min: пессимизм вместо ограничений</h2>
+<p><strong>Хорошее действие (Â &gt; 0).</strong> Ветка w·Â растёт вместе с w; после w &gt; 1+ε второй член застревает на (1+ε)·Â и оказывается меньше — min выбирает его, градиент по θ обнуляется. Клиппинг — «потолок жадности»: сколько бы эпох вы ни делали, токен не будет усилен дальше потолка.</p>
+<p><strong>Плохое действие (Â &lt; 0).</strong> Зеркально работает нижний край 1−ε: как только w упало ниже него, min фиксируется на значении (1−ε)·Â и градиент гаснет — «пол ползучего забвения». Подавлять и без того маловероятный токен дальше бессмысленно, ёмкость модели экономится. Отношение считается по токенам, а не по всему ответу: секвенсовое произведение отношений имело бы экспоненциальный разброс, и клиппинг над ним был бы либо вечно заклиппован, либо никогда.</p>
+<p>Важно, чего клиппинг <em>не</em> делает: он не ограничивает KL напрямую (секвенсовое расхождение может расти, даже когда каждый wₜ в норме), не гарантирует монотонность улучшения, а обнулённый градиент — не бесплатная страховка: при агрессивных настройках велика доля clip'нутых токенов, эффективный размер батча падает, и обучение незаметно замирает. Поэтому clip fraction держат на дашборде.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Интерактив: объектив L(w) при ε = 0,2</h2>
+<p>Вес важности w ∈ [0; 3], ε = 0,2 фиксирован. Переключайте знак преимущества Â и двигайте w ползунком. Пунктиры — две ветки объектива: <span style="color:#1ab3b0;font-weight:600">неклипнутая w·Â</span> и <span style="color:#e8a33d;font-weight:600">клипнутая clip(w)·Â</span>; жирная тёмная линия — фактический объектив min(...), именно по нему течёт градиент.</p>
+<p><strong>Что заметить:</strong> при Â = +2 и w = 1,5 объектив равен <strong>2,4</strong> — это потолок (1+ε)·Â, дальнейший рост w ничего не даёт. При Â = −1 и w = 0,5 объектив <strong>−0,8</strong>: min упирается в пол (1−ε)·Â, и градиент «забыть токен ещё сильнее» тоже исчезает.</p>
+
+<div class="controls" role="group" aria-label="Знак преимущества">
+<button type="button" id="btnPos" aria-pressed="true">Â = +2 (токен лучше среднего)</button>
+<button type="button" id="btnNeg" aria-pressed="false">Â = −1 (токен хуже среднего)</button>
+</div>
+
+<svg class="chart" id="chart" viewBox="0 0 660 360" role="img" aria-label="График объектива PPO по весу w">
+  <line x1="60" y1="320" x2="640" y2="320" stroke="#dcd7cc" stroke-width="1.5"/>
+  <line x1="60" y1="20" x2="60" y2="320" stroke="#dcd7cc" stroke-width="1.5"/>
+  <line id="b1" x1="214.7" y1="20" x2="214.7" y2="320" stroke="#dcd7cc" stroke-width="1" stroke-dasharray="4 4"/>
+  <line id="b2" x1="292" y1="20" x2="292" y2="320" stroke="#dcd7cc" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="214.7" y="336" font-size="12" fill="#6b7280" text-anchor="middle">0,8</text>
+  <text x="292" y="336" font-size="12" fill="#6b7280" text-anchor="middle">1,2</text>
+  <text x="60" y="336" font-size="12" fill="#6b7280" text-anchor="middle">0</text>
+  <text x="446.7" y="336" font-size="12" fill="#6b7280" text-anchor="middle">2</text>
+  <text x="640" y="336" font-size="12" fill="#6b7280" text-anchor="middle">3</text>
+  <text x="350" y="352" font-size="12" fill="#6b7280" text-anchor="middle">w = π_θ / π_old</text>
+  <g id="yticks">
+    <text x="52" y="324" font-size="12" fill="#6b7280" text-anchor="end">0</text>
+    <text x="52" y="224" font-size="12" fill="#6b7280" text-anchor="end">2</text>
+    <text x="52" y="124" font-size="12" fill="#6b7280" text-anchor="end">4</text>
+    <text x="52" y="24" font-size="12" fill="#6b7280" text-anchor="end">6</text>
+  </g>
+  <polyline id="pUnc" points="60,320 640,20" fill="none" stroke="#1ab3b0" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polyline id="pClip" points="60,240 214.7,240 292,200 640,200" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polyline id="pObj" points="60,320 292,200 640,200" fill="none" stroke="#16213e" stroke-width="4"/>
+  <line id="curLine" x1="350" y1="20" x2="350" y2="320" stroke="#16213e" stroke-width="1" opacity="0.35"/>
+  <circle id="cpMark" cx="350" cy="200" r="6" fill="#16213e"/>
+  <circle id="curDot" cx="350" cy="200" r="7" fill="none" stroke="#16213e" stroke-width="2.5"/>
+  <text id="cpLabel" x="300" y="180" font-size="13" fill="#16213e" font-weight="bold">w=1,5 → obj=2,4 (клиппинг)</text>
+</svg>
+<div class="legend">
+<span><span class="swatch" style="border-color:#1ab3b0"></span>неклипнутая ветка w·Â</span>
+<span><span class="swatch" style="border-color:#e8a33d"></span>клипнутая ветка clip(w)·Â</span>
+<span><span class="swatch" style="border-color:#16213e"></span>объектив min(...)</span>
+</div>
+
+<div class="fieldlabel"><label for="wsl">Текущий вес w</label><output id="wOut" for="wsl">1,5</output></div>
+<input type="range" id="wsl" min="0" max="3" step="0,05" value="1,5" aria-label="Вес важности w от 0 до 3">
+
+<div class="readout">
+<div class="ro"><b id="rUnc">3,0</b><span>w·Â (неклипнутая)</span></div>
+<div class="ro"><b id="rClip">2,4</b><span>clip(w)·Â (клипнутая)</span></div>
+<div class="ro obj"><b id="rObj">2,4</b><span>объектив min(...)</span></div>
+<div class="ro"><b id="rGrad">нет</b><span>градиент по θ</span></div>
+</div>
+<p class="note">Без JavaScript показана статичная сцена контрольной точки: Â = +2, w = 1,5, объектив 2,4. Кнопки знака и ползунок работают со скриптом; переключение знака — обычные кнопки, доступны с клавиатуры.</p>
+
+<div class="takeaway"><strong>Вывод.</strong> min всегда оставляет наихудшую (консервативную) из двух веток: объектив пессимистичнее искренности отношения. Пока w внутри [1−ε, 1+ε], обновление идёт полным ходом; вышел за край — градиент обнулён, и лишние эпохи на старом батче уже не могут «докрутить» политику.</div>
+</div>
+
+<h2>Сколько эпох можно делать на одном батче</h2>
+<p>Практический вопрос «сколько эпох оптимизации на rollout-батче» — это вопрос о том, как далеко π_θ успела уйти от π_old. Одна эпоха — чисто on-policy; две-четыре с клиппингом — умеренно off-policy, оправданная ценой генерация; десятки эпох — статистика уже не переносится, обучение деградирует. На дашборде следите за clip fraction и KL: первый говорит, какая доля токенов уже «заморожена», второй — куда ушла политика целиком.</p>
+
+<div class="card">
+<h2 style="margin-top:0">Мини-самопроверка</h2>
+<p>В прогоне PPO метрика clip fraction за три эпохи на батче выросла с 5% до 60%, а средняя награда почти остановилась. Коллега предлагает поднять learning rate, «раз обучение встало». Что происходит на самом деле и что логичнее сделать?</p>
+<details class="answer">
+<summary>Показать ответ</summary>
+<div class="answer-body">
+<p>Рост доли заклиппованных токенов означает, что большинство слагаемых объектива уже стоят на плато — их градиент по θ равен нулю, и эффективный размер батча резко упал: обучение «замерло» не из-за малого шага, а из-за отсутствия сигнала. Увеличение learning rate лишь быстрее разгонит w за края [1−ε, 1+ε] и увеличит долю замороженных токенов. Логичнее уменьшить число эпох на батче (или размер шага), чтобы π_θ оставалась в переносимой окрестности π_old, и сгенерировать свежий rollout.</p>
+</div>
+</details>
+</div>
+
+<h2>Разбор формул</h2>
+<p>Справочник по формулам этой страницы: формула, символы, смысл, границы применимости, типовые ошибки и (где есть) верифицированный числовой пример.</p>
+
+<details class="fblock">
+<summary><b>Градиент политики через преимущество</b> — одна формула, на которой стоит весь PPO</summary>
+<div class="fb">
+<pre>∇_θ J = 𝔼[ Σₜ ∇_θ log π_θ(aₜ | sₜ) · A(sₜ, aₜ) ]</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>∇_θ J</code> — градиент целевой функции политики</li>
+<li><code>𝔼[·]</code> — ожидание по траекториям из текущей политики (индекс опущен, как в лекции)</li>
+<li><code>Σₜ</code> — сумма по токенам ответа</li>
+<li><code>∇_θ log π_θ(aₜ | sₜ)</code> — направление чувствительности параметров к токену aₜ в префиксе sₜ</li>
+<li><code>A(sₜ, aₜ)</code> — преимущество действия: на сколько токен лучше среднего продолжения из этого состояния; скаляр любого знака</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>после вычитания оптимального по дисперсии baseline градиент записывается через функцию преимущества — «естественную валюту кредитования токенов»: каждый токен усиливается или подавляется пропорционально тому, насколько он улучшил ожидаемый исход относительно типичного поведения политики в этом месте.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>формально — применение трюка к R(τ) − b(τ) с b, собранным из V; практически — подставить вместо R(τ) в REINFORCE оценку Âₜ, посчитанную по данным (MC, TD или GAE). Все алгоритмы курса — эта одна формула с разными оценщиками A.</p>
+<div class="fb-h">Границы применимости</div>
+<p>точна при истинном A; на практике A заменяется оценкой со своим компромиссом смещение/дисперсия (GAE) и, в off-policy режимах, требует importance-поправок (см. следующий блок).</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) подставлять в A величину, зависящую от θ, без понимания, что она трактуется как константа (stop-gradient) — это осознанное приближение, а не тождество; (2) путать A(s,a) с наградой rₜ: rₜ почти всегда ноль, а A — про будущее.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Importance sampling (взвешивание важности)</b> — честная переоценка старой выборки для новой политики</summary>
+<div class="fb">
+<pre>𝔼_{a ∼ π_θ_old}[ (π_θ(a|s) / π_θ_old(a|s)) · f(a) ] = 𝔼_{a ∼ π_θ}[ f(a) ]
+w(θ) = π_θ / π_θ_old</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>π_θ</code> — новая (обновляемая) политика</li>
+<li><code>π_θ_old</code> — старая политика, которой реально сгенерирована выборка</li>
+<li><code>a</code> — действие (или токен; для секвенсовой версии — весь ответ)</li>
+<li><code>s</code> — состояние (префикс)</li>
+<li><code>f(a)</code> — любая функция действия, матожидание которой от новой политики хотим оценить</li>
+<li><code>π_θ(a|s) / π_θ_old(a|s)</code> — отношение вероятностей, «unbiased-корректор» w(θ)</li>
+<li><code>w(θ)</code> — importance-вес; положителен, равен 1 при совпадении политик, &gt; 1 для полюбившихся новому π действий</li>
+<li><code>𝔼_{a ∼ π_θ_old}[·]</code>, <code>𝔼_{a ∼ π_θ}[·]</code> — ожидания по старой (фактической) и новой (целевой) политикам</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>генерация ответов LLM — дорогая часть пайплайна, и обновлять веса один раз на сгенерированный батч расточительно; importance sampling позволяет честно оптимизировать новую политику на данных старой. Но дисперсия весов взрывается, стоит политикам разойтись: на длинной последовательности произведение токеновых отношений имеет экспоненциальный разброс — отсюда идея доверительной области: обновляться далеко от старой политики нельзя, статистика перестаёт переноситься.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>практическая шкала: одна эпоха оптимизации на rollout-батче — чисто on-policy; две-четыре с клиппингом или KL-контролем — умеренно off-policy, оправданная ценой генерации; десятки эпох — статистика уже не переносится, обучение деградирует или расходится. В асинхронных инфраструктурах importance sampling становится обязательным, а не опциональным.</p>
+<div class="fb-h">Границы применимости</div>
+<p>тождество требует π_θ_old(a|s) &gt; 0 всюду, где π_θ(a|s) &gt; 0; полезно только при близости политик — иначе дисперсия весов убивает оценку. TRPO формализует это ограничением на средний KL и решает через естественный градиент, но дорого (вторые производные, сопряжённые градиенты) — для стека четырёх больших LLM неприемлемо.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) делать десятки эпох на одном батче «ради экономии генерации»; (2) применять тождество к весам, которые сами зависят от θ; (3) перемножать отношения по всем токенам длинного ответа и удивляться экспоненциальному разбросу (почему PPO клиппует по токенам — следующий блок).</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Клипнутая суррогатная цель PPO</b> — минимум двух веток и обнулённый градиент за краями коридора</summary>
+<div class="fb">
+<pre>L^CLIP(θ) = 𝔼ₜ [ min( wₜ(θ) · Âₜ ,  clip(wₜ(θ), 1−ε, 1+ε) · Âₜ ) ]
+wₜ(θ) = π_θ(aₜ | sₜ) / π_θ_old(aₜ | sₜ)</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>L^CLIP(θ)</code> — суррогатная цель PPO на токен, скаляр (максимизируется)</li>
+<li><code>𝔼ₜ[·]</code> — среднее по токенам ответов в батче</li>
+<li><code>min(·,·)</code> — минимум из двух ветвей: берёт наихудший (консервативный) вариант, цель всегда пессимистичнее искренности отношения</li>
+<li><code>wₜ(θ)</code> — отношение вероятностей токена aₜ в состоянии sₜ новой и старой политик; = 1 при θ = θ_old</li>
+<li><code>π_θ(aₜ|sₜ)</code>, <code>π_θ_old(aₜ|sₜ)</code> — вероятности токена у новой и старой (генерировавшей) политик</li>
+<li><code>Âₜ</code> — оценка преимущества токена (обычно GAE); знак определяет ветку логики</li>
+<li><code>clip(w, 1−ε, 1+ε)</code> — ограничение значения w отрезками снизу 1−ε и сверху 1+ε</li>
+<li><code>ε</code> — ширина доверительного коридора для отношения; типичное значение ε = 0,2</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>если Âₜ &gt; 0, первое слагаемое растёт с wₜ, но после пересечения wₜ &gt; 1+ε расти перестаёт — дальнейшее усиление токена невозможно, градиент обнуляется («потолок жадности»). Если Âₜ &lt; 0, клиппинг защищает нижний край 1−ε: как только wₜ упало ниже 1−ε, градиент гаснет и политика перестаёт «дожимать» уже достаточно подавленный токен («пол ползучего забвения») — осознанная экономия ёмкости модели. Отношение считается по токенам, а не по ответу: токеновое отношение — локальная поправка с ограниченной дисперсией, секвенсовое имело бы экспоненциальный разброс.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>Âₜ &gt; 0: цель = wₜÂₜ пока wₜ ≤ 1+ε, дальше константа (1+ε)Âₜ. Âₜ &lt; 0: min выбирает меньшее из wₜÂₜ и (1−ε)Âₜ — усиление подавления после края тоже обнуляется. Контрольный вопрос из лекции: при wₜ = 1,5, ε = 0,2 и Âₜ &gt; 0 градиент по wₜ равен нулю (ветка клипа), при Âₜ &lt; 0 — работает первая ветка (подавление разрешено).</p>
+<div class="fb-h">Границы применимости</div>
+<p>клиппинг НЕ ограничивает KL между старой и новой политикой напрямую: ограничение наложено на токен-отношения, а секвенсовое расхождение (произведение отношений по всем токенам) может остаться большим даже когда каждый wₜ в норме — этот зазор породил секвенсовые варианты (GSPO, раздел 4). Гарантии монотонности улучшения, как у TRPO, нет — надёжность эмпирическая плюс внешний контроль (мониторинг KL, ограничение эпох, ранняя остановка). Обнулённый градиент не бесплатен: при агрессивных настройках значительная доля токенов заклиппована, эффективный размер батча падает — долю clip'нутых токенов (clip fraction) держат на дашборде.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) думать, что clip ограничивает KL или длину ответа; (2) применять min «наоборот» (max давал бы анти-консервативную цель, поощряющую уход); (3) считать wₜ по всему ответу одним отношением; (4) не смотреть clip fraction и принимать замирание обучения за «сходимость».</p>
+<div class="fb-h">Числовой пример</div>
+<p>верифицированный (журнал R1-02): подтверждённые значения: w = 1,5 → значение цели 2,4 (срабатывает клиппинг, работает ветка clip с верхней границей 1+ε = 1,2); w = 0,5, Â = −1 → значение цели −0,8 (min выбирает заклиппованную нижнюю ветку: clip(0,5; 0,8; 1,2)·(−1) = −0,8 &lt; 0,5·(−1) = −0,5). Второй метод сверки — прямой min/clip. Статус: OK.</p>
+</div>
+</details>
+
+<details class="fblock">
+<summary><b>Полный лосс PPO для RLHF-пост-тренинга</b> — суррогат + критик + энтропия</summary>
+<div class="fb">
+<pre>L^PPO = 𝔼ₜ [ L^CLIPₜ − c_V · ( V_φ(sₜ) − Ĝₜ )² + c_S · S[π_θ](sₜ) ]</pre>
+<div class="fb-h">Символы</div>
+<ul>
+<li><code>L^PPO</code> — полный лосс (максимизируется), скаляр</li>
+<li><code>𝔼ₜ[·]</code> — среднее по всем токенам ответов в батче</li>
+<li><code>L^CLIPₜ</code> — клипнутая суррогатная цель на токен t</li>
+<li><code>c_V</code> — вес потери критика; типовое значение c_V ≈ 0,5 (из оригинальной статьи)</li>
+<li><code>V_φ(sₜ)</code> — предсказание ценности состояния sₜ критиком с параметрами φ</li>
+<li><code>φ</code> — параметры value-головы критика (копии политики с регрессионной головой)</li>
+<li><code>Ĝₜ</code> — целевой возврат для шага t: MC-возврат или возврат, скользящий по GAE</li>
+<li><code>( V_φ(sₜ) − Ĝₜ )²</code> — квадратичная (MSE) потеря критика</li>
+<li><code>c_S</code> — вес бонуса энтропии; типовое значение c_S ≈ 0,01</li>
+<li><code>S[π_θ](sₜ)</code> — энтропия распределения политики в состоянии sₜ: −Σ_a π log π по действиям; поощряет разнообразие</li>
+</ul>
+<div class="fb-h">Смысл</div>
+<p>сумма трёх членов: улучшаем политику консервативно (клипнутый суррогат), учим критик предсказывать возврат (MSE) и платим бонус за энтропию, противодействуя преждевременному схлопыванию в детерминированный режим. Инженерные нюансы: предсказания ценности тоже клиппуют относительно старой копии критика (иначе одно плохое обновление искажает advantage на всём следующем батче и цикл самораскручивается); критик часто инициализируют весами SFT-модели — языковые признаки уже выучены, остаётся отрастить регрессионную голову.</p>
+<div class="fb-h">Как читать / вывод</div>
+<p>каждый механизм стабилизации политики имеет симметричный механизм стабилизации критика; забывать про второй при наличии первого — типовой источник «странных» прогонов. Цена конструкции — четыре модели одновременно (политика, критик, reward-модель, reference-модель) и чувствительность к качеству критика.</p>
+<div class="fb-h">Границы применимости</div>
+<p>полная форма нужна в PPO-RLHF; в бандитных/групповых методах (раздел 4) член с критиком исчезает вовсе. Значения c_V ≈ 0,5, c_S ≈ 0,01 — типовые, но не обязательные.</p>
+<div class="fb-h">Типовые ошибки</div>
+<p>(1) перепутать знак MSE-члена (он вычитается из максимизируемого лосса, т.е. минимизируется); (2) забыть клиппинг value-предсказаний; (3) задрать c_S и получить раздутую энтропию/мусорные траектории, или обнулить и получить преждевременную детерминацию.</p>
+</div>
+</details>
+
+<footer>Учебная страница курса «Обучение с подкреплением для LLM», раздел 1. Контрольные числа виджета верифицированы двойным расчётом (журнал верификации, R1-02).</footer>
+</main>
+<script>
+(function(){
+  var EPS = 0.2;
+  var A = 2, w = 1.5;
+  var X0 = 60, X1 = 640, Y0 = 20, Y1 = 320;
+  function clampW(v){ return Math.min(Math.max(v, 1 - EPS), 1 + EPS); }
+  function objVal(wv, av){ return Math.min(wv * av, clampW(wv) * av); }
+  function fmt(x){
+    var s = (Math.round(x * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '-0') { s = '0'; }
+    return s.replace('.', ',');
+  }
+  function xPix(wv){ return X0 + (wv / 3) * (X1 - X0); }
+  var yMin, yMax;
+  function yPix(v){ return Y1 - ((v - yMin) / (yMax - yMin)) * (Y1 - Y0); }
+  var svg = document.getElementById('chart');
+  var pUnc = document.getElementById('pUnc'), pClip = document.getElementById('pClip'), pObj = document.getElementById('pObj');
+  var curLine = document.getElementById('curLine'), curDot = document.getElementById('curDot');
+  var cpMark = document.getElementById('cpMark'), cpLabel = document.getElementById('cpLabel');
+  var yticks = document.getElementById('yticks');
+  var wsl = document.getElementById('wsl'), wOut = document.getElementById('wOut');
+  var rUnc = document.getElementById('rUnc'), rClip = document.getElementById('rClip'), rObj = document.getElementById('rObj'), rGrad = document.getElementById('rGrad');
+  var btnPos = document.getElementById('btnPos'), btnNeg = document.getElementById('btnNeg');
+  function pts(fn){
+    var out = [];
+    for (var i = 0; i <= 60; i++){
+      var wv = i * 0.05;
+      out.push(xPix(wv).toFixed(1) + ',' + yPix(fn(wv)).toFixed(1));
+    }
+    return out.join(' ');
+  }
+  function setText(id, txt){ var el = document.getElementById(id); if (el) el.textContent = txt; }
+  function render(){
+    yMin = (A > 0) ? 0 : -3; yMax = (A > 0) ? 6 : 0;
+    pUnc.setAttribute('points', pts(function(wv){ return wv * A; }));
+    pClip.setAttribute('points', pts(function(wv){ return clampW(wv) * A; }));
+    pObj.setAttribute('points', pts(function(wv){ return objVal(wv, A); }));
+    // деления оси Y
+    var yt = '';
+    for (var v = yMin; v <= yMax; v += (A > 0 ? 2 : 1)){
+      yt += '<text x="52" y="' + (yPix(v) + 4).toFixed(1) + '" font-size="12" fill="#6b7280" text-anchor="end">' + String(v).replace('-', '−') + '</text>';
+    }
+    yticks.innerHTML = yt;
+    // контрольная точка текущей сцены
+    var cw = (A > 0) ? 1.5 : 0.5;
+    var cv = objVal(cw, A);
+    cpMark.setAttribute('cx', xPix(cw).toFixed(1)); cpMark.setAttribute('cy', yPix(cv).toFixed(1));
+    cpLabel.setAttribute('x', (xPix(cw) + 12).toFixed(1));
+    cpLabel.setAttribute('y', (A > 0 ? yPix(cv) - 14 : yPix(cv) + 24).toFixed(1));
+    cpLabel.textContent = 'w=' + fmt(cw) + ' → obj=' + fmt(cv) + (A > 0 ? ' (клиппинг)' : ' (пол 1−ε)');
+    // курсор
+    var ov = objVal(w, A);
+    curLine.setAttribute('x1', xPix(w).toFixed(1)); curLine.setAttribute('x2', xPix(w).toFixed(1));
+    curDot.setAttribute('cx', xPix(w).toFixed(1)); curDot.setAttribute('cy', yPix(ov).toFixed(1));
+    // показания
+    wOut.textContent = fmt(w);
+    rUnc.textContent = fmt(w * A);
+    rClip.textContent = fmt(clampW(w) * A);
+    rObj.textContent = fmt(ov);
+    var clipped = Math.abs(clampW(w) - w) > 1e-9;
+    var objOnClip = Math.abs(ov - clampW(w) * A) < 1e-9 && clipped;
+    rGrad.textContent = objOnClip ? 'нет' : 'есть';
+  }
+  wsl.addEventListener('input', function(){ w = parseFloat(String(wsl.value).replace(',', '.')); render(); });
+  function setMode(a){
+    A = a;
+    btnPos.setAttribute('aria-pressed', a > 0 ? 'true' : 'false');
+    btnNeg.setAttribute('aria-pressed', a < 0 ? 'true' : 'false');
+    wsl.value = (a > 0) ? '1,5' : '0,5';
+    w = (a > 0) ? 1.5 : 0.5;
+    render();
+  }
+  btnPos.addEventListener('click', function(){ setMode(2); });
+  btnNeg.addEventListener('click', function(){ setMode(-1); });
+  render();
+})();
+</script>
+</body>
+</html>
