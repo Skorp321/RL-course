@@ -9,8 +9,8 @@ opt = torch.optim.SGD([z], lr=.4)
 for step in range(40):
     dist = torch.distributions.Bernoulli(logits=z)
     a = dist.sample((64,))  # 64 независимых ответа
-    advantage = a - dist.probs.detach()
-    loss = -(dist.log_prob(a)*advantage).mean()
+    returns = a  # В одношаговой задаче возврат равен награде.
+    loss = -(dist.log_prob(a)*returns).mean()
     opt.zero_grad()
     loss.backward()
     opt.step()
