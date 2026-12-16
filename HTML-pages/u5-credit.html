@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Присвоение заслуг в multi-turn: чья была победа?</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px; line-height:1.55;
+}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(1.5rem,5.5vw,2.1rem);margin:0 0 10px}
+h2{font-size:clamp(1.15rem,4.5vw,1.45rem);margin:34px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:1.06rem;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:.92rem}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.good{color:var(--accent)} .rew{color:#b97c14}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.card table,.stepper table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
+/* stepper */
+.stepper{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px}
+.stepnav{gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+/* навигация имеет смысл только со скриптом */
+.js .stepnav{display:flex}
+.stepper:not(.js) .stepnav{display:none}
+button{
+  font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);padding:8px 14px;
+}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.step{border-top:1px dashed var(--line);padding-top:12px;margin-top:8px}
+/* без JavaScript показаны ВСЕ шаги; скрипт включает режим одного шага */
+.js .step:not(.visible){display:none}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#fff;background:var(--ink);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.metric{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.metric .k{display:block;font-size:.78rem;color:var(--muted)}
+.metric .v{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;margin:2px 0 8px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px}
+.bar.neg>i{left:auto;right:0;background:var(--reward)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.compare{grid-template-columns:1fr}}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.note{border-left:4px solid var(--reward);padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin:14px 0}
+/* секция «Разбор формул» */
+.fblock{margin:12px 0}
+.fblock summary b{color:var(--ink)}
+.fblock h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px}
+.fblock pre{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.92rem;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;overflow-x:auto;margin:6px 0 10px}
+.fblock ul{margin:4px 0 10px;padding-left:20px}
+.fblock li{margin:0 0 5px}
+.fblock .fex{border-left:4px solid var(--reward);background:var(--paper);border-radius:0 10px 10px 0;
+  padding:8px 12px;margin:10px 0 2px;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Присвоение заслуг в multi-turn: чья была победа?</h1>
+
+<!-- сигнатурный трек rollout: ходы агента ведут к терминальной награде -->
+<svg class="track" viewBox="0 0 420 60" role="img" aria-label="Трек эпизода: три хода агента приводят к терминальной награде">
+  <line x1="30" y1="30" x2="390" y2="30" stroke="#dcd7cc" stroke-width="3"/>
+  <circle cx="30" cy="30" r="11" fill="#1ab3b0"/>
+  <circle cx="150" cy="30" r="11" fill="#1ab3b0"/>
+  <circle cx="270" cy="30" r="11" fill="#1ab3b0"/>
+  <circle cx="390" cy="30" r="13" fill="#e8a33d"/>
+  <text x="30" y="55" text-anchor="middle" font-size="11" fill="#6b7280">ход 1</text>
+  <text x="150" y="55" text-anchor="middle" font-size="11" fill="#6b7280">ход 2</text>
+  <text x="270" y="55" text-anchor="middle" font-size="11" fill="#6b7280">ход 3</text>
+  <text x="390" y="55" text-anchor="middle" font-size="11" fill="#6b7280">награда</text>
+</svg>
+
+<p class="lead">Агент решил задачу за три хода и получил награду 1,00. Эпизод-уровневый advantage
+записывает эту заслугу всем ходам поровну. Но успех мог определить первый удачный вызов
+инструмента — или уточняющий вопрос на втором ходу. Разбираем на одном верифицированном
+эпизоде, как возврат с дисконтом распределяет кредит по ходам и зачем это нужно.</p>
+<h2>Почему «одна награда на эпизод» слепая</h2>
+<p>В trajectory-level подходе (прямое обобщение GRPO на агентный случай) вся траектория
+получает одну скалярную оценку, а advantage относительно базлайна группы приписывается
+каждому токену одинаково. Это просто и не требует пошаговой награды, но вклад ранних
+ходов размывается: если исход определился поисковым запросом на первом ходу из трёх,
+кредит об этом не знает. Хуже того, та же самая хорошая первая попытка в <em>неудачной</em>
+соседней траектории получает такое же отрицательное преимущество — ход наказан за событие,
+на которое он не влиял.</p>
+
+<h2>Механика: возврат капаёт назад</h2>
+<p>Turn-level кредит считает для каждого хода его собственный возврат
+<span class="num">G<sub>t</sub> = r<sub>t</sub> + γ·G<sub>t+1</sub></span>, γ = 0,9, — свёрнутую от конца
+эпизода награду, и сравнивает с базлайном хода: <span class="num">A<sub>t</sub> = G<sub>t</sub> − b<sub>t</sub></span>.
+Ранний ход получает терминальную награду, умноженную на степень дисконта, — то есть доля
+заслуги убывает с расстоянием до финала, но не исчезает. Ниже — разбор эпизода ST-5.01 из
+журнала верификации: там подтверждены возвраты <span class="num">G = (1,01; 0,90; 1,00)</span> и
+преимущества <span class="num">A = (+0,21; +0,40; +0,40)</span> при γ = 0,9 (двойной расчёт:
+прямая рекурсия и сумма дисконтированных наград). Мгновенные награды восстановлены обратной
+рекурсией <span class="num">r<sub>t</sub> = G<sub>t</sub> − γ·G<sub>t+1</sub></span>, базлайны — как
+<span class="num">b<sub>t</sub> = G<sub>t</sub> − A<sub>t</sub></span>; обе развёртки ниже дают ровно
+подтверждённые пары (G, A).</p>
+
+<div class="note"><strong>Темп задаёте вы.</strong> Листайте шаги кнопками — или просто читайте:
+без включённого JavaScript все четыре шага показаны на странице целиком.</div>
+
+<h2>Интерактив: пройдите эпизод по ходам</h2>
+<div class="stepper">
+  <div class="stepnav">
+    <button type="button" id="prev" class="primary">← Назад</button>
+    <button type="button" id="next" class="primary">Вперёд →</button>
+    <span class="dots" aria-hidden="true">
+      <span class="dot" data-d="0"></span><span class="dot" data-d="1"></span>
+      <span class="dot" data-d="2"></span><span class="dot" data-d="3"></span>
+    </span>
+  </div>
+
+  <section class="step visible" data-step="0" aria-label="Шаг 1 из 4: ход 1, вызов инструмента">
+    <span class="badge">Ход 1 · вызов инструмента</span>
+    <p>Агент первым же действием вызывает калькулятор по делу: запрос точный, ответ среды
+    полезный. Среда даёт слабый немедленный сигнал прогресса <span class="num rew">r₁ = 0,20</span>.
+    Сам по себе ход ничего не решает — задача ещё не решена.</p>
+    <div class="metrics">
+      <div class="metric"><span class="k">немедленная награда r₁</span><span class="v rew">0,20</span></div>
+      <div class="metric"><span class="k">возврат G₁ = r₁ + γ·G₂</span><span class="v good">1,01</span></div>
+      <div class="metric"><span class="k">базлайн b₁</span><span class="v">0,80</span></div>
+      <div class="metric"><span class="k">преимущество A₁</span><span class="v good">+0,21</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i style="width:21%"></i></div>
+    <p class="small muted">Заметьте разрыв: немедленный сигнал всего 0,20, а возврат — 1,01,
+    потому что от хода вниз по цепочке ведёт путь к успеху. Turn-level кредит видит это,
+    episode-level — нет: он увидит только финал.</p>
+  </section>
+
+  <section class="step" data-step="1" aria-label="Шаг 2 из 4: ход 2, уточнение у пользователя">
+    <span class="badge">Ход 2 · уточняющий вопрос</span>
+    <p>Условие задачи двусмысленно, и агент спрашивает пользователя вместо того, чтобы
+    гадать. Немедленной награды за это нет: <span class="num rew">r₂ = 0,00</span> — ни среда,
+    ни верификатор «за вежливость» не платят. Но без ответа пользователя финальный ответ был
+    бы взят из воздуха.</p>
+    <div class="metrics">
+      <div class="metric"><span class="k">немедленная награда r₂</span><span class="v rew">0,00</span></div>
+      <div class="metric"><span class="k">возврат G₂ = r₂ + γ·G₃</span><span class="v good">0,90</span></div>
+      <div class="metric"><span class="k">базлайн b₂</span><span class="v">0,50</span></div>
+      <div class="metric"><span class="k">преимущество A₂</span><span class="v good">+0,40</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i style="width:40%"></i></div>
+    <p class="small muted">Нулевая мгновенная награда, но полное преимущество +0,40: возврат
+    донёс до хода терминальные 1,00 с одним множителем γ = 0,9. Кредитингу всё равно, что
+    ход «не награждаем напрямую», — важно, что он оставил после себя.</p>
+  </section>
+
+  <section class="step" data-step="2" aria-label="Шаг 3 из 4: ход 3, финальное решение">
+    <span class="badge">Ход 3 · решение</span>
+    <p>Собрав данные инструмента и уточнение, агент выдаёт финальный ответ. Верификатор
+    подтверждает: терминальная награда <span class="num rew">r₃ = 1,00</span>.</p>
+    <div class="metrics">
+      <div class="metric"><span class="k">терминальная награда r₃</span><span class="v rew">1,00</span></div>
+      <div class="metric"><span class="k">возврат G₃</span><span class="v good">1,00</span></div>
+      <div class="metric"><span class="k">базлайн b₃</span><span class="v">0,60</span></div>
+      <div class="metric"><span class="k">преимущество A₃</span><span class="v good">+0,40</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i style="width:40%"></i></div>
+    <p class="small muted">Для последнего хода возврат совпадает с терминальной наградой —
+    дисконтировать некуда. Здесь пошаговый и эпизодный кредит впервые дают одно число.</p>
+  </section>
+
+  <section class="step" data-step="3" aria-label="Шаг 4 из 4: сравнение двух кредитингов">
+    <span class="badge">Итог · два взгляда на один эпизод</span>
+    <p>Эпизод-уровневый кредит говорит: траектория получила 1,00 против группового базлайна
+    0,60, значит <span class="num">A<sub>ep</sub> = +0,40 — всем ходам сразу</span>.
+    Turn-level кредит различает вклады:</p>
+    <table>
+      <thead><tr><th>ход</th><th>эпизод-кредит</th><th>turn-кредит A<sub>t</sub></th></tr></thead>
+      <tbody>
+        <tr><td>1 · инструмент</td><td>+0,40</td><td class="num good">+0,21</td></tr>
+        <tr><td>2 · уточнение</td><td>+0,40</td><td class="num good">+0,40</td></tr>
+        <tr><td>3 · решение</td><td>+0,40</td><td class="num good">+0,40</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted" style="margin-top:10px">На успешном эпизоде разница выглядит
+    косметической. Решающее — на неудачных соседях: там возвраты распадаются по-разному
+    (ход, после которого эпизод сломался, теряет меньше, чем сам сломанный финал), и градиент
+    перестаёт сыпаться одинаковым минусом на все действия подряд. Плюс мониторинг: дисперсия
+    награды внутри группы — обязательный дашборд (режим Echo Trap, когда она схлопывается,
+    лечится фильтрацией траекторий).</p>
+  </section>
+</div>
+
+<h2>Что заметить</h2>
+<ul>
+  <li><strong>Терминальная награда достаётся ранним ходам через возврат</strong>: G₁ = 1,01
+      больше, чем r₁ = 0,20, — заслуга финала просочилась назад, потеряв по пути 10 % на каждом
+      шаге дисконта.</li>
+  <li><strong>Ход с нулевой мгновенной наградой может иметь полное преимущество</strong>
+      (ход 2: r₂ = 0,00, A₂ = +0,40). Обучение «за промежуточные плюсики» такие ходы проглядело бы.</li>
+  <li><strong>Turn-level кредитинг чинит не «мало наград», а форму кредита</strong>: вместо
+      одного числа на эпизод каждый ход получает свою меру вклада — и в неудачных траекториях
+      перестаёт наказывать ни в чём не повинные ранние действия.</li>
+  <li><strong>Практическое правило из лекции</strong>: начинайте с trajectory-level GRPO плюс
+      маскирование токенов окружения; переходите к turn-level кредиту, когда горизонт длинный,
+      а данные показывают, что успех определяют ранние ходы, — и закладывайте бюджет на
+      оценщик хода.</li>
+</ul>
+
+<h2>Мини-самопроверка</h2>
+<details>
+  <summary>Вопрос: другой агент на ходе 2 не стал уточнять, а угадал трактовку — и тоже
+  получил 1,00. Что можно сказать о его A₂ заранее, зная только терминальную награду?</summary>
+  <p>Ничего надёжного — и это ровно проблема episode-level кредитинга. Финал 1,00 даст ему
+  такой же возврат и (при том базлайне) такое же преимущество, как агенту с уточнением, хотя
+  угадывание — плохая стратегия с высокой дисперсией: в соседних прогонах тот же ход уводит
+  эпизод в провал, и тогда тот же самый «угадывательный» ход соберёт крупный минус.
+  Средний по прогонам advantage его понизит, но для этого нужны повторные выборки на ход,
+  то есть либо группа траекторий с общего промпта, либо критик состояния — и то и другое
+  дороже episode-level схемы. В нашем эпизоде различимость появляется именно потому, что
+  A считается по возврату с дисконтом относительно базлайна хода, а не по одному финалу.</p>
+</details>
+
+<h2>Разбор формул</h2>
+<p class="small muted">Формулы раздела 5 в развёрнутом виде: обозначения, смысл, как читать
+формулу слева направо, где она перестаёт работать и где её чаще всего применяют неправильно.
+Числовые примеры верифицированы двойным расчётом (журнал ST-5.01).</p>
+
+<details class="fblock">
+<summary><b>Мульти-тёрн возврат с дисконтом</b> — базовый объект пошагового кредита</summary>
+<pre>G_t = Σ_{k≥0} γ^k · r_{t+k} ,   t = 1, …, T</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>G_t</b> — дисконтированный возврат от хода t; безразмерная, в единицах награды (обычно [0; 1] при нормированной награде)</li>
+<li><b>t</b> — индекс хода агента (не токена!), целое, 1…T; <b>T</b> — горизонт эпизода в ходах (в агентном RL — 100+ ходов и 100K–1M токенов)</li>
+<li><b>k</b> — счётчик шагов вперёд от хода t, целое, 0…T−t</li>
+<li><b>γ</b> — коэффициент дисконта, вещественный, обычно 0 &lt; γ ≤ 1 (γ = 1 — возврат без дисконта, простая сумма наград)</li>
+<li><b>r_{t+k}</b> — скалярная награда на ходе t+k; в multi-turn настройке терминальная награда ненулевая, промежуточные могут быть нулями</li>
+</ul>
+<h4>Смысл</h4>
+<p>Возврат G_t суммирует будущие награды, видимые из хода t, с экспоненциальным затуханием
+вклада дальних наград. При терминальной награде и γ &lt; 1 ранние ходы получают меньший
+возврат, чем поздние, — дисконт кодирует «ценность хода убывает с удалённостью от успеха».
+Это базовый объект, из которого затем строится преимущество хода. В отличие от
+trajectory-level схемы, где весь эпизод получает одну оценку, здесь у каждого хода своё число.</p>
+<h4>Как читать</h4>
+<p>Идти справа налево от терминального хода: G_T = r_T; затем рекурсия
+G_t = r_t + γ·G_{t+1}; эквивалентно прямой свёртке Σ γ^k·r_{t+k}. Журнал верификации
+подтвердил именно равенство двух методов — рекурсии и суммы дисконтированных наград.</p>
+<h4>Границы применимости</h4>
+<p>Требует корректно размеченных границ ходов и наград; при γ = 1 и длинном горизонте вклад
+ранних ходов не отличается от поздних, и различие ходов исчезает; при недетерминированной
+среде одинаковые ходы дают разные возвраты — нужна усреднённая оценка (критик или группа).</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>считать дисконт по токенам вместо ходов (тогда γ^k с k до десятков тысяч обнуляет всё);</li>
+<li>ставить награду на токен наблюдения среды вместо действия;</li>
+<li>забывать, что при γ = 1 возврат перестаёт различать ходы по позиции.</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.01, верифицирован двумя методами — свёрткой и
+суммой дисконтированных наград): G = (1,01; 0,90; 1,00). Статус в журнале — OK, метка
+[NEEDS_VERIFICATION] снята.</div>
+</details>
+
+<details class="fblock">
+<summary><b>Преимущество по ходам (turn-level advantage)</b> — множитель при градиенте хода</summary>
+<pre>Â_t = G_t − B_t</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>Â_t</b> — преимущество хода t; безразмерная величина в единицах награды, знак важен: Â_t &gt; 0 усиливает ход, Â_t &lt; 0 подавляет</li>
+<li><b>G_t</b> — дисконтированный возврат хода t (см. предыдущий блок)</li>
+<li><b>B_t</b> — базлайн (ожидаемый возврат) для состояния перед ходом t: значение критика V(s_t), средняя оценка модели-оценщика хода или среднее по группе траекторий</li>
+</ul>
+<h4>Смысл</h4>
+<p>Преимущество показывает, насколько ход оказался лучше того, что «в среднем ожидается» в
+этой ситуации, — абсолютный возврат сам по себе не говорит, хорош ход или просто задача
+лёгкая. Именно Â_t подставляется множителем к градиенту лог-вероятности хода в лоссе
+политики. В trajectory-level варианте одно и то же число получает каждый ход; turn-level
+вариант даёт каждому ходу своё. Базлайн не смещает оценку градиента (его математическое
+ожидание по действию зануляется), но снижает дисперсию.</p>
+<h4>Как читать</h4>
+<p>Посчитать G_t по свёртке → оценить B_t (критик / группа / оценщик) → вычесть. Порядок
+применения в лоссе: Â_t умножает сумму лог-вероятностей токенов только этого хода.</p>
+<h4>Границы применимости</h4>
+<p>Плохой базлайн (смещённый оценщик хода) портит знак преимущества — платой за turn-level
+кредит становится оценщик; при малой группе траекторий B_t шумный; в bandit-постановке без
+перехода между ходами различие ходов теряет смысл.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>вычитать среднее по всем ходам всех эпизодов вместо базлайна «для данного состояния»;</li>
+<li>использовать одно Â для всех токенов длинного multi-turn эпизода и называть это turn-level;</li>
+<li>путать Â_t (ход) и Â_i (вся траектория).</li>
+</ul>
+<div class="fex"><b>Числовой пример</b> (ST-5.01): A = (0,21; 0,40; 0,40) при G = (1,01; 0,90; 1,00);
+журнал верифицировал через «сумма дисконтированных наград», статус OK. Производная величина
+(не из журнала, простая арифметика B_t = G_t − Â_t): подразумеваемые базлайны
+B = (0,80; 0,50; 0,60).</div>
+</details>
+
+<details class="fblock">
+<summary><b>Траекторное (групповое) преимущество</b> — обобщение GRPO на агентный случай</summary>
+<pre>Â_i = (R_i − μ_G) / σ_G
+
+μ_G = (1/G) · Σ_{j=1..G} R_j
+σ_G = √( (1/G) · Σ_{j=1..G} (R_j − μ_G)² )</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>Â_i</b> — преимущество траектории i; безразмерная нормированная величина, типичный диапазон порядка ±3</li>
+<li><b>i</b> — номер траектории в группе, целое, 1…G; <b>R_i</b> — финальная (терминальная) награда траектории i, например exact-match 0/1 или F1</li>
+<li><b>G</b> — размер группы: число роллаутов, сгенерированных с одного промпта (в курсе G = 8 в примере 5.9); НЕ путать с возвратом G_t</li>
+<li><b>μ_G</b>, <b>σ_G</b> — среднее и СКО наград внутри группы; σ_G по конвенции курса с ddof = 0 (населенческое СКО, как в статье GRPO)</li>
+</ul>
+<h4>Смысл</h4>
+<p>Нормировка внутри группы превращает «удалась ли траектория вообще» в относительное
+суждение «лучше или хуже остальных ответов на тот же промпт», избавляя от нужды в отдельном
+критике. Одна пара (μ_G, σ_G) считается раз на группу и экономит память. В агентном случае
+это прямое обобщение GRPO: вся multi-turn траектория получает одно Â_i, которое затем
+разносится по токенам действий.</p>
+<h4>Как читать</h4>
+<p>Сгенерировать G ответов с общего промпта → взять финальные награды R_i → посчитать μ_G,
+σ_G → нормировать. Если все R_i равны, σ_G = 0 и преимущество не определено — градиент
+нулевой (ловушка проекта из 5.11).</p>
+<h4>Границы применимости</h4>
+<p>Осмысленно только при G ≥ 2 и ненулевом разбросе наград; при бинарной награде и лёгких /
+слишком трудных задачах группа вырождается (все 1 или все 0); нормировка по σ_G чувствительна
+к ddof-конвенции при малых G.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>нормировать по всей батч-выборке разных промптов вместо группы одного промпта;</li>
+<li>делить на σ_G = 0;</li>
+<li>молча смешивать G (размер группы) и G_t (возврат) в одной записи.</li>
+</ul>
+<div class="fex"><b>Числовой пример:</b> верифицированного примера раздела 5 нет (пример N4-01
+из журнала относится к разделу 4 и здесь не используется).</div>
+</details>
+
+<details class="fblock">
+<summary><b>Лог-вероятность траектории с маскированием токенов окружения</b> — условие корректности лосса</summary>
+<pre>log π_θ(τ) = Σ_{t ∈ T_act} log π_θ(y_t | s_&lt;t)
+
+∇_θ J(θ) = E_τ [ Σ_{t ∈ T_act} ∇_θ log π_θ(y_t | s_&lt;t) · Â_t ]</pre>
+<h4>Символы</h4>
+<ul>
+<li><b>π_θ</b> — политика (языковая модель) с параметрами θ; <b>θ</b> — вектор обучаемых параметров</li>
+<li><b>τ</b> — траектория эпизода: чередование действий модели и наблюдений среды</li>
+<li><b>y_t</b> — t-й токен; в сумму входят только токены, порождённые политикой (текст рассуждения, вызов инструмента, &lt;eos&gt; действия)</li>
+<li><b>s_&lt;t</b> — состояние: весь предшествующий контекст, включая наблюдения среды (выдачи поиска, результаты кода) — они входят как условие, но не в сумму</li>
+<li><b>T_act</b> — множество индексов токенов-действий; токены окружения (state/observation tokens) в него не входят — они замаскированы</li>
+<li><b>Â_t</b> — преимущество соответствующего хода/токена; <b>r_t</b> — скалярная награда, по правилу из обзора ставится на токене &lt;eos&gt; действия</li>
+</ul>
+<h4>Смысл</h4>
+<p>Наблюдения среды не порождались нашей политикой, поэтому градиент политики по их
+лог-вероятностям бессмыслен и вреден — правило из обзора буквально: «only action tokens
+contribute to the loss by masking out all state tokens». Формально: лог-вероятность
+траектории включает только токены действий, остальное — часть описания состояния.
+Возвращённый текст поиска остаётся в контексте как условие генерации, но исключается из
+целевой функции. Это обязательное условие корректности лосса, а не опциональная тонкость.</p>
+<h4>Как читать</h4>
+<p>Собрать токенизированную траекторию → построить бинарную маску m_t = 1, если токен
+порождён политикой, иначе 0 → лосс = Σ m_t·(...). На практике маска идёт вместе с примером
+из харнесса среды; ошибка маски видна по тому, что модель начинает «обучаться» повторять
+выдачи поисковика.</p>
+<h4>Границы применимости</h4>
+<p>Требуется точная разметка границ «действие/наблюдение» в токенах (проблематично, если
+харнесс склеивает куски без разделителей); для SFT-этапов правило иное — там размеченные
+ответы учатся целиком.</p>
+<h4>Типовые ошибки</h4>
+<ul>
+<li>забыть маску на многострочных выдачах ретривера;</li>
+<li>ставить награду на последний токен наблюдения вместо &lt;eos&gt; действия;</li>
+<li>обучать на лог-вероятностях тул-результатов «для контекста».</li>
+</ul>
+<div class="fex"><b>Числовой пример:</b> верифицированного примера нет.</div>
+</details>
+
+<p class="small muted" style="margin-top:26px">Страница курса «Обучение с подкреплением для LLM»,
+раздел 5.1. Числа G, A, b — из журнала верификации (ST-5.01, двойной расчёт: прямая рекурсия
+и сумма дисконтированных наград). γ = 0,9.</p>
+</main>
+
+<script>
+(function(){
+  var wrap=document.querySelector('.stepper');
+  wrap.classList.add('js');
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var dots=[].slice.call(document.querySelectorAll('.dot'));
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var cur=0;
+  function render(){
+    steps.forEach(function(s,i){ s.classList.toggle('visible', i===cur); });
+    dots.forEach(function(d,i){ d.classList.toggle('on', i===cur); });
+    prev.disabled = cur===0;
+    next.disabled = cur===steps.length-1;
+  }
+  prev.addEventListener('click',function(){ if(cur>0){cur--;render();} });
+  next.addEventListener('click',function(){ if(cur<steps.length-1){cur++;render();} });
+  document.addEventListener('keydown',function(e){
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render();}
+    if(e.key==='ArrowLeft'&&cur>0){cur--;render();}
+  });
+  render();
+})();
+</script>
+</body>
+</html>

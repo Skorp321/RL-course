@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лосс DPO: пара превращается в градиент — Раздел 3</title>
+<style>
+:root{--ink:#16213e;--paper:#f7f5f0;--accent:#1ab3b0;--reward:#e8a33d;--muted:#6b7280;--line:#dcd7cc}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.18;font-weight:400}
+h1{font-size:clamp(26px,6.4vw,34px);margin:0 0 4px}
+h2{font-size:clamp(20px,4.6vw,24px);margin:38px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:clamp(17px,4vw,19px);color:var(--ink);opacity:.92;margin:0 0 6px}
+.track{display:block;width:100%;max-width:340px;height:auto;margin:10px 0 22px}
+.card{background:#fffdf9;border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin:22px 0}
+.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,4.4vw,20px);
+  background:#f2efe8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 10px 10px 0;
+  overflow-x:auto;white-space:nowrap;margin:14px 0}
+.note{color:var(--muted);font-size:15px}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:12px}
+ol.steps b{font-family:Georgia,serif;font-weight:400}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+.widget{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:24px 0}
+.widget h3{margin:0 0 4px;font-family:Georgia,serif;font-weight:400;font-size:19px}
+.plot{display:block;width:100%;height:auto}
+.ax{font-family:system-ui,sans-serif;font-size:12px;fill:var(--muted)}
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+.ro{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f7f4ee}
+.ro span{display:block;font-size:13px;color:var(--muted)}
+.ro b{font-family:Georgia,serif;font-weight:400;font-size:22px}
+input[type=range]{width:100%;margin:6px 0 2px;accent-color:var(--accent);height:28px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.check{border:1px dashed var(--reward);background:#fdf7ec;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.takeaway{border-left:4px solid var(--reward);background:#fbf6ec;padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0}
+.takeaway p:last-child{margin-bottom:0}
+.selfcheck{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:30px 0 0}
+.selfcheck h2{margin:0 0 8px;font-size:19px}
+button{font:inherit;cursor:pointer;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--reward);outline-offset:2px;border-radius:6px}
+.answer-body{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+html.js .answer-body{display:none}
+html.js .open .answer-body{display:block}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){.ro b{font-size:19px}.card,.widget{padding:14px 12px}}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:12px 0;overflow:hidden}
+.fblock>summary{cursor:pointer;padding:12px 14px;font-size:16px;list-style:none}
+.fblock>summary::-webkit-details-marker{display:none}
+.fblock>summary::before{content:"\25B8 ";color:var(--accent)}
+.fblock[open]>summary::before{content:"\25BE "}
+.fblock>summary b{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+.fblock>summary:focus-visible{outline:3px solid var(--reward);outline-offset:-3px;border-radius:12px}
+.fbody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.fbody pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;
+background:#f2efe8;border-left:4px solid var(--accent);padding:10px 12px;border-radius:0 10px 10px 0;
+white-space:pre-wrap;overflow-x:auto;margin:12px 0}
+.fbody p{font-size:15px;margin:8px 0}
+.flab{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.fnum{background:#fdf7ec;border:1px dashed var(--reward);border-radius:10px;padding:8px 10px;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Лосс DPO: пара превращается в градиент</h1>
+<p class="lead">Весь RLHF-цикл — награда, сэмплирование, критик — сворачивается в одну сигмоиду от одного числа: маржи между неявными наградами двух ответов. Разберём, откуда оно берётся, и покрутим его руками.</p>
+
+<svg class="track" viewBox="0 0 340 40" role="img" aria-label="Трек rollout: пять шагов, активен третий">
+<line x1="18" y1="20" x2="322" y2="20" stroke="#dcd7cc" stroke-width="3"/>
+<circle cx="18" cy="20" r="7" fill="#f7f5f0" stroke="#6b7280" stroke-width="2"/>
+<circle cx="94" cy="20" r="7" fill="#f7f5f0" stroke="#6b7280" stroke-width="2"/>
+<circle cx="170" cy="20" r="9" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+<circle cx="246" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+<circle cx="322" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+</svg>
+
+<h2>Один скаляр вместо целого пайплайна</h2>
+<p>DPO (Rafailov et al., 2023) не обучает отдельную модель наград и ничего не сэмплирует. Он берёт пару ответов на один промпт — выбранный <i>y<sub>w</sub></i> и отвергнутый <i>y<sub>ℓ</sub></i> — и считает разность <b>неявных наград</b>:</p>
+<div class="formula">r&#770;<sub>θ</sub>(x,y) = β · log( π<sub>θ</sub>(y|x) / π<sub>ref</sub>(y|x) )</div>
+<p>Маржа пары — разность этих неявных наград, а лосс — обычный логистический потери классификатора:</p>
+<div class="formula">m = β·[ log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>w</sub>) − log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>ℓ</sub>) ]&nbsp;&nbsp;&nbsp;L = −log σ(m)</div>
+<p>Здесь <i>m</i> — единственное, что нужно понимать численно. Всё поведение метода — насыщение, исчезновение градиентов, «слишком уверенные» пары — читается из формы кривой −log σ(m).</p>
+
+<h2>Трассировка: четыре шага до лосса</h2>
+<div class="card">
+<ol class="steps">
+<li><b>Замкнутая форма.</b> KL-регуляризованную задачу RLHF можно решить аналитически: оптимальная политика — это референс, домноженный на экспоненту награды, с точностью до нормировки
+<div class="formula">π*(y|x) ∝ π<sub>ref</sub>(y|x) · exp( r(x,y) / β )</div></li>
+<li><b>Инверсия.</b> Логуарифмируем и выражаем награду через политики — получается «секретная RM»:
+<div class="formula">r(x,y) = β·log( π*(y|x) / π<sub>ref</sub>(y|x) ) + β·log Z(x)</div></li>
+<li><b>Подстановка в Bradley–Terry.</b> Модель предпочтений говорит p(y<sub>w</sub> ≻ y<sub>ℓ</sub>|x) = σ( r(x,y<sub>w</sub>) − r(x,y<sub>ℓ</sub>) ). Ставим туда пункт 2.</li>
+<li><b>Сокращение Z(x).</b> Нормировочная константа зависит только от промпта <i>x</i>, а оба ответа относятся к одному <i>x</i> — при вычитании β·log Z(x) исчезает. Вычислительно недоступная партитсионная функция выпадает из лосса, и остаётся ровно та маржа <i>m</i> из формулы выше.</li>
+</ol>
+<p class="note">Это и есть технический трюк всей репараметризации: ради него и затевался переход от награды к лог-отношению политик.</p>
+</div>
+
+<h2>Интерактив: покрутите маржу</h2>
+<p>Двигайте маржу <i>m</i> от −4 до +4 и смотрите, что происходит с лоссом и с весом градиента σ(−m) — именно этим весом пара входит в обновление параметров.</p>
+
+<div class="widget">
+<h3>L(m) = −log σ(m), m ∈ [−4; +4]</h3>
+<label for="m" class="note">Маржа пары m (единицы — натс, как и сам лосс)</label>
+<input type="range" id="m" min="-4" max="4" step="0.05" value="1.4" aria-describedby="out-m">
+<div class="scale"><span>−4</span><span>0</span><span>+4</span></div>
+
+<svg class="plot" viewBox="0 0 640 360" role="img" aria-labelledby="plotTitle plotDesc">
+<title id="plotTitle">Кривая лосса DPO</title>
+<desc id="plotDesc">Убывающая кривая лосса минус логарифм сигмоиды от маржи; отмечена контрольная точка m=1,4 со значением лосса примерно 0,2204.</desc>
+<!-- сетка -->
+<g stroke="#dcd7cc" stroke-width="1">
+<line x1="48" y1="320" x2="624" y2="320"/>
+<line x1="48" y1="247.8" x2="624" y2="247.8"/>
+<line x1="48" y1="175.6" x2="624" y2="175.6"/>
+<line x1="48" y1="103.4" x2="624" y2="103.4"/>
+<line x1="48" y1="31.2" x2="624" y2="31.2"/>
+<line x1="48" y1="16" x2="48" y2="320"/>
+</g>
+<g stroke="#dcd7cc" stroke-width="1" stroke-dasharray="3 4">
+<line x1="336" y1="16" x2="336" y2="320"/>
+<line x1="192" y1="16" x2="192" y2="320"/>
+<line x1="480" y1="16" x2="480" y2="320"/>
+</g>
+<!-- подписи осей -->
+<g class="ax">
+<text x="30" y="324">0</text><text x="22" y="252">1</text><text x="22" y="180">2</text>
+<text x="22" y="108">3</text><text x="22" y="36">4</text>
+<text x="42" y="340">−4</text><text x="186" y="340">−2</text><text x="330" y="340">0</text>
+<text x="474" y="340">2</text><text x="612" y="340">4</text>
+<text x="48" y="358">маржа m →</text>
+<text x="360" y="20">L = −log σ(m)</text>
+</g>
+<!-- кривая -->
+<path d="M48.0,29.2 L55.2,36.3 L62.4,43.4 L69.6,50.4 L76.8,57.5 L84.0,64.5 L91.2,71.5 L98.4,78.5 L105.6,85.5 L112.8,92.4 L120.0,99.3 L127.2,106.2 L134.4,113.1 L141.6,119.9 L148.8,126.6 L156.0,133.3 L163.2,140.0 L170.4,146.6 L177.6,153.2 L184.8,159.6 L192.0,166.1 L199.2,172.4 L206.4,178.6 L213.6,184.8 L220.8,190.9 L228.0,196.9 L235.2,202.7 L242.4,208.5 L249.6,214.1 L256.8,219.6 L264.0,224.9 L271.2,230.2 L278.4,235.2 L285.6,240.2 L292.8,244.9 L300.0,249.5 L307.2,253.9 L314.4,258.2 L321.6,262.2 L328.8,266.1 L336.0,269.8 L343.2,273.4 L350.4,276.7 L357.6,279.9 L364.8,282.9 L372.0,285.7 L379.2,288.3 L386.4,290.8 L393.6,293.1 L400.8,295.3 L408.0,297.3 L415.2,299.2 L422.4,300.9 L429.6,302.6 L436.8,304.0 L444.0,305.4 L451.2,306.7 L458.4,307.9 L465.6,308.9 L472.8,309.9 L480.0,310.8 L487.2,311.6 L494.4,312.4 L501.6,313.1 L508.8,313.7 L516.0,314.3 L523.2,314.8 L530.4,315.3 L537.6,315.7 L544.8,316.1 L552.0,316.5 L559.2,316.8 L566.4,317.1 L573.6,317.4 L580.8,317.6 L588.0,317.8 L595.2,318.0 L602.4,318.2 L609.6,318.4 L616.8,318.5 L624.0,318.7"
+ fill="none" stroke="#1ab3b0" stroke-width="3" stroke-linecap="round"/>
+<!-- точка -->
+<line id="gl" x1="436.8" y1="304" x2="436.8" y2="320" stroke="#e8a33d" stroke-width="2" stroke-dasharray="4 3"/>
+<circle id="dot" cx="436.8" cy="304" r="7" fill="#e8a33d" stroke="#16213e" stroke-width="2"/>
+<text id="plabel" class="ax" x="380" y="292" style="fill:#16213e">m = 1,4 → L ≈ 0,2204</text>
+</svg>
+
+<div class="readout" aria-live="polite">
+<div class="ro"><span>маржа m</span><b id="out-m">1,40</b></div>
+<div class="ro"><span>лосс L = −log σ(m)</span><b id="out-l">0,2204</b></div>
+<div class="ro"><span>вес градиента σ(−m)</span><b id="out-w">0,1978</b></div>
+</div>
+
+<div class="check"><b>Контрольная точка (журнал верификации S3-01):</b> при m = 1,4 лосс L ≈ 0,2204 — сверьте своё положение ползунка с этой меткой.</div>
+</div>
+
+<div class="takeaway">
+<p><b>Что заметить.</b> Кривая асимметрична. При m &lt; 0 (пара ранжирована неправильно) лосс растёт почти линейно и вес градиента σ(−m) близок к 1 — такие пары тянут модель сильно. При m ≫ 0 (пара уже ранжируется верно) лосс прижимается к нулю, а вес падает к 0: правильно ранжированные пары почти не дают сигнала. Точка m = 0 — максимум неопределённости: L = ln 2 ≈ 0,693, вес ровно 0,5.</p>
+<p><b>Вывод.</b> DPO — это не «обучение генерации», а классификация пар с весами ошибок. Отсюда вся практическая диагностика: если датасет почти детерминирован (пары «очевидно первый лучше»), модель будет бесконечно раздувать маржу, а β перестанет ограничивать KL — это диагноз, который позже лечится через IPO и целевые запасы вроде γ в SimPO.</p>
+</div>
+
+<h2>Что за этим стоит в обучении</h2>
+<p>Градиент лосса по θ пропорционален σ(r&#770;<sub>ℓ</sub> − r&#770;<sub>w</sub>) = σ(−m). Сильно перепутанные пары обновляют политику сильно: поднимают вероятность chosen и опускают rejected; верно ранжированные почти молчат. Практическое следствие, которое обязан мониторить инженер: при офлайн-DPO лог-правдоподобие <i>chosen тоже может падать</i> — маржа растёт лишь потому, что rejected падает быстрее (squeezing effect). Красивая кривая лосса сама по себе этого не выявляет: смотрите на абсолютное правдоподобие chosen.</p>
+
+<div class="selfcheck" id="sc">
+<h2>Мини-самопроверка</h2>
+<p>Пара имеет маржу m = 0. Чему равен лосс и почему именно в этом состоянии пара даёт самый «спорный» сигнал? И второй вопрос тем же текстом: почему нормировочная константа Z(x) не попала в итоговый лосс?</p>
+<button type="button" id="btn" aria-expanded="false" aria-controls="ans">Показать ответ</button>
+<div class="answer-body" id="ans">
+<p>L = −log σ(0) = ln 2 ≈ 0,693, а вес градиента σ(−0) = 0,5: модель не различает ответы, и лосс не может наказать её сильнее, чем «полным незнанием». Это максимальная неопределённость, а не максимальный градиент по модулю — экстремальные ошибки ранжирования (m ≪ 0) дают вес, близкий к 1.</p>
+<p>Z(x) сокращается, потому что зависит только от промпта, а оба ответа пары относятся к одному и тому же x: при вычитании наград β·log Z(x) уходит. Именно поэтому лосс выразим через одни лишь вероятности политик — без партитсионной функции, которую посчитать нельзя.</p>
+</div>
+</div>
+<h2>Разбор формул</h2>
+<p class="note">Подробные разборы формул этого узла: раскройте карточку — формула, обозначения, смысл, границы применимости, типовые ошибки и верифицированный числовой пример (там, где он есть).</p>
+<details class="fblock">
+<summary><b>Целевая функция KL-регулялизованного RLHF</b> — стартовая точка вывода всего семейства</summary>
+<div class="fbody">
+<pre>max_π  𝔼_{y∼π(·|x)}[ r(x,y) ] − β · D_KL[ π(·|x) ‖ π_ref(·|x) ]</pre>
+<p><span class="flab">Символы</span> <code>max_π</code> — максимизация по классу всех стохастических политик π(·|x), решение обозначается π*; <code>r(x,y)</code> — скалярная награда за пару (промпт, ответ), знак и масштаб не нормированы; <code>β &gt; 0</code> — коэффициент KL-регуляризации, безразмерный, на практике 10⁻³–10⁻¹ (стартовая точка DPO ≈ 0,1); <code>D_KL[π ‖ π_ref] ≥ 0</code> — дивергенция Кульбака–Лейблера в натах, равна нулю тогда и только тогда, когда π = π_ref почти наверное; <code>π_ref(y|x) &gt; 0</code> для всех рассматриваемых y (иначе KL бесконечен); <code>‖</code> — разделитель аргументов: первый — «приближение», второй — «эталон».</p>
+<p><span class="flab">Смысл</span> политика должна давать высокий средний выигрыш, но не уходить слишком далеко от референсной модели: штраф KL — единственный механизм, не дающий политике скатиться в вырожденный текст, эксплуатирующий несовершенства награды. β торгует полезность против близости к SFT: малый β разрешает большой дрейф, большой β держит политику у референса. Ключевое свойство задачи — у неё есть замкнутое решение по π (функция линейна по π плюс выпуклый KL-член), поэтому вместо итераций policy gradient можно сразу выписать π* и перейти к обратному вопросу: какую награду реализует данная политика. Вся идея DPO — решить эту задачу, никогда не обучая явную r и не запуская цикл RL.</p>
+<p><span class="flab">Границы применимости</span> предполагает, что (а) r доступна как функция, (б) π_ref присваивает положительную вероятность всем интересующим ответам, (в) оптимизация ведётся «на своё имя» — ожидаемая награда именно под π. Если данные собраны другой политикой, а оптимизатор офлайн, задача решается лишь приближённо: отсюда off-policy squeezing и необходимость итеративных схем.</p>
+<p><span class="flab">Типовые ошибки</span> (1) путают направление KL — здесь D_KL[π ‖ π_ref] (mode-seeking по π), а не D_KL[π_ref ‖ π]; (2) забывают, что β входит и в штраф, и (после вывода) в температуру сигмоиды — менять его «только как learning rate» нельзя; (3) считают β мерой «силы обучения»: при слишком большом β обучение формально сходится, почти не изменив поведение.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Каноническое распределение q, партитсионная функция Z(x) и замкнутая форма π*</b> — почему оптимум выписывается без единого градиентного шага</summary>
+<div class="fbody">
+<pre>q(y|x)   = ( 1 / Z(x) ) · π_ref(y|x) · exp( r(x,y)/β )
+Z(x)     = Σ_y π_ref(y|x) · exp( r(x,y)/β )
+
+π*(y|x)  = ( 1 / Z(x) ) · π_ref(y|x) · exp( r(x,y)/β )</pre>
+<p><span class="flab">Символы</span> <code>q(y|x)</code> — каноническое (больцмановское/Gibbs) распределение: π_ref, перемноженная экспонентой на награду и заново нормированная, Σ_y q = 1; <code>Z(x) &gt; 0</code> — партитсионная (нормировочная) функция, зависит <b>только от x</b>, не зависит от y; <code>Σ_y</code> — сумма по всему пространству ответов при данном x (все длины, все последовательности) — именно она делает Z недоступной для вычисления; <code>exp(r/β) ∈ (0; +∞)</code> — мультипликативная поправка к вероятности: β → 0 превращает q в точечную массу на argmax r, β → ∞ превращает q в π_ref; <code>π*(y|x)</code> — точное решение KL-задачи, его носитель совпадает с носителем π_ref.</p>
+<p><span class="flab">Смысл</span> q — «идеализированный ответ на задачу RLHF». После трюка с константой целевая функция с точностью до аддитивной константы, не зависящей от π, превращается в D_KL[π ‖ q] − log Z(x); минимум KL по π равен нулю и достигается при π = q — так из вариационной задачи получается явная формула без единого градиентного шага. Результат двусторонний: зная r, строим π* (прямая задача), зная π* — восстанавливаем r (обратная задача). Цена трюка — Z(x), которую нельзя посчитать: пространство ответов экспоненциально велико; весь дальнейший вывод DPO и есть способ избавиться от неё. Масштабы награды и коэффициента неразличимы: (r, β) и (c·r, c·β) дают одну и ту же π*.</p>
+<p><span class="flab">Границы применимости</span> справедлива только для задачи с аддитивным KL-штрафом и линейной по π целевой функцией; для других регуляризаторов (ΨPO у IPO) замкнутая форма другая. Требует π_ref(y|x) &gt; 0 на всём интересующем множестве. Z(x) вычислима только в игрушечных пространствах (маленькие словари, короткие последовательности). Формула не утверждает, что π* достижима практическим алгоритмом, — она утверждает существование и вид решения.</p>
+<p><span class="flab">Типовые ошибки</span> (1) пытаются оценивать Z(x) Монте-Карло и подставлять в лосс — в DPO это не нужно и только вносит смещение; (2) считают Z функцией от y (она функция только от x) — из-за этого «не сокращается» разность наград; (3) интерпретируют π* как «модель, которую надо сэмплировать» — это теоретический объект с недоступной Z; (4) переносят формулу на случай, где штраф не KL (χ², total variation) — там экспоненты не будет.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Инверсия: награда через лог-отношение политик</b> — «ваша языковая модель тайно является моделью наград»</summary>
+<div class="fbody">
+<pre>r(x,y) = β · log( π*(y|x) / π_ref(y|x) ) + β · log Z(x)</pre>
+<p><span class="flab">Символы</span> <code>log( π*(y|x) / π_ref(y|x) )</code> — лог-отношение оптимальной политики к референсу, ℝ; знак показывает, переоценивает ли оптимум ответ относительно SFT; <code>β · log Z(x)</code> — сдвиг награды, зависящий <b>только от x</b> и не зависящий от y; вычислительно недоступен, но безразличен для попарных сравнений при одном x; <code>r(x,y)</code> восстанавливается с точностью до аддитивной константы (для каждого x своей); <code>π*(y|x)</code> на практике заменяется обучаемой π_θ.</p>
+<p><span class="flab">Смысл</span> любая политика, являющаяся оптимальной для некоторого KL-ограниченного RLHF-задания, сама задаёт награду, относительно которой она оптимальна: это лог-отношение к референсу плюс «константа» β·log Z(x). Поэтому, обучая политику, мы автоматически обучаем и модель наград — RM покупать не надо. Дальше правдоподобие Брэдли–Терри содержит только разность r(x,y_w) − r(x,yₗ) при одном и том же x, β·log Z(x) входит в оба слагаемых с одним знаком и сокращается алгебраически — без аппроксимаций, без оценок, без Монте-Карло.</p>
+<p><span class="flab">Границы применимости</span> работает только для политик, действительно являющихся решениями KL-задачи; произвольная SFT-модель не обязана быть оптимальной ни для какой «хорошей» награды, и тогда приписанная ей r — лишь удобная параметризация, а не «истинное человеческое предпочтение». Любые две награды, отличающиеся на функцию g(x), дают одну и ту же π*.</p>
+<p><span class="flab">Типовые ошибки</span> (1) забывают β перед логарифмом и называют лог-отношение наградой (тогда β в лоссе теряет смысл); (2) пытаются оценить β·log Z(x) и «починить» абсолютные значения наград — для DPO это бессмысленно; (3) сравнивают неявные награды для разных x — из-за неизвестного g(x) такое сравнение некорректно.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Лосс DPO</b> — логистические потери поверх лог-отношения двух политик</summary>
+<div class="fbody">
+<pre>L_DPO(π_θ; π_ref) = − 𝔼_{(x, y_w, yₗ) ∼ D}[ log σ( β · log( π_θ(y_w|x) / π_ref(y_w|x) )
+                                                 − β · log( π_θ(yₗ|x) / π_ref(yₗ|x) ) ) ]</pre>
+<p><span class="flab">Символы</span> <code>π_θ(y|x) = Π_i π_θ(y_i | x, y_{&lt;i})</code> — произведение вероятностей токенов ответа, ∈ (0;1); <code>π_ref</code> — замороженная SFT-копия, не имеет градиента (точка с запятой в записи подчёркивает: это не обучаемый параметр); <code>β &gt; 0</code> — одновременно коэффициент KL-штрафа и обратная температура сигмоиды, типовой диапазон 10⁻³–10⁻¹, старт ≈ 0,1; <code>D</code> — офлайн-датасет троек (x, y_w, yₗ), порождён не обязательно текущей политикой; <code>σ</code> — сигмоида, <code>log σ(·) ≤ 0</code>, поэтому лосс неотрицателен; скрытая деталь реализации: <code>−log σ(t) = log( 1 + exp(−t) )</code> — устойчивая форма (softplus), её и берут в коде.</p>
+<p><span class="flab">Смысл</span> классификационный лосс на паре ответов: просим модель назначить выбранному ответу большее лог-отношение к референсу, чем отвергнутому. Ни модели наград, ни сэмплирования, ни RL-цикла — только два прямых прохода (policy и ref) и teacher forcing. По сути это логистическая регрессия поверх признака «лог-отношение политиков», где признак сам является параметризацией награды — отсюда и «бесплатная» RM.</p>
+<p><span class="flab">Границы применимости</span> (а) офлайн-данные: пары порождены не текущей политикой → off-policy смещение, squeezing effect / likelihood displacement (падение правдоподобия chosen вместе с rejected); (б) почти детерминированные метки гонят маржу в бесконечность, β перестаёт ограничивать KL — отсюда IPO; (в) оптимизируется сумма лог-вероятностей, а генерация идёт по средней на токен — согласованность ранжирования лишь примерно для половины обучающих троек; (г) качество формата наследуется от SFT; (д) нужна вторая копия модели в памяти (~16 ГБ для 8B в bf16).</p>
+<p><span class="flab">Типовые ошибки</span> (1) не маскируют prompt/системные токены в мультитурновых диалогах (labels = −100) — чужие токены попадают в отношение и портят лосс; (2) ставят много эпох офлайн-DPO вместо ≈1 и наблюдают обрушение правдоподобия chosen; (3) смотрят только на маржу и не мониторят абсолютное лог-правдоподобие chosen; (4) путают β с learning rate.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> (ключ S3-01) аргумент сигмоиды (разность неявных наград) m = 1,4; значение лосса L ≈ 0,2204. Сверено двумя методами: −log σ(1,4) и softplus(−1,4). Статус в журнале верификации — OK.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Неявная награда DPO (r&#770;<sub>θ</sub>)</b> — «секретная RM», обучаемая бесплатно вместе с политикой</summary>
+<div class="fbody">
+<pre>r&#770;<sub>θ</sub>(x,y) = β · log( π_θ(y|x) / π_ref(y|x) )</pre>
+<p><span class="flab">Символы</span> <code>r&#770;<sub>θ</sub>(x,y)</code> — неявная (имплицитная) награда, ℝ; «крышка» означает оценённую, а не заданную величину, индекс θ — зависит от параметров политики; <code>log( π_θ(y|x)/π_ref(y|x) )</code> — лог-отношение: &gt; 0, если политика «вытянула» ответ выше SFT, &lt; 0 если «утащила» вниз; <code>β</code> — тот же коэффициент, что в лоссе, задаёт масштаб награды; сравнения осмысленны только при одном x.</p>
+<p><span class="flab">Смысл</span> вот та «секретная» модель наград, которая обучается бесплатно вместе с политикой: после обучения в руках есть скалярный скоринг ответов (reranking кандидатов, фильтрация при rejection sampling) без единого дополнительного прогона отдельной модели. Второй смысл — диагностический: падение r&#770; у chosen означает, что политика реально стала хуже по этой метрике, даже если лосс снижается. Аргумент сигмоиды внутри лосса DPO — ровно r&#770;<sub>θ</sub>(x,y_w) − r&#770;<sub>θ</sub>(x,yₗ).</p>
+<p><span class="flab">Границы применимости</span> осмысленна только для сравнений при фиксированном x; абсолютные значения не интерпретируются (неизвестен сдвиг β·log Z(x)). Если π_ref присваивает ответу почти нулевую вероятность, лог-отношение взрывается и доминирует в лоссе. У SimPO своя неявная награда (без ref, с нормировкой по длине), у ORPO неявной награды нет вовсе.</p>
+<p><span class="flab">Типовые ошибки</span> (1) сравнивают r&#770; между разными промптами и делают выводы о «качестве» ответов глобально; (2) забывают множитель β и сообщают лог-отношение как награду; (3) используют r&#770; как замену eval-набору: у DPO ранжирование по средней лог-вероятности (то, что использует декодер) верно лишь примерно для половины обучающих троек.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Градиент DPO и «вес ошибки ранжирования»</b> — взвешенная разность «тянем chosen вверх, толкаем rejected вниз»</summary>
+<div class="fbody">
+<pre>∇_θ L_DPO = − 𝔼_D[ σ( r&#770;<sub>θ</sub>(x,yₗ) − r&#770;<sub>θ</sub>(x,y_w) ) · ∇_θ( r&#770;<sub>θ</sub>(x,y_w) − r&#770;<sub>θ</sub>(x,yₗ) ) ]</pre>
+<p><span class="flab">Символы</span> <code>σ( r&#770;<sub>θ</sub>(x,yₗ) − r&#770;<sub>θ</sub>(x,y_w) ) ∈ (0; 1)</code> — скалярный «вес ошибки ранжирования»: велик (→ 1), когда пара сильно перепутана (неявная награда chosen ниже rejected), мал (→ 0), когда пара уже ранжирована верно с большим запасом; <code>∇_θ( r&#770;<sub>θ</sub>(x,y_w) − r&#770;<sub>θ</sub>(x,yₗ) )</code> — направление роста маржи, раскладывается в «увеличить правдоподобие chosen минус уменьшить правдоподобие rejected»; <code>β</code> входит в r&#770;<sub>θ</sub>, значит входит и в масштаб градиента.</p>
+<p><span class="flab">Смысл</span> градиент DPO — взвешенная разность двух градиентов: усиления выбранного ответа и подавления отвергнутого, где вес — вероятность ошибки ранжирования. Сильно перепутанные пары тянут политику сильно, верно ранжированные почти не дают сигнала (насыщение сигмоиды). Этот же факт объясняет, почему на лёгких/детерминированных данных сигнал быстро умирает, а шумные пары получают максимальный вес и затягивают модель в ошибку.</p>
+<p><span class="flab">Границы применимости</span> через связанную геометрию softmax отрицательный градиент по rejected перераспределяет массу прочь и от желаемых, и от несвязанных ответов (squeezing effect / likelihood displacement); патология разрушительна, когда rejected уже упал в «низковероятностную долину». На собственных (on-policy) ответах та же геометрия безопаснее — отсюда эффективность итеративных схем. Противоядия: ранняя остановка по правдоподобию chosen, малые lr, on-policy данные, ≈1 эпоха.</p>
+<p><span class="flab">Типовые ошибки</span> (1) радуются снижению лосса, не глядя на знак изменения правдоподобия chosen; (2) ждут, что «вес ошибки» сам отсеет шумные пары: на самом деле шумные пары получают наибольший вес; (3) считают градиент по rejected «локальным» — он действует на все логиты через нормировку softmax.</p>
+</div>
+</details>
+
+<footer>
+Раздел 3 курса «Обучение с подкреплением для LLM» · узел u3-dpo-derive / u3-dpo-practice. Числовые контрольные точки — из журнала верификации (S3-01: аргумент σ = 1,4; L ≈ 0,2204). Формулы сверены с лекцией раздела 3 (DPO, Rafailov et al. 2023; запись — по §2.1 статьи SimPO).
+</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement; root.className+=' js';
+  var s=document.getElementById('m'),
+      dot=document.getElementById('dot'), gl=document.getElementById('gl'), lab=document.getElementById('plabel'),
+      oM=document.getElementById('out-m'), oL=document.getElementById('out-l'), oW=document.getElementById('out-w');
+  function f(x,d){return x.toFixed(d).replace('.',',');}
+  function PX(m){return 48+(m+4)/8*576;}
+  function PY(l){return 320-Math.min(l,4.2)/4.2*304;}
+  function upd(){
+    var m=parseFloat(s.value);
+    var L=Math.log(1+Math.exp(-m));       // = -log sigmoid(m)
+    var w=1/(1+Math.exp(m));              // = sigmoid(-m)
+    var x=PX(m), y=PY(L);
+    dot.setAttribute('cx',x.toFixed(1)); dot.setAttribute('cy',y.toFixed(1));
+    gl.setAttribute('x1',x.toFixed(1)); gl.setAttribute('x2',x.toFixed(1)); gl.setAttribute('y1',y.toFixed(1));
+    lab.setAttribute('x',Math.max(48,Math.min(520,x-56)).toFixed(1));
+    lab.setAttribute('y',(y-14).toFixed(1));
+    lab.textContent='m = '+f(m,2)+' → L ≈ '+f(L,4);
+    oM.textContent=f(m,2); oL.textContent=f(L,4); oW.textContent=f(w,4);
+  }
+  s.addEventListener('input',upd); upd();
+
+  var sc=document.getElementById('sc'), btn=document.getElementById('btn');
+  btn.addEventListener('click',function(){
+    var open=sc.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'Скрыть ответ':'Показать ответ';
+  });
+})();
+</script>
+</body>
+</html>

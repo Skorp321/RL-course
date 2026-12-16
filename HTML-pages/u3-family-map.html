@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта семейства: DPO · IPO · KTO · ORPO · SimPO — Раздел 3</title>
+<style>
+:root{--ink:#16213e;--paper:#f7f5f0;--accent:#1ab3b0;--reward:#e8a33d;--muted:#6b7280;--line:#dcd7cc}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.18;font-weight:400}
+h1{font-size:clamp(25px,6.2vw,33px);margin:0 0 4px}
+h2{font-size:clamp(20px,4.6vw,24px);margin:38px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:clamp(17px,4vw,19px);margin:0 0 6px}
+.track{display:block;width:100%;max-width:340px;height:auto;margin:10px 0 22px}
+.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(16px,4.2vw,19px);
+  background:#f2efe8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 10px 10px 0;
+  overflow-x:auto;white-space:nowrap;margin:12px 0}
+.note{color:var(--muted);font-size:15px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fffdf9}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#efece4;font-weight:600}
+.widget{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:24px 0}
+.tabs{display:none;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+html.js .tabs{display:flex}
+.tab{font:inherit;background:#efece4;color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:8px 15px;font-size:16px}
+.tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+html.js .card{display:none}
+html.js .card.on{display:block}
+.card{border-top:2px solid var(--line);padding-top:12px;margin-top:12px}
+html:not(.js) .card{margin-bottom:26px}
+.card h3{margin:0 0 6px;font-family:Georgia,serif;font-weight:400;font-size:21px}
+.specs{list-style:none;padding:0;margin:12px 0 0}
+.specs li{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:10px;flex-wrap:wrap}
+.specs b{min-width:150px;font-weight:600}
+.yes{color:#0d6b69}.no{color:#8a5b12}
+.risk{background:#fdf3e2;border-left:4px solid var(--reward);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:12px;font-size:16px}
+.calc{border:1px solid var(--line);border-radius:12px;background:#f7f4ee;padding:14px;margin-top:14px}
+.readout{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 2px}
+.ro{flex:1 1 130px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fffdf9}
+.ro span{display:block;font-size:13px;color:var(--muted)}
+.ro b{font-family:Georgia,serif;font-weight:400;font-size:19px}
+.check{border:1px dashed var(--reward);background:#fdf7ec;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.tree{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;
+  background:#16213e;color:#f7f5f0;padding:14px;border-radius:12px;overflow-x:auto;margin:14px 0;white-space:pre}
+.takeaway{border-left:4px solid var(--reward);background:#fbf6ec;padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0}
+.takeaway p:last-child{margin-bottom:0}
+.selfcheck{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:30px 0 0}
+.selfcheck h2{margin:0 0 8px;font-size:19px}
+button{font:inherit;cursor:pointer;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--reward);outline-offset:2px;border-radius:6px}
+.answer-body{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+html.js .answer-body{display:none}
+html.js .open .answer-body{display:block}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){table{font-size:13px}.specs b{min-width:0}.ro b{font-size:17px}.widget,.card{padding:14px 11px}}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:12px 0;overflow:hidden}
+.fblock>summary{cursor:pointer;padding:12px 14px;font-size:16px;list-style:none}
+.fblock>summary::-webkit-details-marker{display:none}
+.fblock>summary::before{content:"\25B8 ";color:var(--accent)}
+.fblock[open]>summary::before{content:"\25BE "}
+.fblock>summary b{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+.fblock>summary:focus-visible{outline:3px solid var(--reward);outline-offset:-3px;border-radius:12px}
+.fbody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.fbody pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;
+background:#f2efe8;border-left:4px solid var(--accent);padding:10px 12px;border-radius:0 10px 10px 0;
+white-space:pre-wrap;overflow-x:auto;margin:12px 0}
+.fbody p{font-size:15px;margin:8px 0}
+.flab{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.fnum{background:#fdf7ec;border:1px dashed var(--reward);border-radius:10px;padding:8px 10px;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Карта семейства: DPO · IPO · KTO · ORPO · SimPO</h1>
+<p class="lead">Пять лоссов выравнивания отличаются не «качеством», а четырьмя инженерными решениями: какие нужны данные, живёт ли рядом ref-модель, какая link-функция и что метод ломается первым. Научитесь читать эти четыре оси — и новые имена из статей раз в квартал перестанут пугать.</p>
+
+<svg class="track" viewBox="0 0 340 40" role="img" aria-label="Трек rollout: пять шагов, активен четвёртый">
+<line x1="18" y1="20" x2="322" y2="20" stroke="#dcd7cc" stroke-width="3"/>
+<circle cx="18" cy="20" r="7" fill="#f7f5f0" stroke="#6b7280" stroke-width="2"/>
+<circle cx="94" cy="20" r="7" fill="#f7f5f0" stroke="#6b7280" stroke-width="2"/>
+<circle cx="170" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+<circle cx="246" cy="20" r="9" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+<circle cx="322" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+</svg>
+
+<h2>Четыре оси, по которым расходятся методы</h2>
+<p><b>Данные:</b> пары «выбранный / отвергнутый» или одиночные примеры с бинарной меткой. <b>Ref-модель:</b> нужна ли вторая frozen-копия в памяти (для 8B в bf16 — ещё ~16 ГБ). <b>Форма лосса:</b> logistic, ограниченная квадратичная, проспект-теоретическая, NLL + odds-ratio. <b>Режим:</b> чисто офлайн или с генерацией новых пар текущей политикой.</p>
+<table>
+<thead><tr><th>Метод</th><th>Ref-модель</th><th>Данные</th><th>Форма лосса</th></tr></thead>
+<tbody>
+<tr><td>DPO</td><td>да</td><td>пары</td><td>logistic</td></tr>
+<tr><td>IPO</td><td>да</td><td>пары</td><td>squared, ограниченный</td></tr>
+<tr><td>KTO</td><td>да</td><td><b>бинарные ярлыки</b></td><td>проспект-теоретический</td></tr>
+<tr><td>ORPO</td><td><b>нет</b></td><td>пары</td><td>NLL + odds-ratio</td></tr>
+<tr><td>SimPO</td><td><b>нет</b></td><td>пары</td><td>logistic + запас γ, length-norm</td></tr>
+</tbody>
+</table>
+
+<h2>Интерактив: пять вкладок-визиток</h2>
+<p>Для каждого метода — одна формула, ответы на два практических вопроса и главный риск. Вкладки переключаются кнопками; без JavaScript все карточки показаны подряд.</p>
+
+<div class="widget">
+<div class="tabs" role="tablist" aria-label="Методы семейства DPO">
+<button type="button" class="tab" role="tab" id="t-dpo"  data-tab="dpo"  aria-selected="true"  aria-controls="c-dpo">DPO</button>
+<button type="button" class="tab" role="tab" id="t-ipo"  data-tab="ipo"  aria-selected="false" aria-controls="c-ipo" tabindex="-1">IPO</button>
+<button type="button" class="tab" role="tab" id="t-kto"  data-tab="kto"  aria-selected="false" aria-controls="c-kto" tabindex="-1">KTO</button>
+<button type="button" class="tab" role="tab" id="t-orpo" data-tab="orpo" aria-selected="false" aria-controls="c-orpo" tabindex="-1">ORPO</button>
+<button type="button" class="tab" role="tab" id="t-simpo" data-tab="simpo" aria-selected="false" aria-controls="c-simpo" tabindex="-1">SimPO</button>
+</div>
+
+<!-- DPO -->
+<section class="card on" id="c-dpo" role="tabpanel" aria-labelledby="t-dpo" data-card="dpo">
+<h3>DPO — классификационный лосс на паре</h3>
+<div class="formula">L = −log σ( β·[ log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>w</sub>) − log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>ℓ</sub>) ] )</div>
+<ul class="specs">
+<li><b>Нужны ли пары?</b> <span class="yes">Да</span> — chosen + rejected на один промпт.</li>
+<li><b>Ref-модель?</b> <span class="yes">Да</span>, обычно frozen SFT-копия: +память и наследование качества SFT.</li>
+<li><b>Память:</b> 2 модели.</li>
+</ul>
+<div class="risk"><b>Главный риск:</b> squeezing effect — правдоподобие chosen падает вместе с rejected, маржа растёт «обманом»; плюс неограниченный рост маржи на почти детерминированных метках, где β перестаёт ограничивать KL. Офлайн-DPO — почти всегда одна эпоха и ранняя остановка по правдоподобию chosen.</div>
+</section>
+
+<!-- IPO -->
+<section class="card" id="c-ipo" role="tabpanel" aria-labelledby="t-ipo" data-card="ipo">
+<h3>IPO — конечная целевая маржа вместо бесконечности</h3>
+<div class="formula">L = 𝔼[ ( h(y<sub>w</sub>,y<sub>ℓ</sub>) − 1/(2τ) )² ],&nbsp;&nbsp; h = log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>w</sub>) − log(π<sub>θ</sub>/π<sub>ref</sub>)(y<sub>ℓ</sub>)</div>
+<ul class="specs">
+<li><b>Нужны ли пары?</b> <span class="yes">Да</span>.</li>
+<li><b>Ref-модель?</b> <span class="yes">Да</span>.</li>
+<li><b>Память:</b> 2 модели.</li>
+</ul>
+<div class="risk"><b>Главный риск:</b> ручная настройка целевой маржи 1/(2τ) — это новый гиперпараметр вместо старого; эффект заметен на маленьких датасетах с булевыми метками, а на больших зашумлённых человеческих данных DPO сам ведёт себя как регуляризованный. Ценность метода скорее диагностическая: проблема была в выборе link-функции Ψ, а не в «DPO плохой».</div>
+</section>
+
+<!-- KTO -->
+<section class="card" id="c-kto" role="tabpanel" aria-labelledby="t-kto" data-card="kto">
+<h3>KTO — pointwise, бинарные ярлыки, проспект-теория</h3>
+<div class="formula">L = 𝔼[ λ<sub>D/U</sub> · Λ( v(x,y) − z₀ ) ],&nbsp;&nbsp; v = неявная награда примера, z₀ — точка отсчёта</div>
+<ul class="specs">
+<li><b>Нужны ли пары?</b> <span class="no">Нет</span> — одиночные примеры с меткой «желателен / нежелателен» (лайк в проде, модерационный флаг).</li>
+<li><b>Ref-модель?</b> <span class="yes">Да</span> — для эталонной точки z₀.</li>
+<li><b>Память:</b> 2 модели. Рычаг λ<sub>D</sub>/λ<sub>U</sub> — асимметрия «страшнее пропустить вред, чем недополучить пользу».</li>
+</ul>
+<div class="risk"><b>Главный риск:</b> теряется информация совместной пары — сравнивать два ответа на один промпт дешевле и точнее, чем оценивать каждый изолированно. При наличии хороших пар DPO-класс обычно не хуже. Позиция самих авторов важна и как честное предупреждение: универсально лучшего лосса нет, выбор лосса — это выбор индуктивного смещения под задачу.</div>
+</section>
+
+<!-- ORPO -->
+<section class="card" id="c-orpo" role="tabpanel" aria-labelledby="t-orpo" data-card="orpo">
+<h3>ORPO — один этап, ни ref-модели, ни отдельного SFT</h3>
+<div class="formula">L = 𝔼[ ℓ<sub>SFT</sub> + λ · o ],&nbsp;&nbsp; o = −log( 1 − odds<sub>θ</sub>(y<sub>ℓ</sub>|x) / odds<sub>θ</sub>(y<sub>w</sub>|x) ),&nbsp; odds = P/(1−P)</div>
+<ul class="specs">
+<li><b>Нужны ли пары?</b> <span class="yes">Да</span> — но штраф за нежелаемый ответ идёт прямо в SFT-проход.</li>
+<li><b>Ref-модель?</b> <span class="no">Нет</span>. <b>Память:</b> 1 модель, один проход.</li>
+<li><b>Особенность:</b> отношение <i>шансов</i>, а не вероятностей: устойчивее, когда обе вероятности малы, и размывает различия в хвостах.</li>
+</ul>
+<div class="risk"><b>Главный риск:</b> чувствительность к λ и к близости данных стилю базовой модели; независимые сравнения 2025–2026 холоднее авторских (на Llama3-8B, AlpacaEval 2 LC: ORPO ≈ 6,4 против 19,2 у DPO и 19,7 у SimPO). Ниша — дешёвый одноэтапный апгрейд base-модели при жёстком бюджете, а не финальное выравнивание фронтьер-класса.</div>
+
+<div class="calc">
+<b>Контрольный расчёт лосса (числа журнала верификации S3-03).</b>
+Пусть модель присвоила последовательностям вероятности P<sub>θ</sub>(chosen) = 0,4 и P<sub>θ</sub>(rejected) = 0,1, а λ = 0,1.
+<div class="readout">
+<div class="ro"><span>odds chosen = 0,4/0,6</span><b>2/3 ≈ 0,667</b></div>
+<div class="ro"><span>odds rejected = 0,1/0,9</span><b>1/9 ≈ 0,111</b></div>
+<div class="ro"><span>ρ = odds<sub>ℓ</sub>/odds<sub>w</sub></span><b>1/6 ≈ 0,17</b></div>
+</div>
+<div class="readout">
+<div class="ro"><span>один штраф o = −log(1−ρ)</span><b>0,1823</b></div>
+<div class="ro"><span>ℓ<sub>SFT</sub> = −log 0,4</span><b>0,9163</b></div>
+<div class="ro"><span>L = ℓ<sub>SFT</sub> + λ·o</span><b>0,9345</b></div>
+</div>
+<div class="check"><b>Сверка:</b> ρ = 1/6 ≈ 0,17; o ≈ 0,1823; L ≈ 0,9345. Закрытая форма для проверки: ρ = P<sub>r</sub>(1−P<sub>c</sub>) / [ P<sub>c</sub>(1−P<sub>r</sub>) ] = (0,1·0,6)/(0,4·0,9) = 1/6. Обратите внимание: штраф описан через отношение шансов <i>отвергнутого к выбранному</i>, и он определён только при ρ &lt; 1 — то есть пока шансы выбранного выше шансов отвергнутого.</div>
+</div>
+</section>
+
+<!-- SimPO -->
+<section class="card" id="c-simpo" role="tabpanel" aria-labelledby="t-simpo" data-card="simpo">
+<h3>SimPO — reference-free награда, среднее на токен, запас γ</h3>
+<div class="formula">L = −log σ( (β/|y<sub>w</sub>|)Σlog π(y<sub>w</sub>) − (β/|y<sub>ℓ</sub>|)Σlog π(y<sub>ℓ</sub>) − γ )</div>
+<ul class="specs">
+<li><b>Нужны ли пары?</b> <span class="yes">Да</span>.</li>
+<li><b>Ref-модель?</b> <span class="no">Нет</span> — в награде только вероятности обучаемой политики. <b>Память:</b> 1 модель.</li>
+<li><b>Стартовый β</b> ≈ 2,0 (против 0,1 у DPO), γ обычно 0,5–1,4.</li>
+</ul>
+<div class="risk"><b>Главный риск:</b> цикличность оценки. Length-normalized награда благоприятствует коротким ответам, а AlpacaEval и Arena-Hard сами смещены в их пользу — часть заявленного преимущества (+6,4 пункта AlpacaEval 2) может быть артефактом бенчмарка. Плюс нормировка по длине меняет ранжирование пар: там, где DPO видел бы перевёрнутую пару, SimPO видит правильную (см. страницу про length bias).</div>
+</section>
+</div>
+
+<div class="takeaway">
+<p><b>Что заметить.</b> Все пять методов — одна и та же схема «неявная награда → скалярная маржа → потери классификатора». Различия живут в трёх бинарных решениях: пары или бинарные ярлыки, ref-модель или нет, суммарная или усреднённая по токенам награда. Гиперпараметры — τ у IPO, λ у ORPO, γ у SimPO — это не «крутилки качества», а способы задать желаемую маржу и вес ошибок.</p>
+<p><b>Вывод.</b> Порядок чтения карты: сначала тип данных, потом бюджет на ref-модель, потом режим (офлайн или можем генерировать). И решение о победителе — только на своём eval-наборе: независимые рейтинги 2025–2026 расходятся между собой.</p>
+</div>
+
+<h2>Как выбирать: дерево решений кратко</h2>
+<div class="tree">Есть верифицируемая награда (тесты, математика, компилятор)?
+├─ ДА ─► RLVR (GRPO/DAPO). Предпочтения — лишь доп. этап формата/тона.
+└─ НЕТ (субъективное качество)
+   ├─ только лайк/дизлайк ──────────────► KTO
+   ├─ пары + жёсткий бюджет (без ref)
+   │   ├─ с base-модели, один этап ────► ORPO   (обязательно проверять на домене)
+   │   └─ с SFT-модели, короткие ответы ► SimPO
+   ├─ пары + ref-модель доступна ──────► DPO (дефолт)
+   │   ├─ метки почти детерминированы ─► IPO
+   │   ├─ метки зашумлены ─────────────► cDPO / фильтрация пар
+   │   └─ можно генерировать ──────────► итеративный / online DPO
+   └─ потолок качества важнее цены ────► PPO-RLHF либо стек SFT → DPO → RLVR</div>
+<p>Три правила поверх дерева: ① ни один метод не заменяет качественного SFT — формат сначала учат данные; ② победителя выбирают на своём eval-наборе; ③ мониторьте не только маржу, но и абсолютное правдоподобие chosen.</p>
+
+<div class="selfcheck" id="sc">
+<h2>Мини-самопроверка</h2>
+<p>Продуктовая лента даёт только дизлайки и лайки на одиночные ответы, хорошей пары ответов на один промпт нет, лишней GPU-памяти под вторую копию модели тоже нет. Какой метод вы возьмёте из пяти и какую цену придётся за это заплатить? А если через полгода появятся размеченные пары и память освободится — что изменится и почему не стоит автоматически переходить на «самый модный» лосс?</p>
+<button type="button" id="btn" aria-expanded="false" aria-controls="ans">Показать ответ</button>
+<div class="answer-body" id="ans">
+<p>Берём KTO: он единственный из пяти работает pointwise, с бинарной меткой, и ему нужен только один прогон политики плюс ref для точки отсчёта z₀ (здесь честно оговоримся: ref-модель KTO всё же требует — полностью без неё из нашей пятёрки только ORPO и SimPO, но они требуют пар). Плата — потеря информации совместной пары и зависимость от настройки λ<sub>D</sub>/λ<sub>U</sub>.</p>
+<p>Когда появятся пары и память, дефолтом становится DPO (или SimPO, если ответы по домену короткие и экономия ref критична), а при почти булевых метках на маленьком датасете — IPO. Автоматически гнаться за новым именем не стоит: выбор лосса — это выбор индуктивного смещения под ваши данные, и универсального победителя в этом классе нет; сравнивать надо на своём eval-наборе, следя за правдоподобием chosen.</p>
+</div>
+</div>
+<h2>Разбор формул</h2>
+<p class="note">Подробные разборы формул этого узла: раскройте карточку — формула, обозначения, смысл, границы применимости, типовые ошибки и верифицированный числовой пример (там, где он есть).</p>
+<details class="fblock">
+<summary><b>Лосс IPO</b> — ограниченная квадратичная потеря к конечной целевой марже 1/(2τ)</summary>
+<div class="fbody">
+<pre>L_IPO = 𝔼_{(x, y_w, yₗ) ∼ D}[ ( h_θ(x, y_w, yₗ) − 1/(2τ) )² ]
+
+h_θ(x, y_w, yₗ) = log( π_θ(y_w|x) / π_ref(y_w|x) ) − log( π_θ(yₗ|x) / π_ref(yₗ|x) )</pre>
+<p><span class="flab">Символы</span> <code>L_IPO ≥ 0</code> — минимизируемый лосс, размерность — квадрат лог-отношения; <code>h_θ</code> — маржа лог-отношений (<b>без множителя β!</b>), та же величина, что аргумент сигмоиды в DPO, делённая на β; <code>τ &gt; 0</code> — параметр целевой маржи (link-функция Ψ = тождество в ΨPO), малое τ требует большей маржи; <code>1/(2τ)</code> — <b>конечная</b> целевая маржа: оптимум достигается при h_θ = 1/(2τ), а не на бесконечности; <code>( · )²</code> — симметричный штраф за недолёт <b>и</b> перелёт маржи.</p>
+<p><span class="flab">Смысл</span> диагноз DPO: при почти детерминированных предпочтениях (истинная вероятность p → 1) правдоподобие Брэдли–Терри максимально только при разности неявных наград, уходящей в бесконечность; DPO гонит log-ratio в неограниченный рост, и β перестаёт быть KL-ограничителем — формально регуляризованный метод перестаёт быть регуляризованным. IPO убирает насыщение: квадратичная потеря имеет единственный минимум по h при h = 1/(2τ), градиент меняет знак при перелёте маржи — уход в бесконечность невозможен. Педагогическая ценность: проблема не в «DPO плохой», а в конкретном выборе link-функции Ψ.</p>
+<p><span class="flab">Границы применимости</span> выгода заметна на малых/shy-датасетах с почти булевыми метками; на больших «человеческих» датасетах с шумом меток эффект слабее — DPO там сам ведёт себя как регуляризованный. Штраф за перелёт маржи полезен ровно настолько, насколько обоснован τ: плохо подобранный τ задаёт произвольную «желаемую» маржу. Данные — по-прежнему офлайн-пары, squeezing effect IPO не снимает. Ref-модель нужна (2 модели в памяти).</p>
+<p><span class="flab">Типовые ошибки</span> (1) путают τ и β: в записи лосса β отсутствует, вся регуляризация спрятана в τ; (2) ждут от IPO улучшения на зашумлённых данных (он лечит детерминизм, а не шум — для шума ближе cDPO); (3) считают, что квадратичный лосс «лучше всегда»: на больших шумных датасетах он часто не даёт выигрыша против DPO.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Лосс KTO</b> — проспект-теоретический (HALO), работает на бинарных ярлыках без пар</summary>
+<div class="fbody">
+<pre>L_KTO(π_θ) = 𝔼_{(x,y) ∼ D}[ λ_y · ( 1 − v_θ(x,y) ) ]
+
+v_θ(x,y) = λ_D · σ( β · ( r&#770;<sub>θ</sub>(x,y) − z₀ ) ),  если y — desirable
+v_θ(x,y) = λ_U · σ( β · ( z₀ − r&#770;<sub>θ</sub>(x,y) ) ),  если y — undesirable
+
+r&#770;<sub>θ</sub>(x,y) = log( π_θ(y|x) / π_ref(y|x) )</pre>
+<p><span class="flab">Символы</span> <code>D</code> — датасет <b>одиночных</b> примеров (x, y) с бинарной меткой, пары не нужны; <code>λ_D, λ_U &gt; 0</code> — веса desirable/undesirable примеров, их соотношение задаёт неприятие потерь из проспект-теории; <code>λ_y ≥ 0</code> — вес конкретного примера (повышают, когда редкий класс встречается редко); <code>v_θ(x,y)</code> — «ценность» примера по функции полезности Канемана–Тверски, вклад в лосс равен 1 − v; <code>σ</code> — сигмоида, моделирует взвешивание вероятностей в восприятии человека; <code>β &gt; 0</code> — крутизна искажения восприятия; <code>z₀</code> — эталонная точка отсчёта («нулевая точка восприятия»), см. следующую карточку; в KTO неявная награда обычно записывается <b>без</b> множителя β (β стоит явно снаружи σ).</p>
+<p><span class="flab">Смысл</span> авторы отвечают на вопрос «почему лоссы выравнивания лучше кросс-энтропии»: цели типа DPO имплицитно содержат когнитивные искажения человека из проспект-теории — неприятие потерь (асимметрия λ_D/λ_U), нелинейное взвешивание вероятностей (σ), наличие точки отсчёта (z₀). Такой класс называют HALO (human-aware losses) и строят лосс прямо по функции полезности, а не по правдоподобию пар. Практическое следствие главное для продакшена: пары не нужны — достаточно одиночных примеров с бинарной меткой (лайк/дизлайк, модерационные флаги). Авторы показывают на масштабах 1B–30B, что KTO «matches or exceeds» preference-based методы, работая только с бинарным сигналом.</p>
+<p><span class="flab">Границы применимости</span> теряется информация совместной пары — два ответа на один промпт сравнивать дешевле и точнее, чем оценивать каждый изолированно; при наличии хороших пар DPO-класс обычно не хуже. Хорош на зашумлённом потоке лайков, где пары собирать дорого. Важная позиция авторов: универсально лучшего HALO нет — выбор лосса это выбор индуктивного смещения под задачу. Нужна ref-модель (2 модели в памяти), данные офлайн.</p>
+<p><span class="flab">Типовые ошибки</span> (1) ставят λ_D = λ_U «для простоты» и теряют ровно ту асимметрию, ради которой брали KTO; (2) забывают, что z₀ пересчитывается по батчу, и фиксируют её как гиперпараметр — тогда точка отсчёта уезжает при изменении стиля данных; (3) применяют KTO, когда хорошие пары уже есть, и проигрывают DPO-классу из-за потери парной информации.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Эталонная точка отсчёта z₀ в KTO</b> — «нулевая точка восприятия»: оценка KL по батчу, без градиента</summary>
+<div class="fbody">
+<pre>z₀ = KL( π_θ(y′|x) ‖ π_ref(y′|x) )   — эмпирическая оценка: среднее по батчу, без градиента</pre>
+<p><span class="flab">Символы</span> <code>z₀ ∈ [0; +∞)</code> — точка отсчёта в шкале неявных наград, в натах (оценка KL неотрицательна); <code>y′</code> — ответ, используемый для оценки KL: на практике ответы текущего батча, то есть Монте-Карло-оценка по имеющимся примерам, а не полный перебор; <code>π_θ</code> — обучаемая политика (значение z₀ меняется в процессе обучения); <code>π_ref</code> — замороженный референс; «без градиента» — z₀ считается как константа (stop-gradient): через неё не распространяется обучение.</p>
+<p><span class="flab">Смысл</span> в проспект-теории человек оценивает не абсолютное благополучие, а отклонение от точки отсчёта. В лоссе эту роль играет z₀: desirable-пример «хорош» не абсолютно, а относительно типичного поведения связки π_θ/π_ref. Поскольку математическое ожидание лог-отношения r&#770;<sub>θ</sub> по π_θ и есть KL(π_θ ‖ π_ref), естественная оценка нулевой точки — текущее значение KL. Это делает лосс инвариантным к общему «дрейфу» политики: если вся модель uniformly отдалилась от ref, точка отсчёта уезжает вместе с ней.</p>
+<p><span class="flab">Границы применимости</span> оценка z₀ — смещённая и шумная на малых батчах; при сильном дрейфе политики z₀ быстро растёт, и desirable-примерам становится труднее «перепрыгнуть» точку отсчёта (эффективный сигнал слабеет). Stop-gradient обязателен: дифференцирование по z₀ ломает смысл центрирования.</p>
+<p><span class="flab">Типовые ошибки</span> (1) фиксируют z₀ = 0 — тогда лосс вырождается в «сырую» сигмоиду награды и теряет проспект-теоретический смысл; (2) считают z₀ по одному примеру вместо батча; (3) оставляют градиент по z₀ и получают нестабильное обучение.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Шансы (odds) и odds-ratio штраф ORPO</b> — сравнение ответов в шкале шансов, а не вероятностей</summary>
+<div class="fbody">
+<pre>odds_θ(y|x) = P_θ(y|x) / ( 1 − P_θ(y|x) )
+
+o_{y_w, yₗ}(x) = −log( 1 − odds_θ(yₗ|x) / odds_θ(y_w|x) )</pre>
+<p><span class="flab">Символы</span> <code>odds_θ(y|x) ∈ [0; +∞)</code> — шансы: отношение вероятности к её дополнению, = 0 при P = 0 и → +∞ при P → 1; это не вероятность и не обязан лежать в [0;1]; <code>P_θ(y|x) ∈ [0; 1)</code> — вероятность последовательности; на практике в ORPO её берут как <b>геометрическую среднюю по токенам</b> exp(ℓ_avg(x,y)), иначе вероятность длинной последовательности практически равна нулю и odds вырождается; <code>ρ = odds_θ(yₗ|x) / odds_θ(y_w|x)</code> — отношение шансов, область определения (0; 1); <code>o_{y_w,yₗ}(x) ≥ 0</code> — odds-ratio штраф: = 0 при odds_θ(yₗ|x) = 0 и → +∞ при ρ → 1; <code>λ ≈ 0,1–1,0</code> — вес члена в общем лоссе.</p>
+<p><span class="flab">Смысл</span> odds переводит вероятность в неограниченную шкалу «шансов»; обратное преобразование — логистическая функция P = odds/(1 + odds). Отношение шансов размывает различия в хвостах и устойчивее к ситуации, когда обе вероятности малы (типично для LLM: P(y|x) ≈ 10⁻⁵⁰, отношение таких чисел неустойчиво, а отношение odds остаётся конечным). Штраф заставляет шансы нежелаемого ответа быть малыми <b>относительно</b> шансов желаемого: как только ρ уходит к 0, штраф гаснет — лосс не требует бесконечного подавления уже хорошо отработанного rejected. Структурно это «анти-вероятность»: штраф = −log(1 − ρ), похоже на кросс-энтропию по событию «rejected не выбран». Для контроля ρ удобно считать в лог-шкале: log ρ = log odds_θ(yₗ|x) − log odds_θ(y_w|x).</p>
+<p><span class="flab">Границы применимости</span> требуется строгое неравенство odds_θ(yₗ|x) &lt; odds_θ(y_w|x): при нарушении аргумент логарифма ≤ 0 и лосс даёт NaN/бесконечность — на старте обучения (base-модель, rejected пока «шанснее» chosen) это реальная опасность, поэтому λ держат малым. При P_θ(y|x) → 1 знаменатель уходит в 0 и odds неограничен (на практике недостижимо). Как и весь ORPO, член не выведен из KL-рамки: он не ограничивает отклонение от SFT.</p>
+<p><span class="flab">Типовые ошибки</span> (1) путают odds и вероятность (например, ожидают odds ≤ 1); (2) считают отношение вероятностей вместо отношения шансов (это другой лосс); (3) считают P_θ(y|x) как произведение вероятностей токенов без нормировки и получают 0 в float32; (4) не клиппуют ρ и получают NaN на первых шагах.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> (ключ S3-03) при P_θ(chosen) = 0,4 и P_θ(rejected) = 0,1: odds chosen = 0,4/0,6 = 2/3, odds rejected = 0,1/0,9 = 1/9, отношение шансов ρ = 1/6; odds-член o = −log(5/6) ≈ 0,1823. Второй метод сверки — закрытая форма ρ = P_r·(1 − P_c)/( P_c·(1 − P_r) ) = (0,1·0,6)/(0,4·0,9) = 1/6. Статус — OK.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Лосс ORPO и его SFT-член ℓ_SFT</b> — monolithic: один этап, ни ref-модели, ни отдельного SFT-ранда</summary>
+<div class="fbody">
+<pre>L_ORPO = 𝔼_{(x, y_w, yₗ) ∼ D}[ ℓ_SFT(x, y_w) + λ · o_{y_w, yₗ}(x) ]
+
+ℓ_SFT(x, y_w) = −log π_θ(y_w|x) = − Σ_{i=1}^{|y_w|} log π_θ( y_{w,i} | x, y_{w,&lt;i} )</pre>
+<p><span class="flab">Символы</span> <code>L_ORPO ≥ 0</code> — сумма NLL и неотрицательного odds-штрафа, в натах; <code>ℓ_SFT(x, y_w) ≥ 0</code> — отрицательный лог-правдоподобие выбранного ответа (обычная кросс-энтропия по следующему токену, только по chosen); <code>o_{y_w,yₗ}(x)</code> — odds-ratio штраф предыдущей карточки; <code>λ &gt; 0</code> — его вес, рабочий диапазон ≈ 0,1–1,0; <code>π_θ</code> — <b>единственная</b> обучаемая модель: ref-модели и отдельного SFT-ранда нет; в лоссе <b>нет β и нет π_ref</b> — вся связь с KL-рамкой RLHF в ORPO отсутствует. Практическая оговорка: в monolithic-схемах ℓ_SFT обычно берут в length-normalized виде −(1/|y_w|)·Σ_i log π_θ(·), чтобы масштаб члена был сопоставим с odds-членом.</p>
+<p><span class="flab">Смысл</span> наблюдение авторов: SFT-этап критичен для сходимости всех двухэтапных схем, но вместо отдельного SFT достаточно мягкого штрафа за нежелаемый стиль прямо во время адаптации. Первый член подтягивает модель к желаемым ответам (делает работу отдельного SFT), второй — отталкивает нежелаемые в терминах шансов. Это не вывод из KL-рамки (в отличие от DPO), а инженерная конструкция: «SFT + анти-штраф на rejected». Экономика привлекательна: один проход, одна модель, нет ref-копии.</p>
+<p><span class="flab">Границы применимости</span> независимые сравнения 2025–2026 холоднее заявлений авторов: на Llama3-8B (AlpacaEval 2 LC) ORPO даёт 6,4 против 19,2 у DPO и 19,7 у SimPO. Рабочая гипотеза лектора (интерпретация): ORPO чувствителен к λ и близости данных к стилю базовой модели; его ниша — дешёвый одноэтапный апгрейд base-модели при жёстком бюджете, а не финальное выравнивание фронтьер-класса. ℓ_SFT работает только если выбранные ответы «чисты» по формату — ORPO не научит формату, отсутствующему в данных; prompt-токены должны быть замаскированы.</p>
+<p><span class="flab">Типовые ошибки</span> (1) запускают ORPO с уже выровненной instruct-модели вместо base — теряется смысл monolithic-схемы; (2) подбирают λ «на глаз» и получают либо доминирующий SFT (штраф не работает), либо доминирующий odds-член (нестабильность/NaN); (3) считают ℓ_SFT по обоим ответам пары (ORPO использует только chosen); (4) не нормируют ℓ_SFT по длине и затем неправильно подбирают λ.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> (ключ S3-03) при P_θ(chosen) = 0,4, P_θ(rejected) = 0,1, λ = 0,1: ℓ_SFT = −log 0,4 ≈ 0,9163, odds-член o ≈ 0,1823, итог L = 0,9163 + 0,1·0,1823 ≈ 0,9345. Статус — OK.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Обобщённая неявная награда семейства</b> — все методы различаются только наградой и link-функцией</summary>
+<div class="fbody">
+<pre>DPO / IPO / KTO :  r&#770;<sub>θ</sub>(x,y) = β · log( π_θ(y|x) / π_ref(y|x) )      (IPO — то же без β: h = log-отношение)
+SimPO          :  r&#770;<sub>θ</sub>(x,y) = ( β / |y| ) · log π_θ(y|x)
+ORPO           :  явной неявной награды нет; роль «скоринга» играет лог-шанс log( P_θ(y|x) / ( 1 − P_θ(y|x) ) )</pre>
+<p><span class="flab">Символы</span> <code>r&#770;<sub>θ</sub>(x,y)</code> — неявная награда метода, ℝ, сравнима только при одном x; <code>β</code> — масштаб/температура (в DPO/KTO ≈ 0,1; в SimPO ≈ 2,0); <code>π_ref</code> — замороженный референс, отсутствует в SimPO и ORPO; <code>|y|</code> — длина ответа, знаменатель length-normalization; <code>P_θ(y|x)</code> — вероятность последовательности (в ORPO — геометрическая средняя по токенам); <code>h</code> — маржа лог-отношений в IPO.</p>
+<p><span class="flab">Смысл</span> все методы семейства различаются <b>только</b> способом получить скалярную «награду» из модели и формой link-функции, наложенной на разность наград. Кто-то берёт лог-отношение к ref (DPO/IPO/KTO — отсюда «ваша модель тайно является RM»), кто-то — среднюю лог-вероятность без ref (SimPO), кто-то отказывается от награды как внутреннего объекта и работает с шансами (ORPO). Разложив любой лосс на «награда + link-функцию», карта семейства становится таблицей из двух колонок, а поиск нового метода — выбором одной из двух ячеек. Практический приём: найдите выражение внутри σ (или внутри квадрата у IPO) — это и есть разность неявных наград; скелет у всех пять лоссов один: −log σ(маржа) или (маржа − цель)².</p>
+<p><span class="flab">Границы применимости</span> обобщение покрывает только KL-производные и их производные по форме; методы с иной структурой (SPPO, Self-Rewarding — награда приходит извне политики) в эту схему не укладываются. Неявная награда не интерпретируется между разными x (неизвестен сдвиг β·log Z(x)).</p>
+<p><span class="flab">Типовые ошибки</span> (1) приписывают ORPO неявную награду вида log(π_θ/π_ref) — ref-модели в ORPO нет; (2) сравнивают значения неявных наград разных методов (разные β и нормировки — шкалы несопоставимы); (3) используют неявную награду DPO как метр качества вместо eval-набора.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> компоненты подтверждены по отдельности: S3-01 — маржа DPO (m = 1,4, L ≈ 0,2204), S3-02 — награды SimPO (r_c = −1,0, r_r = −1,4, L ≈ 0,7444), S3-03 — odds-член ORPO (ρ = 1/6, o ≈ 0,1823, L ≈ 0,9345).</p>
+</div>
+</details>
+
+<footer>
+Раздел 3 курса «Обучение с подкреплением для LLM» · узел u3-family / u3-decision. Контрольные числа ORPO — журнал верификации S3-03 (ρ = 1/6; o ≈ 0,1823; L ≈ 0,9345). Содержание — по лекции раздела 3: DPO (Rafailov et al., 2023), IPO (Azar et al., 2023), KTO (Ethayarajh et al., ICML 2024), ORPO (Hong, Lee &amp; Thorne, 2024), SimPO (Meng, Xia &amp; Chen, NeurIPS 2024), обзор Liu et al. 2025.
+</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement; root.className+=' js';
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var cards={}; [].slice.call(document.querySelectorAll('[data-card]')).forEach(function(c){cards[c.dataset.card]=c;});
+  function set(id){
+    Object.keys(cards).forEach(function(k){cards[k].classList.toggle('on',k===id);});
+    tabs.forEach(function(t){
+      var sel=t.dataset.tab===id;
+      t.setAttribute('aria-selected',sel?'true':'false');
+      t.tabIndex=sel?0:-1;
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){set(t.dataset.tab);t.focus();});
+    t.addEventListener('keydown',function(e){
+      var j=null;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown') j=(i+1)%tabs.length;
+      if(e.key==='ArrowLeft'||e.key==='ArrowUp') j=(i-1+tabs.length)%tabs.length;
+      if(j!==null){e.preventDefault();tabs[j].click();}
+    });
+  });
+  set('dpo');
+
+  var sc=document.getElementById('sc'), btn=document.getElementById('btn');
+  btn.addEventListener('click',function(){
+    var open=sc.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'Скрыть ответ':'Показать ответ';
+  });
+})();
+</script>
+</body>
+</html>

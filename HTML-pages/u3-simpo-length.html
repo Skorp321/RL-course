@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Length bias и нормировка SimPO — Раздел 3</title>
+<style>
+:root{--ink:#16213e;--paper:#f7f5f0;--accent:#1ab3b0;--reward:#e8a33d;--muted:#6b7280;--line:#dcd7cc}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.18;font-weight:400}
+h1{font-size:clamp(26px,6.4vw,34px);margin:0 0 4px}
+h2{font-size:clamp(20px,4.6vw,24px);margin:38px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:clamp(17px,4vw,19px);margin:0 0 6px}
+.track{display:block;width:100%;max-width:340px;height:auto;margin:10px 0 22px}
+.card{background:#fffdf9;border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin:22px 0}
+.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,4.4vw,20px);
+  background:#f2efe8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 10px 10px 0;
+  overflow-x:auto;white-space:nowrap;margin:14px 0}
+.note{color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:16px;background:#fffdf9}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#efece4;font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+.widget{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:24px 0}
+.widget h3{margin:0 0 10px;font-family:Georgia,serif;font-weight:400;font-size:19px}
+.controls{display:none;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+html.js .controls{display:flex}
+.seg{font:inherit;background:#efece4;color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px}
+.seg[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+html.js .panel{display:none}
+html.js .panel.on{display:block}
+.panel{margin-top:14px}
+html:not(.js) .panel{border-top:2px solid var(--line);padding-top:12px}
+.badge{display:inline-block;font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#f7f4ee;color:var(--muted)}
+.badge.bad{border-color:var(--reward);background:#fdf3e2;color:#8a5b12}
+.badge.good{border-color:var(--accent);background:#e8f6f5;color:#0d6b69}
+.bars{display:block;width:100%;height:auto;margin:8px 0}
+.ax{font-family:system-ui,sans-serif;font-size:12px;fill:var(--muted)}
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.ro{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f7f4ee}
+.ro span{display:block;font-size:13px;color:var(--muted)}
+.ro b{font-family:Georgia,serif;font-weight:400;font-size:21px}
+.takeaway{border-left:4px solid var(--reward);background:#fbf6ec;padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0}
+.takeaway p:last-child{margin-bottom:0}
+.selfcheck{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:16px 16px 18px;margin:30px 0 0}
+.selfcheck h2{margin:0 0 8px;font-size:19px}
+button{font:inherit;cursor:pointer;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--reward);outline-offset:2px;border-radius:6px}
+.answer-body{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+html.js .answer-body{display:none}
+html.js .open .answer-body{display:block}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){.ro b{font-size:18px}.card,.widget{padding:14px 12px}table{font-size:14px}}
+.fblock{border:1px solid var(--line);border-radius:12px;background:#fffdf9;margin:12px 0;overflow:hidden}
+.fblock>summary{cursor:pointer;padding:12px 14px;font-size:16px;list-style:none}
+.fblock>summary::-webkit-details-marker{display:none}
+.fblock>summary::before{content:"\25B8 ";color:var(--accent)}
+.fblock[open]>summary::before{content:"\25BE "}
+.fblock>summary b{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+.fblock>summary:focus-visible{outline:3px solid var(--reward);outline-offset:-3px;border-radius:12px}
+.fbody{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.fbody pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;
+background:#f2efe8;border-left:4px solid var(--accent);padding:10px 12px;border-radius:0 10px 10px 0;
+white-space:pre-wrap;overflow-x:auto;margin:12px 0}
+.fbody p{font-size:15px;margin:8px 0}
+.flab{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.fnum{background:#fdf7ec;border:1px dashed var(--reward);border-radius:10px;padding:8px 10px;font-size:14px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Length bias и нормировка SimPO</h1>
+<p class="lead">Один и тот же датасет, одна и та же модель — но стоит поделить сумму лог-вероятностей на длину ответа, как победитель пары меняется местами. Это ядро SimPO: награда, совпадающая с тем, чем реально ранжируют ответы при генерации.</p>
+
+<svg class="track" viewBox="0 0 340 40" role="img" aria-label="Трек rollout: пять шагов, активен второй">
+<line x1="18" y1="20" x2="322" y2="20" stroke="#dcd7cc" stroke-width="3"/>
+<circle cx="18" cy="20" r="7" fill="#f7f5f0" stroke="#6b7280" stroke-width="2"/>
+<circle cx="94" cy="20" r="9" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+<circle cx="170" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+<circle cx="246" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+<circle cx="322" cy="20" r="7" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+</svg>
+
+<h2>Что считает DPO и почему это ловушка</h2>
+<p>Неявная награда в DPO устроена как <i>сумма</i> лог-вероятностей по всем токенам ответа (с лог-отношением к референсу). Сумма растёт по модулю вместе с длиной: длинный ответ всегда «дешевле» по сумме, чем короткий. Оптимизация такой суммы вынуждена раздувать вероятности длинных ответов, а короткие — наказывать, даже если они лучше по содержанию. Отсюда два известных симптома:</p>
+<p>① смещение обучения в сторону длины (length bias); ② разрыв «трейн vs инференс»: декодер и beam search сравнивают кандидатов по <b>средней</b> лог-вероятности на токен, а не по сумме — у DPO-моделей ранжирование по средней лог-вероятности оказывается верным лишь примерно для половины обучающих троек.</p>
+
+<h2>SimPO: среднее по токенам плюс запас γ</h2>
+<div class="card">
+<div class="formula">r<sub>SimPO</sub>(x,y) = (β / |y|) · Σ<sub>i</sub> log π<sub>θ</sub>(y<sub>i</sub>|x, y<sub>&lt;i</sub>)</div>
+<div class="formula">L<sub>SimPO</sub> = −log σ( β/|y<sub>w</sub>|·Σlog π(y<sub>w</sub>) − β/|y<sub>ℓ</sub>|·Σlog π(y<sub>ℓ</sub>) − γ )</div>
+<p>Первое: усреднение по токенам убирает длину из множителя и одновременно делает метрику обучения равной метрике генерации. Второе: референсная модель исчезает вовсе — в награде остались только вероятности обучаемой политики, то есть минус одна копия модели в памяти. Третье: целевой запас γ (типично 0,5–1,4) не даёт лоссу насыщаться на легко ранжированных парах — мало «чуть» превзойти rival, нужно превысить разницу нарядов на γ.</p>
+</div>
+
+<h2>Числа, на которых всё переворачивается</h2>
+<p>Возьмём пару из верифицированного примера раздела (S3-02). Модель уже немного обучена, и обе суммы отрицательны — как и бывает с суммами лог-вероятностей.</p>
+
+<table>
+<thead><tr><th>Ответ</th><th>Длина |y|</th><th>Σ log π<sub>θ</sub></th><th>Сумма: кто «лучше»?</th><th>SimPO: r = β·Σ/|y|, β = 2</th></tr></thead>
+<tbody>
+<tr><td>chosen (y<sub>w</sub>)</td><td>300</td><td>−150</td><td>хуже: −150 &lt; −35</td><td>r<sub>c</sub> = 2·(−150)/300 = <b>−1,0</b></td></tr>
+<tr><td>rejected (y<sub>ℓ</sub>)</td><td>50</td><td>−35</td><td>«лидирует»: −35 &gt; −150</td><td>r<sub>r</sub> = 2·(−35)/50 = <b>−1,4</b></td></tr>
+</tbody>
+</table>
+
+<h2>Интерактив: A/B — с нормировкой и без</h2>
+<p>Переключите режим и посмотрите, кто лидирует и чему равен лосс пары при γ = 0,5.</p>
+
+<div class="widget">
+<h3>Пара: chosen |y| = 300 против rejected |y| = 50 · β = 2 · γ = 0,5</h3>
+<div class="controls" role="group" aria-label="Режим расчёта награды">
+<button type="button" class="seg" id="btnRaw" data-mode="raw" aria-pressed="false">A · без нормировки (сумма)</button>
+<button type="button" class="seg" id="btnNorm" data-mode="norm" aria-pressed="true">B · SimPO (среднее на токен)</button>
+</div>
+
+<!-- РЕЖИМ A -->
+<section class="panel" id="p-raw" data-panel="raw" aria-label="Режим без нормировки по длине">
+<p><span class="badge bad">Лидирует rejected — ранжирование перевёрнуто</span></p>
+<svg class="bars" viewBox="0 0 640 150" role="img" aria-labelledby="tA">
+<title id="tA">Шкала суммарных лог-вероятностей: rejected −35 правее, чем chosen −150</title>
+<line x1="40" y1="100" x2="610" y2="100" stroke="#dcd7cc" stroke-width="3"/>
+<g class="ax"><text x="34" y="122">−160</text><text x="300" y="122">−90</text><text x="580" y="122">−20</text></g>
+<g stroke="#dcd7cc" stroke-width="1"><line x1="40" y1="94" x2="40" y2="106"/><line x1="325" y1="94" x2="325" y2="106"/><line x1="610" y1="94" x2="610" y2="106"/></g>
+<circle cx="62" cy="100" r="9" fill="#6b7280" stroke="#16213e" stroke-width="2"/>
+<text class="ax" x="20" y="76" style="fill:#16213e">chosen −150</text>
+<circle cx="573" cy="100" r="9" fill="#e8a33d" stroke="#16213e" stroke-width="2"/>
+<text class="ax" x="510" y="76" style="fill:#16213e">rejected −35</text>
+<text class="ax" x="40" y="142">чем правее, тем выше «награда» = Σ log π · чем длиннее ответ, тем левее он автоматически</text>
+</svg>
+<div class="readout">
+<div class="ro"><span>маржа m = −150 − (−35)</span><b>−115</b></div>
+<div class="ro"><span>вывод</span><b style="font-size:16px">пара обучалась бы «в обратную сторону»</b></div>
+</div>
+<p class="note">На кривой лосса −log σ(m) это далеко за левой границей экрана: лосс сидит на линейном хвосте (растёт примерно как |m|), вес градиента ≈ 1. Пара выглядела бы как катастрофическая ошибка ранжирования, хотя единственное её отличие — длина.</p>
+</section>
+
+<!-- РЕЖИМ B -->
+<section class="panel on" id="p-norm" data-panel="norm" aria-label="Режим SimPO с нормировкой по длине">
+<p><span class="badge good">Лидирует chosen — ранжирование верное</span></p>
+<svg class="bars" viewBox="0 0 640 150" role="img" aria-labelledby="tB">
+<title id="tB">Шкала наград SimPO: chosen −1,0 правее, чем rejected −1,4</title>
+<line x1="40" y1="100" x2="610" y2="100" stroke="#dcd7cc" stroke-width="3"/>
+<g class="ax"><text x="34" y="122">−1,6</text><text x="300" y="122">−1,2</text><text x="586" y="122">−0,8</text></g>
+<g stroke="#dcd7cc" stroke-width="1"><line x1="40" y1="94" x2="40" y2="106"/><line x1="325" y1="94" x2="325" y2="106"/><line x1="610" y1="94" x2="610" y2="106"/></g>
+<circle cx="513" cy="100" r="9" fill="#1ab3b0" stroke="#16213e" stroke-width="2"/>
+<text class="ax" x="452" y="76" style="fill:#16213e">chosen r = −1,0</text>
+<circle cx="183" cy="100" r="9" fill="#e8a33d" stroke="#16213e" stroke-width="2"/>
+<text class="ax" x="122" y="76" style="fill:#16213e">rejected r = −1,4</text>
+<text class="ax" x="40" y="142">r = β · Σ log π / |y| — длина делит сумму, сравнение становится честным на токен</text>
+</svg>
+<div class="readout">
+<div class="ro"><span>аргумент σ = r<sub>c</sub> − r<sub>r</sub> − γ</span><b>−0,1</b></div>
+<div class="ro"><span>лосс L = −log σ(−0,1)</span><b>0,7444</b></div>
+<div class="ro"><span>вес градиента σ(0,1)</span><b>0,5250</b></div>
+</div>
+<p class="note">Контрольные числа журнала верификации S3-02: r<sub>c</sub> = −1,0; r<sub>r</sub> = −1,4; лосс ≈ 0,7444. Без length-нормировки ранжирование переворачивается.</p>
+</section>
+</div>
+
+<div class="takeaway">
+<p><b>Что заметить.</b> Деление на длину <i>переворачивает ранжирование пары</i>: по сумме лидировал более короткий rejected (−35 &gt; −150), по среднему на токен лидирует chosen (−1,0 &gt; −1,4). Тот же самый шаг убирает и потребность в ref-модели, и разрыв с метрикой декодера.</p>
+<p><b>Вывод.</b> Обратите внимание на знак аргумента сигмоиды: запас γ = 0,5 больше фактической разницы наград (0,4), поэтому аргумент остаётся отрицательным (−0,1), а лосс 0,7444 — чуть выше ln 2 ≈ 0,693. То есть пара считается «недообученной» и продолжает давать градиент, несмотря на правильное ранжирование: ровно ради этого γ и вводят — не дать лоссу умереть на лёгких примерах. И честная оговорка: бенчмарки вроде AlpacaEval сами смещены в пользу коротких ёмких ответов, а length-normalized награда коротким благоприятствует — часть заявленного преимущества циклична, проверяйте на своём домене.</p>
+</div>
+
+<div class="selfcheck" id="sc">
+<h2>Мини-самопроверка</h2>
+<p>Для той же пары уменьшим запас до γ = 0,3. Какой станет аргумент сигмоиды, каким будет лосс (сравните с ln 2 ≈ 0,693) и изменится ли порядок ответов? А теперь подумайте: что произойдёт с этим же примером, если оставить γ = 0,5, но вернуть в награду сумму вместо среднего?</p>
+<button type="button" id="btn" aria-expanded="false" aria-controls="ans">Показать ответ</button>
+<div class="answer-body" id="ans">
+<p>Аргумент: −1,0 − (−1,4) − 0,3 = +0,1. Лосс L = −log σ(0,1) ≈ 0,6444 — уже <i>ниже</i> ln 2, вес градиента σ(−0,1) ≈ 0,475: пара всё ещё учит, но слабее. Порядок ответов не меняется — его задают нормированные награды, γ только сдвигает порог насыщения.</p>
+<p>Если вернуть сумму вместо среднего, маржа снова станет −115: обучение начнёт поднимать вероятность короткого отвергнутого ответа и подавлять длинный выбранный. Никакой γ здесь не поможет — он сдвигает уровень, но не меняет знак смещения, внесённого длиной.</p>
+</div>
+</div>
+<h2>Разбор формул</h2>
+<p class="note">Подробные разборы формул этого узла: раскройте карточку — формула, обозначения, смысл, границы применимости, типовые ошибки и верифицированный числовой пример (там, где он есть).</p>
+<details class="fblock">
+<summary><b>Средняя лог-вероятность ответа на токен ℓ_avg</b> — метрика, которой реально пользуется декодер при генерации</summary>
+<div class="fbody">
+<pre>ℓ_avg(x,y) = ( 1 / |y| ) · Σ_{i=1}^{|y|} log π_θ( y_i | x, y_{&lt;i} )</pre>
+<p><span class="flab">Символы</span> <code>ℓ_avg(x,y) ≤ 0</code> — средняя лог-вероятность на токен, ℝ; именно ею beam search и ранжирование кандидатов сравнивают ответы при генерации; <code>|y|</code> — длина ответа в токенах, целое &gt; 0, знаменатель нормировки (без него лог-сумма растёт по модулю с длиной); <code>Σ_{i=1}^{|y|}</code> — сумма по позициям токенов ответа, prompt-токены в сумму не входят; <code>log π_θ( y_i | x, y_{&lt;i} ) ∈ (−∞; 0]</code> — натуральный логарифм вероятности i-го токена при условии промпта и префикса.</p>
+<p><span class="flab">Смысл</span> из цепного правила π_θ(y|x) = Π_i π_θ(y_i|x,y_{&lt;i}) берём логарифм (произведение → сумма) и делим на длину. Соотношение «сумма против среднего»: log π_θ(y|x) = |y|·ℓ_avg(x,y), поэтому при равных ℓ_avg более длинный ответ имеет большую сумму — оптимизация суммы вынуждает раздувать вероятности длинных ответов. DPO оптимизирует сумму, а генерирует по среднему: из-за этого расхождения у DPO-моделей ранжирование по средней лог-вероятности верно лишь примерно для половины обучающих троек. SimPO устраняет разрыв, сделав β·ℓ_avg самой наградой.</p>
+<p><span class="flab">Границы применимости</span> ℓ_avg благоприятствует коротким ответам (меньше шансов встретить маловероятный токен), поэтому бенчмарки, смещённые в пользу коротких ёмких ответов, дают length-normalized методам циклическое преимущество. Для ответов разной длины сравнивать сырые суммы некорректно. В мультитурновых диалогах сумма берётся только по токенам ассистента.</p>
+<p><span class="flab">Типовые ошибки</span> (1) сравнивают лог-правдоподобия ответов разной длины без нормировки; (2) включают prompt-токены в сумму/среднее; (3) используют среднюю лог-вероятность как единственную метрику качества — она чувствительна к длине и к редким токенам.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Length-normalized награда SimPO</b> — средняя лог-вероятность на токен, умноженная на β; ref-модель не нужна</summary>
+<div class="fbody">
+<pre>r_SimPO(x,y) = ( β / |y| ) · log π_θ(y|x) = ( β / |y| ) · Σ_{i=1}^{|y|} log π_θ( y_i | x, y_{&lt;i} )</pre>
+<p><span class="flab">Символы</span> <code>r_SimPO(x,y)</code> — неявная награда SimPO, ℝ (≤ 0 при β &gt; 0), сравнима только внутри одного x; <code>β &gt; 0</code> — масштаб наград, типовая стартовая точка ≈ 2,0 (против ≈ 0,1 у DPO); <code>|y|</code> — длина ответа в токенах, целое &gt; 0, знаменатель нормировки; <code>log π_θ(y|x) = Σ_i log π_θ(y_i|x,y_{&lt;i}) ≤ 0</code> — логарифм полной вероятности ответа в натах; отсутствие символа <code>π_ref</code>: референсная модель в SimPO не используется (reference-free).</p>
+<p><span class="flab">Смысл</span> награда = средняя лог-вероятность ответа на токен, умноженная на β, то есть ровно та метрика, которой beam search и ранжирование кандидатов сравнивают ответы при генерации, — устраняется разрыв «трейн vs инференс» (тот самый факт про ~50% согласованных троек у DPO). Побочный эффект: без лог-отношения к ref референсная модель больше не нужна вовсе — экономия памяти и одна модель в контуре меньше. Без нормировки по длине оптимизация суммы вынуждала бы раздувать вероятности длинных ответов, отсюда деградация (показано в абляции авторов). Для сравнения: у DPO неявная награда β·log(π_θ/π_ref) — сумма лог-вероятностей с вычитанием ref; здесь — среднее по токенам и никакого ref.</p>
+<p><span class="flab">Границы применимости</span> length-normalized награда благоприятствует коротким ответам, а бенчмарки (AlpacaEval 2, Arena-Hard) сами смещены в пользу коротких ёмких ответов — часть преимущества циклична (интерпретация лектора, проверять на целевом домене). Для задач, где длина содержательна (простыни кода, длинные рассуждения), такая нормировка систематически занижает нужные ответы. Награда сравнима только при одном x, как и любая неявная награда.</p>
+<p><span class="flab">Типовые ошибки</span> (1) забывают делить на |y| — тогда ранжирование пары переворачивается (подтверждено в верификации S3-02); (2) переносят β из DPO (0,1) вместо порядка 2,0; (3) считают награду по prompt-токенам или по маске, включающей реплики пользователя.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> (ключ S3-02) нормированные по длине награды пары: r_c = −1,0 (chosen, |y|=300, Σlog π = −150) и r_r = −1,4 (rejected, |y|=50, Σlog π = −35) при β = 2. Второй метод сверки — прямой под счёт. Дополнительно зафиксировано: <b>без length-нормировки ранжирование переворачивается</b> (по сумме лидировал rejected: −35 &gt; −150). Статус — OK.</p>
+</div>
+</details>
+<details class="fblock">
+<summary><b>Лосс SimPO с целевым запасом γ</b> — логистический лосс Брэдли–Терри поверх нормированных наград, с отступом</summary>
+<div class="fbody">
+<pre>L_SimPO = − 𝔼_{(x, y_w, yₗ) ∼ D}[ log σ( ( β / |y_w| ) · log π_θ(y_w|x)
+                                   − ( β / |yₗ| ) · log π_θ(yₗ|x) − γ ) ]</pre>
+<p><span class="flab">Символы</span> <code>γ ≥ 0</code> — целевой запас (margin), типовой диапазон 0,5–1,4: требует превысить разницу наград не «чуть», а на γ; <code>β &gt; 0</code> — масштаб награды, старт ≈ 2,0; <code>|y_w|</code> и <code>|yₗ|</code> — длины выбранного и отвергнутого ответов, целые &gt; 0, <b>разные</b> знаменатели — в этом суть; <code>(β/|y_w|)·log π_θ(y_w|x) = r_SimPO(x,y_w)</code> и аналогично для rejected; <code>π_θ</code> — единственная модель (ref отсутствует); аргумент сигмоиды: r_SimPO(x,y_w) − r_SimPO(x,yₗ) − γ.</p>
+<p><span class="flab">Смысл</span> это логистический лосс Брэдли–Терри поверх length-normalized наград с добавленным отступом γ. Запас не даёт лоссу насыщаться на легко ранжированных парах: модель обязана держать разницу наград не меньше γ, иначе лосс продолжает расти. Combined-эффект трёх идей: согласованность трейна с инференсом (средняя лог-вероятность) + защита от преждевременного насыщения (γ) + отсутствие ref-модели (экономия памяти). Отличие от DPO формально в трёх пунктах: (а) награда — среднее по токенам, а не сумма; (б) нет члена с π_ref, следовательно нет связи с KL-рамкой и β как температурой KL; (в) в аргумент сигмоиды вычитается γ.</p>
+<p><span class="flab">Границы применимости</span> reference-free означает потерю KL-«якоря»: ограничитель на дрейф от SFT отсутствует, поэтому риск переобучения/деградации формата выше, а β и γ приходится подбирать по своему eval. Length-bias: награда благоприятствует коротким ответам, а смещённые к краткости бенчмарки дают циклическое преимущество — проверять на целевом домене. Данные офлайн → off-policy squeezing не снят (в отличие от итеративных схем).</p>
+<p><span class="flab">Типовые ошибки</span> (1) применяют один знаменатель |y| к обоим ответам (должны быть |y_w| и |yₗ| раздельно); (2) ставят γ = 0 и наблюдают насыщение на лёгких парах, либо γ слишком велик и лосс не сходится; (3) переносят β из DPO; (4) судят о методе только по AlpacaEval/Arena-Hard, не проверяя длину ответов на своём домене.</p>
+<p class="fnum"><span class="flab">Числовой пример</span> (ключ S3-02) награды r_c = −1,0 и r_r = −1,4, запас γ = 0,5: аргумент сигмоиды −1,0 − (−1,4) − 0,5 = −0,1, значение лосса L ≈ 0,7444 (чуть выше ln 2 ≈ 0,693 — пара считается «недообученной» и продолжает давать градиент). Второй метод сверки — прямой под счёт. Статус — OK.</p>
+</div>
+</details>
+
+<footer>
+Раздел 3 курса «Обучение с подкреплением для LLM» · узел u3-simpo. Контрольные числа — журнал верификации S3-02 (r<sub>c</sub> = −1,0; r<sub>r</sub> = −1,4; аргумент σ = −0,1; L ≈ 0,7444). Формулы — по лекции раздела 3 (SimPO, Meng, Xia &amp; Chen, NeurIPS 2024).
+</footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement; root.className+=' js';
+  var segs=[document.getElementById('btnRaw'),document.getElementById('btnNorm')];
+  var panels={raw:document.getElementById('p-raw'),norm:document.getElementById('p-norm')};
+  function set(mode){
+    Object.keys(panels).forEach(function(k){panels[k].classList.toggle('on',k===mode);});
+    segs.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.mode===mode?'true':'false');});
+  }
+  segs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.mode);});});
+  set('norm');
+
+  var sc=document.getElementById('sc'), btn=document.getElementById('btn');
+  btn.addEventListener('click',function(){
+    var open=sc.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.textContent=open?'Скрыть ответ':'Показать ответ';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карта интерактивных тем — Обучение с подкреплением для LLM</title>
+<style>
+:root{--ink:#16213e;--paper:#f7f5f0;--accent:#1ab3b0;--reward:#e8a33d;--muted:#6b7280;--line:#dcd7cc}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.6;margin:0;background:var(--paper);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(24px,5vw,32px);margin:0 0 4px}
+h2{font-size:clamp(19px,4vw,23px);margin:40px 0 4px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.sub{color:var(--muted);margin:0 0 8px}
+.track{display:block;width:100%;height:auto;margin:10px 0 22px}
+ol.topics{list-style:none;margin:8px 0 0;padding:0}
+ol.topics li{border:1px solid var(--line);border-left:4px solid var(--accent);background:#fffdf9;border-radius:8px;padding:12px 14px;margin:10px 0}
+ol.topics li a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px solid var(--accent)}
+ol.topics li a:hover{color:var(--accent)}
+ol.topics li .desc{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+ol.topics li .pat{display:inline-block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.note{background:#fdf6e8;border:1px solid var(--reward);border-radius:8px;padding:12px 14px;font-size:15px;margin:28px 0}
+.legend{font-size:14px;color:var(--muted)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--reward);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:420px){body{font-size:16px}main{padding:20px 12px 48px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Обучение с подкреплением для LLM</h1>
+<p class="sub">Интерактивная карта тем · спецкурс для ML-инженеров · 15 страниц по 5 разделам</p>
+<svg class="track" viewBox="0 0 640 34" role="img" aria-label="Сигнатурный трек rollout: пять разделов курса">
+<line x1="20" y1="17" x2="620" y2="17" stroke="#dcd7cc" stroke-width="3"/>
+<circle cx="60" cy="17" r="9" fill="#1ab3b0"/><text x="60" y="34" text-anchor="middle" font-size="10" fill="#6b7280">фундамент</text>
+<circle cx="190" cy="17" r="9" fill="#e8a33d"/><text x="190" y="34" text-anchor="middle" font-size="10" fill="#6b7280">RLHF</text>
+<circle cx="320" cy="17" r="9" fill="#e8a33d"/><text x="320" y="34" text-anchor="middle" font-size="10" fill="#6b7280">DPO</text>
+<circle cx="450" cy="17" r="9" fill="#e8a33d"/><text x="450" y="34" text-anchor="middle" font-size="10" fill="#6b7280">RLVR</text>
+<circle cx="580" cy="17" r="9" fill="#e8a33d"/><text x="580" y="34" text-anchor="middle" font-size="10" fill="#6b7280">агенты</text>
+</svg>
+<p class="legend">Порядок тем внутри раздела — по логическим зависимостям (сначала предпосылка, затем зависящая от неё тема). Каждая страница самодостаточна: открывается без остальных файлов, читается и с выключенным JavaScript. Все числовые примеры совпадают с верифицированным банком заданий. Внизу каждой страницы — раскрывающаяся секция «Разбор формул»: каждая формула темы с пояснением всех символов, смыслом, границами применимости и типовыми ошибками.</p>
+
+<h2>Раздел 1 · Фундамент: RL как механизм пост-тренинга</h2>
+<ol class="topics">
+<li><a href="u1-gae.html">GAE: обобщённая оценка преимущества</a><span class="pat">степпер</span><span class="desc">Как λ смешивает монте-карловский возврат и временны́е различия; пошаговый разбор эпизода из трёх токенов (δ = 0; 0; 0,5 → Â = 0,125 / 0,25 / 0,5).</span></li>
+<li><a href="u1-ppo-clip.html">Зачем PPO нужен клиппинг</a><span class="pat">слайдер</span><span class="desc">Две ветки объектива min(w·Â, clip(w)·Â) на одном графике; контрольные точки w = 1,5 → 2,4 и w = 0,5, Â = −1 → −0,8.</span></li>
+<li><a href="u1-kl-penalty.html">KL-штраф: узда на политику</a><span class="pat">слайдер</span><span class="desc">Как штраф β·Σ(log π − log π_ref) считает награду (ΣΔ = 0,4 → 1,92) и почему он не спасает от переоптимизации модели наград.</span></li>
+</ol>
+
+<h2>Раздел 2 · Классический RLHF: модель наград + PPO</h2>
+<ol class="topics">
+<li><a href="u2-bt-rm.html">Bradley–Terry: модель наград из сравнений</a><span class="pat">слайдер</span><span class="desc">Лосс −log σ(r_w − r_l) на трёх парах (среднее ≈ 0,485, точность 2/3); что происходит, когда раздувать уверенность рейтинга.</span></li>
+<li><a href="u2-kl-token.html">Два KL-оценщика: k1 против k3</a><span class="pat">A/B</span><span class="desc">Один и тот же ответ, две оценки расхождения: Σk1 = −0,4 (может быть отрицательным!) против Σk3 ≈ 0,185 (всегда ≥ 0).</span></li>
+<li><a href="u2-reward-overopt.html">Переоптимизация награды: Goodhart в RLHF</a><span class="pat">слайдер</span><span class="desc">Две кривые против KL-бюджета: proxy-награда всё растёт, истинное качество уже падает (пик 0,98 при KL = 3, разрыв 1,55 при KL = 8).</span></li>
+</ol>
+
+<h2>Раздел 3 · Семейство DPO: прямая оптимизация предпочтений</h2>
+<ol class="topics">
+<li><a href="u3-dpo-loss.html">Лосс DPO: пара превращается в градиент</a><span class="pat">слайдер</span><span class="desc">L = −log σ(m) с трассировкой вывода из четырёх шагов (π* ∝ π_ref·exp(r/β) → инверсия → сокращение Z(x)); m = 1,4 → L ≈ 0,2204.</span></li>
+<li><a href="u3-simpo-length.html">Length bias и нормировка SimPO</a><span class="pat">A/B</span><span class="desc">Деление на длину переворачивает ранжирование: без нормировки «лидирует» короткий rejected, с нормировкой — длинный chosen (L ≈ 0,7444).</span></li>
+<li><a href="u3-family-map.html">Карта семейства: DPO · IPO · KTO · ORPO · SimPO</a><span class="pat">вкладки</span><span class="desc">Пять методов по осям «пары? ref-модель? риск», контрольный расчёт ORPO (ρ = 1/6, L ≈ 0,9345) и дерево выбора метода.</span></li>
+</ol>
+
+<h2>Раздел 4 · RLVR и reasoning-модели (фронтир 2024–2026)</h2>
+<ol class="topics">
+<li><a href="u4-r1-pipeline.html">Пайплайн DeepSeek-R1: стадии и зачем каждая</a><span class="pat">трассировка</span><span class="desc">Cold-start SFT → RL reasoning → rejection sampling → RL all-scenarios (плюс ветка R1-Zero): что решает каждая стадия и чем платит.</span></li>
+<li><a href="u4-grpo-adv.html">GRPO: преимущество вместо критика</a><span class="pat">слайдер</span><span class="desc">Групповая нормировка наград: 3 верных из 8 → A⁺ ≈ +1,291 / A⁻ ≈ −0,775; при нулевой дисперсии группы градиента нет вовсе.</span></li>
+<li><a href="u4-passatk.html">pass@k без магии: unbiased-оценка</a><span class="pat">слайдер</span><span class="desc">Формула 1 − C(n−c,k)/C(n,k) «в столбик»: 24/45 ≈ 0,533 против наивной (c/n)^k; связь с difficulty filtering.</span></li>
+</ol>
+
+<h2>Раздел 5 · Агентный RL, инфраструктура, проект</h2>
+<ol class="topics">
+<li><a href="u5-credit.html">Присвоение заслуг в multi-turn: чья была победа?</a><span class="pat">степпер</span><span class="desc">Три хода агента, возвраты G = (1,01; 0,90; 1,00) и преимущества A = (0,21; 0,40; 0,40): как терминальная награда достаётся ранним ходам.</span></li>
+<li><a href="u5-rollout-cost.html">Сколько стоит один шаг GRPO</a><span class="pat">слайдер</span><span class="desc">Партия промптов → токены → GPU-часы: 512 промптов = 33,5 млн токенов ≈ 18,6 GPU-ч на шаг ≈ 5592 GPU-ч за 300 шагов.</span></li>
+<li><a href="u5-stats.html">Значимо ли улучшение после RL на малой выборке</a><span class="pat">A/B + слайдер</span><span class="desc">Wilson CI, z-тест и точный McNemar: 12/20 против 15/20 — не значимо (p ≈ 0,27…0,31); 20 задач — анекдот, а не бенчмарк.</span></li>
+</ol>
+
+<div class="note"><strong>Как учиться по карте.</strong> Страницы — формативный материал для самопроверки понимания; оценочные формулировки живут только в банке заданий преподавателя и сюда не переносились. Числа всех виджетов взяты из журнала двойной верификации ответов, поэтому страница и банк заданий никогда не расходятся.</div>
+</main>
+</body>
+</html>

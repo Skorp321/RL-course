@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pass@k без магии: unbiased-оценка — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+main{max-width:760px;margin:0 auto;padding:28px 16px 72px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;color:var(--ink)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:19px;margin-bottom:18px}
+.muted{color:var(--muted)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.92em;background:#efece4;padding:1px 5px;border-radius:5px}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:0 0 20px}
+.formula{background:#f1eee6;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:0 0 14px;font-family:Georgia,serif;font-size:18px;overflow-x:auto}
+.widget{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 20px}
+.widget legend,.widget h2{font-family:Georgia,serif;font-size:20px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 16px;margin:0 0 16px}
+legend{padding:0 8px;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;margin:6px 0 4px}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{flex:1 1 130px;min-width:110px;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:22px;font-family:Georgia,serif}
+.stat span{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:7px;justify-content:center;margin:10px 0 14px;flex-wrap:wrap}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:#fffdf8}
+.dot.ok{background:var(--accent);border-color:var(--accent)}
+.dot.bad{background:var(--reward);border-color:var(--reward)}
+.calc{background:var(--paper);border:1px dashed var(--line);border-radius:10px;
+  padding:12px 14px;margin:10px 0;font-family:Georgia,serif;font-size:18px;overflow-x:auto}
+.warn{display:none;background:#fdf3e3;border:1px solid var(--reward);border-radius:10px;
+  padding:10px 12px;margin:8px 0;font-weight:600}
+.warn.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;background:#fffdf8}
+th{background:var(--paper);font-weight:700}
+td.hi{background:#e7f5f4;font-weight:700}
+.tbl-wrap{overflow-x:auto}
+.note{font-size:15px;color:var(--muted)}
+.takeaway{background:#e7f5f4;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:14px 0 4px}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+details{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:8px}
+.fblock{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.fblock summary{cursor:pointer;font-weight:400}
+.fblock summary b{font-weight:700}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.fblock pre{white-space:pre-wrap;background:#f1eee6;border-left:4px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0 12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;overflow-x:auto}
+.fblock h4{font-family:Georgia,"Times New Roman",serif;font-size:16px;margin:12px 0 4px;color:var(--ink)}
+.fblock p{margin:0 0 10px}
+.fblock ul{margin:0 0 10px;padding-left:20px}
+.fblock li{margin-bottom:4px;font-size:15px}
+.fblock code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.9em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;font-size:14px;color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media (max-width:420px){
+  h1{font-size:25px}
+  .stat b{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>pass@k без магии: unbiased-оценка</h1>
+  <p class="lead">«Модель решает 53% задач при k = 2» — звучит как магия чисел. На самом деле это
+  обычная доля удачных исходов, посчитанная по подвыборкам. Разберём формулу до биномиальных
+  коэффициентов, которые считаются в столбик.</p>
+  <!-- сигнатурный трек rollout -->
+  <svg class="track" viewBox="0 0 320 44" role="img" aria-label="Трек rollout: пять узлов, активен третий">
+    <line x1="24" y1="22" x2="296" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+    <circle cx="24"  cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="92"  cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="160" cy="22" r="10" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+    <circle cx="228" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="296" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+  </svg>
+</header>
+
+<section class="card">
+  <h2>Задача измерения</h2>
+  <p>Нам нужно знать вероятность того, что модель решит задачу <b>хотя бы одной</b> из k
+  независимых генераций. Прямая оценка «доля успешных среди n» отвечает на другой вопрос — про
+  одну генерацию (pass@1). Если нагенерировали n ответов и c из них верны, то честная оценка
+  pass@k строится перебором всех подмножеств размера k:</p>
+  <div class="formula">pass@k = 𝔼<sub>задач</sub> [ 1 − C(n − c, k) / C(n, k) ],&nbsp;&nbsp;n ≥ k</div>
+  <p>Читается человеческим языком: берём долю тех k-подборок из n генераций, в которых
+  <b>не оказалось ни одного</b> верного ответа, и вычитаем из единицы. Все C(n−c, k) «полностью
+  провальных» подборок живут внутри множества неудач — поэтому эта оценка несмещённая
+  (unbiased) по задаче, в отличие от наивной (c/n)<sup>k</sup>, которая занижает результат.</p>
+</section>
+
+<section class="card">
+  <h2>Почему не (c/n)<sup>k</sup></h2>
+  <ul>
+    <li><b>c/n</b> — оценка pass@1: вероятности успеха одной генерации.</li>
+    <li><b>(c/n)<sup>k</sup></b> — наивная оценка «все k подряд неверны… наоборот, все k верны»,
+        она путает «хотя бы один верный» с «каждый верный» и даёт систематически заниженное число.</li>
+    <li><b>1 − C(n−c,k)/C(n,k)</b> — «хотя бы один верный в подборке из k»: ровно то, что стоит
+        за заголовками «модель решает X% при k попытках».</li>
+  </ul>
+  <p class="note">При k = 1 обе записи совпадают: 1 − C(n−c,1)/C(n,1) = c/n. Расхождение
+  начинается с k = 2 и растёт с k.</p>
+</section>
+
+<section class="card">
+  <h2>C(n,k) — в столбик, без калькулятора</h2>
+  <p>C(n,k) — число способов выбрать k объектов из n без учёта порядка. Считается либо
+  произведением n·(n−1)…/(k!), либо по треугольнику Паскаля: каждый элемент — сумма двух
+  над ним. Для малых n, типичных в оценках pass@k, таблица помещается целиком.</p>
+  <div class="tbl-wrap">
+  <table aria-label="Биномиальные коэффициенты C(n,k), малые n">
+    <caption class="note">Строка n, столбцы k. Пример: C(10,2) = 45, C(7,2) = 21</caption>
+    <thead><tr><th>n \ k</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>1</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><th>2</th><td>1</td><td>2</td><td>1</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><th>3</th><td>1</td><td>3</td><td>3</td><td>1</td><td>—</td><td>—</td></tr>
+      <tr><th>4</th><td>1</td><td>4</td><td>6</td><td>4</td><td>1</td><td>—</td></tr>
+      <tr><th>5</th><td>1</td><td>5</td><td>10</td><td>10</td><td>5</td><td>1</td></tr>
+      <tr><th>6</th><td>1</td><td>6</td><td>15</td><td>20</td><td>15</td><td>6</td></tr>
+      <tr><th>7</th><td>1</td><td>7</td><td>21</td><td>35</td><td>35</td><td>21</td></tr>
+      <tr><th>8</th><td>1</td><td>8</td><td>28</td><td>56</td><td>70</td><td>56</td></tr>
+      <tr><th>9</th><td>1</td><td>9</td><td>36</td><td>84</td><td>126</td><td>126</td></tr>
+      <tr><th>10</th><td>1</td><td>10</td><td class="hi">45</td><td>120</td><td>210</td><td>252</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="widget" aria-labelledby="w1t">
+  <h2 id="w1t">Интерактив: пересчёт по формуле</h2>
+  <p>Задайте n — сколько генераций сделали, c — сколько верных, k — сколько берём в подборку.
+  Кружки: зелёные — верные ответы, оранжевые — неверные.</p>
+
+  <fieldset>
+    <legend>Параметры оценки</legend>
+    <label for="nslider">n — всего генераций: <output id="nv">10</output></label>
+    <input type="range" id="nslider" min="2" max="12" step="1" value="10" aria-describedby="nv">
+    <label for="kslider">k — размер подборки: <output id="kvv">2</output></label>
+    <input type="range" id="kslider" min="1" max="12" step="1" value="2" aria-describedby="kvv">
+    <label for="cslider">c — верных ответов: <output id="cv">3</output></label>
+    <input type="range" id="cslider" min="0" max="12" step="1" value="3" aria-describedby="cv">
+  </fieldset>
+
+  <div class="dots" id="dots" aria-hidden="true"><span class="dot ok"></span><span class="dot ok"></span><span class="dot ok"></span><span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span><span class="dot bad"></span></div>
+
+  <div class="readout">
+    <div class="stat"><b id="pkV">0,533</b><span>pass@k (unbiased)</span></div>
+    <div class="stat"><b id="p1V">0,30</b><span>pass@1 = c/n</span></div>
+    <div class="stat"><b id="naiveV">0,09</b><span>(c/n)<sup>k</sup> — наивно</span></div>
+  </div>
+
+  <div class="calc" id="calcBox">
+    pass@2 = 1 − C(7,2)/C(10,2) = 1 − 21/45 = 24/45 ≈ 0,533
+  </div>
+
+  <div class="warn" id="warnBox">Неверных ответов меньше, чем k: C(n−c, k) = 0 — любая подборка
+  из k обязательно содержит верный ответ, pass@k = 1.</div>
+
+  <p class="note">Стартовое состояние — контрольный расчёт журнала верификации (N4-03):
+  n = 10, k = 2, c = 3 → 1 − C(7,2)/C(10,2) = 24/45 ≈ 0,533; pass@1 = 0,30.</p>
+
+  <div class="takeaway"><b>Что заметить.</b> Один верный ответ из десяти (pass@1 = 0,10) уже
+  даёт pass@2 = 0,20 — удвоение попыток удваивает шанс. Но рост не линейный по k: чтобы
+  «дотянуть» редкий успех, k приходится брать десятками и сотнями — именно так устроено
+  лог-линейное покрытие из Large Language Monkeys. И помните про обратную сторону: большой k
+  ловит «угадайки» с неверными рассуждениями, отсюда метрика CoT-Pass@K.</div>
+</section>
+
+<details>
+  <summary>Самопроверка: почему при c = 0 оценка всегда ноль, а при c = n — всегда единица?</summary>
+  <p>Если c = 0, то C(n−0, k)/C(n, k) = 1: ни одна подборка не содержит верного ответа,
+  pass@k = 0 — но это лишь значит, что мы <em>не видели</em> успеха в n генерациях, а не что
+  он невозможен; отсюда требование «измерять pass@k при больших k» в споре о пределах RLVR.
+  Если c = n, то C(0, k) = 0 при любом k ≥ 1, и pass@k = 1: каждая подборка верна. Оба края —
+  те же нуль-дисперсионные группы, что обнуляют advantage в GRPO.</p>
+</details>
+
+<h2>Разбор формул</h2>
+
+<details class="fblock">
+  <summary><b>Unbiased pass@k</b> — оценка покрытия через биномиальные коэффициенты</summary>
+  <pre>pass@k = 𝔼_tasks [ 1 − C(n − c, k) / C(n, k) ]</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>n</code> — общее число сгенерированных образцов (rollout) на задачу, целое ≥ k</li>
+    <li><code>c</code> — число верных образцов среди n, целое от 0 до n</li>
+    <li><code>k</code> — размер выборки (сколько попыток «разрешено»), 1 ≤ k ≤ n</li>
+    <li><code>C(a, b)</code> — биномиальный коэффициент «a из b» = a! / (b!(a−b)!); C(a,b) := 0 при b &gt; a</li>
+    <li><code>pass@k</code> — вероятность, что хотя бы один из k случайно выбранных образцов верен; [0; 1]</li>
+    <li><code>𝔼_tasks</code> — среднее по задачам датасета</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Честная несмещённая оценка вероятности успеха при k попытках по конечной выборке из n
+  rollout: C(n−c,k)/C(n,k) — вероятность выбрать все k образцов из неверных, дополнение — «хотя бы
+  один верный». Эта оценка (Codex-статья Chen et al.) используется в дебатах о пределах RLVR:
+  Yue et al. сравнивают pass@1 и pass@256 при больших k именно так.</p>
+  <h4>Как читать</h4>
+  <p>1) сгенерировать n rollout, насчитать c верных; 2) на каждую k посчитать
+  1 − C(n−c,k)/C(n,k); 3) усреднить по задачам. Проверка крайних случаев: k = 1 даёт c/n (обычную
+  точность), c = 0 даёт 0.</p>
+  <h4>Границы применимости</h4>
+  <p>Образцы должны быть независимы и равновероятны (одна температура, один режим декода).
+  Требуется n существенно больше k для устойчивости; при c близко к n численную точность
+  факториальных формул считают через логарифмы гамма-функций. Наивная оценка (c/n)^k для «все k
+  неверны» смещена вниз (переоценивает pass@k), unbiased-версия обязана биномиальной схемой
+  «выборка без возвращения».</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Наивная оценка 1 − ((n−c)/n)^k вместо 1 − C(n−c,k)/C(n,k) — расхождение максимально при малом n и k, сравнимом с n.</li>
+    <li>Сравнивать pass@k разных работ при разных n — оценка зависит от размера пула.</li>
+    <li>Читать рост pass@1 как рост способности, не глядя на pass@большие-k (diversity collapse маскируется).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>По журналу верификации N4-03: пул из n = 10 rollout, из них c = 3 верных:
+  C(7,2)/C(10,2) = 21/45 → pass@2 = 1 − 21/45 = 24/45 ≈ 0,533; pass@1 = 0,30. Сверено двумя
+  методами: биномиальные коэффициенты vs прямая доля c/n — OK. (Наивная оценка
+  1 − (1 − 0,3)² дала бы 0,51 — смещение вниз.)</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Coverage — предел параллельного сэмплирования</b> — Large Language Monkeys</summary>
+  <pre>Coverage(N) = 1 − (1 − p)^N ≈ c·log(N)
+(эмпирически: покрытие растёт логарифмически по числу попыток)</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>N</code> — число независимых попыток (образцов) на задачу, целое ≥ 1</li>
+    <li><code>p</code> — вероятность решить задачу одной попыткой (success rate одиночного сэмпла)</li>
+    <li><code>Coverage(N)</code> — доля задач, решённых хотя бы одной из N попыток; [0; 1]</li>
+    <li><code>c</code> — эмпирический коэффициент (зависит от семейства моделей/домена)</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Событие «ни одна из N попыток не решила» имеет вероятность (1−p)^N, поэтому покрытие — его
+  дополнение. Эмпирический результат Brown et al.: coverage растёт по логарифму числа попыток на
+  порядки, до сотен и тысяч попыток — слабую модель массой попыток можно вывести выше одиночных
+  попыток сильной модели. Это формальная рамка для best-of-N/self-consistency: потолок семейства
+  parallel задан покрытием, а не алгоритмом rerank.</p>
+  <h4>Как читать</h4>
+  <p>1) оценить p модели на наборе; 2) возвести (1−p) в степень N; 3) вычесть из 1. Каждый
+  следующий «равный» прирост покрытия требует мультипликативно большего N — та же лог-линейная
+  картина, что и с train-time compute.</p>
+  <h4>Границы применимости</h4>
+  <p>Независимость попыток; однородность p по задачам (в реальности p распределён по задачам, и
+  кривая coverage — смесь кривых). Растёт только до потолка способностей базы: при p = 0 покрытие
+  не растёт никогда — связь с тезисом Yue et al. о пределах RLVR.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Путать coverage («хотя бы одна попытка верна») с точностью best-of-N при ограниченном reranker'е — без хорошего верификатора покрытие не конвертируется в успех.</li>
+    <li>Экстраполировать лог-линейный тренд далеко за измеренный диапазон N.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Majority voting (self-consistency)</b> — голосование по финальным ответам</summary>
+  <pre>ŷ = argmax_{a ∈ answers} count(a) ,  count(a) = #{ i : final(y_i) = a }</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>y_i</code> — i-я сгенерированная полная цепочка рассуждений с финальным ответом</li>
+    <li><code>final(y_i)</code> — извлечённый финальный ответ цепочки i (число/опция)</li>
+    <li><code>a</code> — кандидат среди уникальных финальных ответов</li>
+    <li><code>count(a)</code> — частота кандидата a в множестве из N цепочек, целое от 0 до N</li>
+    <li><code>ŷ</code> — победитель голосования (наиболее частый финальный ответ)</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Self-consistency: из множества различных путей рассуждения выбирается наиболее частый
+  финальный ответ — голосование по краю-вердикту, игнорирующее качество промежуточных шагов.
+  GSM8K: +17,9 % над greedy-CoT (Wang et al.). Именно majority voting поднимает pass@1 R1-Zero на
+  AIME 2024 с 71,0 % до 86,7 % (цитата результатов статьи R1).</p>
+  <h4>Как читать</h4>
+  <p>1) N цепочек при температуре &gt; 0; 2) извлечь финальные ответы парсером; 3) посчитать
+  частоты; 4) выбрать максимум (тай-брейк — по вероятности цепочки или первый). Стоимость —
+  N прогонов; выигрыш максимален, когда ошибки разнообразны, а верные ответы сходятся.</p>
+  <h4>Границы применимости</h4>
+  <p>Требует дискретного сопоставимого финального ответа (число, опция); для открытой генерации
+  не определена. Если систематические ошибки смещены (база устойчиво ошибается в одну сторону),
+  голосование закрепляет ошибку. Совпадение финалов не означает корректности шагов — контрапример
+  ловит CoT-Pass@K.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Голосовать по полным строкам ответа вместо канонизированных финалов (формат «0,5» vs «1/2» дробит голоса).</li>
+    <li>Подавать рост pass@1 majority voting как рост способности — это test-time ручка, предельный потолок — coverage(p, N).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера (числа 71,0 % → 86,7 % — цитата результатов статьи R1, не расчётный ключ).</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Best-of-N с верификатором</b> — превращение покрытия в точность через reranking</summary>
+  <pre>ŷ = argmax_{i=1..N} V(y_i)
+V(y) = r(y) (ORM-версия)   либо   V(y) = score_PRM(последний шаг y) (PRM-версия)</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>N</code> — число независимых кандидатов, сгенерированных на промпт</li>
+    <li><code>y_i</code> — i-й кандидат (полное решение)</li>
+    <li><code>V(y)</code> — скор верификатора/reranker'а для решения y; вещественный</li>
+    <li><code>r(y)</code> — outcome-награда (вердикт верификатора/ORM)</li>
+    <li><code>score_PRM(·)</code> — оценка процесса (вероятность успеха от шага по Math-Shepherd-подобной PRM)</li>
+    <li><code>ŷ</code> — отобранный для выдачи кандидат</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Из N параллельных кандидатов выдаётся не случайный и не «самый вероятный», а максимально
+  оценённый внешним скорером: rule-based верификатором, ORM или PRM. Это механика, превращающая
+  покрытие coverage(N) в реальную точность: без reranker'а лишние попытки не конвертируются в
+  успех. Snell et al. показывают, что наивный best-of-N не оптимален по бюджету — compute-optimal
+  allocation даёт &gt;4× эффективности.</p>
+  <h4>Как читать</h4>
+  <p>1) N кандидатов; 2) проскорить каждого; 3) argmax; 4) выдать. Для PRM-версии скор последнего
+  шага = оценка вероятности, что достройка от него ведёт к верному ответу (MC-ценность шага
+  Math-Shepherd).</p>
+  <h4>Границы применимости</h4>
+  <p>Качество упирается в калибровку V: переоптимизированный reranker эксплуатируется так же, как
+  RM (Goodhart). Разбор Snell et al.: при росте бюджета выигрыш beam-против-PRM тает и падает
+  ниже best-of-N. Потолок — coverage: если ни один кандидат не верен, argmax бессмысленна.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Выбирать по длине/вербальности вместо вердикта (эксплойт слабостей V).</li>
+    <li>Считать best-of-N монотонно полезным: при плохо откалиброванном V больше N — больше шансов выбрать уверенно-неверный кандидат.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<footer>
+  Курс «Обучение с подкреплением для LLM», раздел 4 (u4-testtime / u4-limits). Контрольные числа —
+  журнал верификации N4-03 (биномиальные коэффициенты сверены с долей c/n, статус OK). Контекст —
+  лекция 4.7–4.8 (Brown et al. 2407.21787; Yue et al. 2504.13837; Wen et al. 2506.14245).
+</footer>
+
+</main>
+<script>
+(function(){
+  "use strict";
+  function C(n, k){
+    if (k < 0 || k > n) return 0;
+    var r = 1, i;
+    for (i = 1; i <= k; i++){ r = r * (n - k + i) / i; }
+    return Math.round(r);
+  }
+  function num(x, d){ return x.toFixed(d).replace(".", ","); }
+  var ns = document.getElementById("nslider"),
+      ks = document.getElementById("kslider"),
+      cs = document.getElementById("cslider"),
+      nv = document.getElementById("nv"),
+      kvv = document.getElementById("kvv"),
+      cv = document.getElementById("cv"),
+      pkV = document.getElementById("pkV"),
+      p1V = document.getElementById("p1V"),
+      naiveV = document.getElementById("naiveV"),
+      calc = document.getElementById("calcBox"),
+      warn = document.getElementById("warnBox"),
+      dots = document.getElementById("dots");
+
+  function clampAll(){
+    var n = parseInt(ns.value, 10);
+    if (parseInt(ks.value, 10) > n){ ks.value = String(n); }
+    if (parseInt(cs.value, 10) > n){ cs.value = String(n); }
+    ks.max = String(n);
+    cs.max = String(n);
+    return n;
+  }
+
+  function upd(){
+    var n = clampAll(),
+        k = parseInt(ks.value, 10),
+        c = parseInt(cs.value, 10),
+        tot = C(n, k),
+        bad = C(n - c, k),
+        pk = tot === 0 ? 0 : 1 - bad / tot,
+        p1 = c / n,
+        naive = Math.pow(p1, k),
+        i, html = "";
+    nv.textContent = String(n);
+    kvv.textContent = String(k);
+    cv.textContent = String(c);
+    for (i = 0; i < n; i++){
+      html += '<span class="dot ' + (i < c ? "ok" : "bad") + '"></span>';
+    }
+    dots.innerHTML = html;
+    pkV.textContent = num(pk, 3);
+    p1V.textContent = num(p1, 2);
+    naiveV.textContent = num(naive, naive < 0.01 ? 3 : 2);
+    if (bad === 0 && tot > 0){
+      calc.textContent = "pass@" + k + " = 1 \u2212 C(" + (n - c) + "," + k + ")/C(" + n + "," +
+        k + ") = 1 \u2212 0/" + tot + " = 1";
+      warn.classList.add("on");
+    } else {
+      var numer = tot - bad;
+      calc.textContent = "pass@" + k + " = 1 \u2212 C(" + (n - c) + "," + k + ")/C(" + n + "," +
+        k + ") = 1 \u2212 " + bad + "/" + tot + " = " + numer + "/" + tot + " \u2248 " + num(pk, 3);
+      warn.classList.remove("on");
+    }
+  }
+  [ns, ks, cs].forEach(function(el){ el.addEventListener("input", upd); });
+  upd();
+})();
+</script>
+</body>
+</html>

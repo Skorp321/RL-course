@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пайплайн DeepSeek-R1: стадии и зачем каждая — Обучение с подкреплением для LLM</title>
+<style>
+:root{
+  --ink:#16213e; --paper:#f7f5f0; --accent:#1ab3b0; --reward:#e8a33d;
+  --muted:#6b7280; --line:#dcd7cc;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+main{max-width:760px;margin:0 auto;padding:28px 16px 72px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;color:var(--ink)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;margin-bottom:18px}
+.track{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 22px}
+.card{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:0 0 20px}
+.widget{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 20px}
+.note{font-size:15px;color:var(--muted)}
+.formula{background:#f1eee6;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:0 0 14px;font-family:Georgia,serif;font-size:18px;overflow-x:auto}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+
+/* --- трассировка --- */
+.trace{position:relative;margin:6px 0 18px}
+.trace svg{display:block;width:100%;height:auto}
+.nodes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.node-btn{
+  flex:1 1 150px;min-width:140px;text-align:left;cursor:pointer;
+  font:600 15px/1.35 system-ui,sans-serif;color:var(--ink);
+  background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;
+  transition:border-color .15s ease, background .15s ease;
+}
+.node-btn .idx{display:inline-block;width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--line);text-align:center;line-height:18px;margin-right:6px;font-size:13px}
+.node-btn[aria-pressed="true"]{border-color:var(--accent);background:#e7f5f4}
+.node-btn[aria-pressed="true"] .idx{background:var(--accent);border-color:var(--accent);color:#fff}
+.node-btn.alt{flex-basis:100%}
+.node-btn.alt[aria-pressed="true"]{border-color:var(--reward);background:#fdf3e3}
+.node-btn.alt[aria-pressed="true"] .idx{background:var(--reward);border-color:var(--reward);color:#fff}
+
+.stage{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;
+  background:#fffdf8;padding:14px 16px 6px;margin:0 0 12px;
+  transition:border-left-color .15s ease, box-shadow .15s ease}
+.stage.active{border-left-color:var(--accent);box-shadow:0 2px 0 rgba(26,179,176,.25)}
+.stage.active.alt{border-left-color:var(--reward)}
+.stage .tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stage.active .tag{color:var(--accent)}
+.stage.active.alt .tag{color:#a8701a}
+.pays{background:#fdf3e3;border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:16px}
+.pays b{color:#a8701a}
+.solves{background:#e7f5f4;border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:16px}
+.solves b{color:#0e7d7b}
+.takeaway{background:#e7f5f4;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:12px 14px;margin:14px 0 4px}
+details{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:8px}
+.fblock{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.fblock summary{cursor:pointer;font-weight:400}
+.fblock summary b{font-weight:700}
+.fblock summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.fblock pre{white-space:pre-wrap;background:#f1eee6;border-left:4px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:10px 12px;margin:10px 0 12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;overflow-x:auto}
+.fblock h4{font-family:Georgia,"Times New Roman",serif;font-size:16px;margin:12px 0 4px;color:var(--ink)}
+.fblock p{margin:0 0 10px}
+.fblock ul{margin:0 0 10px;padding-left:20px}
+.fblock li{margin-bottom:4px;font-size:15px}
+.fblock code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.9em;
+  background:#efece4;padding:1px 5px;border-radius:5px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;font-size:14px;color:var(--muted)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media (max-width:420px){
+  h1{font-size:25px}
+  .node-btn{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Пайплайн DeepSeek-R1: стадии и зачем каждая</h1>
+  <p class="lead">Открытый рецепт (Guo et al., arXiv:2501.12948) ценен не весами, а логикой
+  сборки: четыре стадии, каждая лечит болезнь соседней. Ниже — маршрут целиком; кликните узел,
+  чтобы подсветить пройденный путь и увидеть, что стадия решает и чем за это платят.</p>
+  <!-- сигнатурный трек rollout -->
+  <svg class="track" viewBox="0 0 320 44" role="img" aria-label="Трек rollout: пять узлов, активен первый">
+    <line x1="24" y1="22" x2="296" y2="22" stroke="#dcd7cc" stroke-width="3"/>
+    <circle cx="24"  cy="22" r="10" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="2"/>
+    <circle cx="92"  cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="160" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="228" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+    <circle cx="296" cy="22" r="10" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="2"/>
+  </svg>
+</header>
+
+<section class="card">
+  <h2>Логика одна: каждая стадия чинит предыдущую</h2>
+  <p>Если собрать рассуждающую модель «в лоб» — чистым RL без размеченных данных (ветка
+  R1-Zero) — способность появляется, но трассы нечитаемы. Если собрать «аккуратно» — через SFT
+  на человеческих CoT — формат идеальный, но модель не учится открывать новые стратегии.
+  Полный пайплайн R1 чередует эти режимы, и порядок стадий не произволен.</p>
+  <p class="note">Здесь нет оценок точности по стадиям: статья не публикует таких чисел, и
+  придумывать их незачем. Дальше — только назначение стадий и их цена по тексту статьи и лекции.</p>
+</section>
+
+<section class="widget" aria-labelledby="traceTitle">
+  <h2 id="traceTitle">Интерактив: трассировка маршрута</h2>
+  <p>Нажмите стадию — путь до неё подсветится, карточка стадии поднимется и выделится рамкой.
+  Пунктирная ветка слева — альтернативный маршрут R1-Zero, он идёт мимо первых двух стадий.</p>
+
+  <div class="trace">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Схема пайплайна: cold-start SFT, RL for reasoning, rejection sampling плюс SFT, финальный RL; пунктиром — ветка R1-Zero">
+      <!-- базовая линия -->
+      <line x1="70" y1="60" x2="650" y2="60" stroke="#dcd7cc" stroke-width="4"/>
+      <!-- пройденный путь (управляется JS) -->
+      <line id="pathMain" x1="70" y1="60" x2="70" y2="60" stroke="#1ab3b0" stroke-width="6" stroke-linecap="round"/>
+      <!-- ответвление R1-Zero -->
+      <path d="M70 60 C 70 118, 200 118, 300 118" fill="none" stroke="#dcd7cc" stroke-width="3" stroke-dasharray="7 6"/>
+      <path id="pathZero" d="M70 60 C 70 118, 200 118, 300 118" fill="none" stroke="#e8a33d" stroke-width="5"
+            stroke-dasharray="7 6" opacity="0"/>
+      <!-- узлы основной цепи -->
+      <g id="n1"><circle cx="70"  cy="60" r="15" fill="#1ab3b0" stroke="#1ab3b0" stroke-width="3"/></g>
+      <circle id="c2" cx="263" cy="60" r="15" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+      <circle id="c3" cx="456" cy="60" r="15" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+      <circle id="c4" cx="650" cy="60" r="15" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+      <!-- узел R1-Zero -->
+      <circle id="cz" cx="300" cy="118" r="13" fill="#f7f5f0" stroke="#dcd7cc" stroke-width="3"/>
+      <!-- подписи -->
+      <text x="70"  y="30" text-anchor="middle" font-size="15" font-family="system-ui,sans-serif" fill="#16213e">1 · cold-start</text>
+      <text x="263" y="30" text-anchor="middle" font-size="15" font-family="system-ui,sans-serif" fill="#16213e">2 · RL reasoning</text>
+      <text x="456" y="30" text-anchor="middle" font-size="15" font-family="system-ui,sans-serif" fill="#16213e">3 · RS + SFT</text>
+      <text x="650" y="30" text-anchor="middle" font-size="15" font-family="system-ui,sans-serif" fill="#16213e">4 · RL общий</text>
+      <text x="300" y="146" text-anchor="middle" font-size="14" font-family="system-ui,sans-serif" fill="#6b7280">R1-Zero: чистый RL, минуя 1–2</text>
+    </svg>
+  </div>
+
+  <div class="nodes" role="group" aria-label="Стадии пайплайна">
+    <button type="button" class="node-btn" data-stage="1" aria-pressed="true"><span class="idx">1</span>Cold-start SFT</button>
+    <button type="button" class="node-btn" data-stage="2" aria-pressed="false"><span class="idx">2</span>RL for reasoning</button>
+    <button type="button" class="node-btn" data-stage="3" aria-pressed="false"><span class="idx">3</span>Rejection sampling + SFT</button>
+    <button type="button" class="node-btn" data-stage="4" aria-pressed="false"><span class="idx">4</span>Финальный RL</button>
+    <button type="button" class="node-btn alt" data-stage="0" aria-pressed="false"><span class="idx">Z</span>Ветка R1-Zero (чистый RL без SFT)</button>
+  </div>
+
+  <div class="stage active" id="st1" data-stage="1">
+    <span class="tag">Стадия 1 · Cold-start SFT</span>
+    <h3>Небольшая порция «длинные размышления / чёткий формат»</h3>
+    <div class="solves"><b>Что решает.</b> Стабилизирует формат будущих трасс. Без стартового
+    шаблона RL стартует из политики, которая не умеет ни оборачивать рассуждение в разметку, ни
+    стабильно завершать ответ, и сигнал верификатора теряет большую часть полезной вариативности.</div>
+    <div class="pays"><b>Чем платит.</b> Зависимость от курированной выборки и риск «приучить»
+    модель к одному шаблону рассуждения. Позднейшие анализы формулируют это так: SFT необходим
+    как стабилизатор формата, без которого RL не запускается, но свою долю обобщения он не даёт.</div>
+  </div>
+
+  <div class="stage" id="st2" data-stage="2">
+    <span class="tag">Стадия 2 · RL for reasoning</span>
+    <h3>GRPO с rule-based наградами на проверяемых задачах</h3>
+    <div class="solves"><b>Что решает.</b> Собственно приобретение способности рассуждать:
+    математика, код, логика, ограничения формата — везде, где есть ground truth. Нейронную RM
+    авторы сознательно не ставят: при масштабном RL она сама становится объектом reward hacking,
+    а переобучение дорого. Критика тоже нет — GRPO берёт baseline из группы ответов.</div>
+    <div class="pays"><b>Чем платит.</b> Нуль-дисперсионные группы (вся группа верна или неверна)
+    сжигают rollout-бюджет; длина трасс растёт быстрее точности; награда за результат не
+    наказывает за лишние токены. Отсюда последующие инженерные правки семейства DAPO / Dr. GRPO.</div>
+  </div>
+
+  <div class="stage" id="st3" data-stage="3">
+    <span class="tag">Стадия 3 · Rejection sampling + SFT</span>
+    <h3>Инференс по десяткам тысяч смешанных промптов, фильтр, снова SFT</h3>
+    <div class="solves"><b>Что решает.</b> Возвращает читаемость. Отбираются трассы, где ответ
+    верен, язык согласован и длина в норме, и на них дообучается SFT — то есть модель учится у
+    самой себя, но только у своих удачных и аккуратных прогонов.</div>
+    <div class="pays"><b>Чем платит.</b> Цена инференса по всему корпусу промптов и смещение
+    отбора: в обучение попадают только те решения, которые модель уже умеет выдавать, поэтому
+    стадия укрепляет существующее распределение вместо расширения границы способностей.</div>
+  </div>
+
+  <div class="stage" id="st4" data-stage="4">
+    <span class="tag">Стадия 4 · Финальный RL по всем сценариям</span>
+    <h3>Reasoning + general tasks, включая награду за полезность и безопасность</h3>
+    <div class="solves"><b>Что решает.</b> Возвращает модель к жизни вне математических задач:
+    после трёх стадий она научилась рассуждать, но разучилась быть полезным ассистентом. Здесь
+    в петлю возвращаются сигналы полезности и безопасности по всем сценариям использования.</div>
+    <div class="pays"><b>Чем платит.</b> Смешивание разнородных наград в одном RL-цикле —
+    компромиссы между «рассуждать длинно и верно» и «отвечать коротко и полезно»; плюс
+    KL-удержание у reference-модели, ограничивающее величину допустимого сдвига политики.</div>
+  </div>
+
+  <div class="stage alt" id="st0" data-stage="0">
+    <span class="tag">Альтернативная ветка · R1-Zero</span>
+    <h3>DeepSeek-V3 Base + large-scale GRPO, никаких человеческих CoT</h3>
+    <div class="solves"><b>Что решает.</b> Показывает, что рассуждение можно вызвать одним RL:
+    награды только rule-based (верность финального ответа, тестируемость кода). Именно здесь в
+    логах наблюдали «aha moment» — модель внезапно начинала останавливаться, перепроверять себя
+    и возвращаться к ошибкам; авторы описывают самоорганизацию паттернов self-reflection и
+    verification. По данным статьи, pass@1 на AIME 2024 вырос с 15,6% до 71,0%, а с majority
+    voting — до 86,7%. Независимый анализ (arXiv:2503.20783) уточняет: часть этих паттернов
+    есть в base-модели до RL, поэтому корректная формулировка — RL обнаружил и закрепил то, что
+    уже присутствовало в предобучении.</div>
+    <div class="pays"><b>Чем платит.</b> Плохая читаемость трасс и <b>language mixing</b> —
+    смешение языков внутри одного ответа. Именно эти две проблемы и привели авторов к полному
+    четырёхстадийному пайплайну: стадии 1 и 3 существуют ради формата и единообразия языка.</div>
+  </div>
+
+  <div class="takeaway"><b>Что заметить.</b> Порядок стадий — это не «побольше обучения», а
+  чередование режимов: формат (SFT) → способность (RL) → снова формат (RS+SFT) → снова
+  поведение (RL). Практический стек остаётся гибридным именно потому, что каждая стадия лечит
+  болезнь соседней. Отдельный выход того же рецепта — дистилляция: SFT малых моделей на трассах
+  R1 переносит паттерны самопроверки вниз, начиная примерно с 1,5B параметров.</div>
+</section>
+
+<details>
+  <summary>Самопроверка: почему отказ от нейронной модели наград — это решение про устойчивость, а не про экономию?</summary>
+  <p>Экономия вторична (минус RM и минус критик в стеке). Первично — Goodhart: у обученной RM
+  есть обобщающаяся «ошибка вкуса», и постепенный сдвиг политики находит и усиливает её; у
+  детерминированного верификатора такой непрерывной поверхности для эксплуатации нет — он либо
+  принимает ответ, либо нет. Риск при этом не исчезает, а перемещается: политика начинает
+  эксплойтить дыры самого верификатора (подгонка под парсер, обход слабых тестов). Верификатор —
+  тоже модель мира, и она конечна.</p>
+</details>
+
+<h2>Разбор формул</h2>
+
+<details class="fblock">
+  <summary><b>Цели ORM vs PRM</b> — одна оценка на решение против оценки каждого шага</summary>
+  <pre>ORM:  P_correct(y | q)         — одна вероятность на всё решение y; цель: вердикт целому решению
+PRM:  P_step(s_t) для t = 1..T — вероятность корректности каждого шага; цель: вердикт каждому шагу
+Связка с поиском: P(решение) ≈ Π_{t=1..T} P_step(s_t)</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>y</code> — полное решение (цепочка из T шагов); <code>q</code> — промпт</li>
+    <li><code>s_t</code> — префикс решения до конца шага t; <code>T</code> — число шагов в решении</li>
+    <li><code>P_correct(y|q)</code> — скалярный скор ORM для всего решения; [0; 1]</li>
+    <li><code>P_step(s_t)</code> — скалярный скор PRM для шага t; [0; 1]</li>
+    <li><code>Π</code> — произведение пошаговых вероятностей (оценка вероятности решения через процесс)</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>ORM ставит одну оценку целому решению, PRM — каждому шагу; преимущества PRM — гранулярный
+  кредит и раннее отсечение ошибочных ветвей при поиске, цена — разметка (или MC-генерация меток,
+  Math-Shepherd). PRM800K существенно бьёт ORM на MATH (Lightman et al.). После прихода RLVR PRM
+  сместился из лосса обучения в test-time инфраструктуру (rerank/поиск) и в кандидаты плотного
+  сигнала для RL.</p>
+  <h4>Как читать</h4>
+  <p>ORM тренируется на финальных вердиктах (пара «решение → верно/неверно»), PRM — на пошаговых
+  метках; на инференсе PRM даёт плотный скор для beam/MCTS, ORM — только конец очереди для
+  best-of-N. Именно отказ от обеих моделей в пользу rule-based верификатора — содержательное
+  решение стадии 2 пайплайна R1.</p>
+  <h4>Границы применимости</h4>
+  <p>Произведение пошаговых вероятностей предполагает, что модель шагов хорошо калибрована и
+  ошибки шагов слабо скоррелированы — на практике error propagation нарушает обе предпосылки.
+  В RLVR-каноне от обеих моделей отказываются в пользу rule-based верификатора.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Считать PRM автоматически лучше: дороже разметка + зависимость от генератора шагов, а строгого доказательства преимущества в RLVR-режиме нет.</li>
+    <li>Использовать PRM-скор как награду без защиты от хакинга самого PRM (возврат к проблемам RM).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Difficulty filtering</b> — дисперсия бинарной награды Var(r) = p·(1 − p)</summary>
+  <pre>Var(r) = p·(1 − p)        — дисперсия бинарной награды задачи с success rate p
+Ожидаемое улучшение политики ограничено снизу дисперсией вероятностей успеха задач
+⟹ максимум нижней границы при p = 0,5 (задачи средней сложности); «balanced filtering» оптимален</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>p</code> — вероятность верного ответа модели на задачу (success rate), [0; 1]</li>
+    <li><code>r</code> — бинарная награда одного rollout (0/1); <code>Var(r)</code> — её дисперсия, [0; 0,25]</li>
+    <li><code>Var(r) = p(1−p)</code> — достигает максимума 0,25 при p = 0,5 и обращается в 0 при p→0 и p→1</li>
+    <li>«нижняя граница обучения» — теоретическая нижняя оценка ожидаемого улучшения политики, управляемая дисперсией наград</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Ожидаемое улучшение политики ограничено снизу дисперсией вероятностей успеха задач, поэтому
+  задачи средней сложности максимизируют нижнюю границу обучения, а «balanced filtering» —
+  оптимальная стратегия отбора. Промпты, которые модель решает всегда (p→1) или никогда (p→0),
+  дают нулевую дисперсию группы и нулевой градиент — десятки rollout выброшены. Пригодность
+  промпта динамична: «край обучения» сдвигается вверх вместе с моделью, поэтому фильтр должен быть
+  онлайн.</p>
+  <h4>Как читать</h4>
+  <p>1) оценить p каждой задачи несколькими rollout; 2) держать в батче задачи около среднего
+  уровня сложности, обновляя оценки по ходу тренировки; 3) не выбрасывать лёгкие задачи полностью —
+  в low-data режиме смесь сложностей даёт до 5× выигрыша выборки (Learning from Less, MLSys 2026).</p>
+  <h4>Границы применимости</h4>
+  <p>Ярлыки сложности нестабильны: оценка p горсткой rollout даёт значимый измерительный шум между
+  сидами, часть эффектов «unlearnable prompts» — артефакт измерения (arXiv:2609.40115). Оптимум
+  p = 0,5 относится к нижней границе, а не к любой реальной цели обучения; при нехватке данных
+  «лёгкие» задачи полезны для формата и стабильности.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Однократная офлайн-фильтрация датасета вместо онлайн (край уходит — датасет устаревает).</li>
+    <li>Оценка p по 2–3 rollout и жёсткое удаление «unlearnable» — шум убивает полезные задачи.</li>
+    <li>Выброс всех лёгких задач в low-data режиме.</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<details class="fblock">
+  <summary><b>Soft Overlong Punishment (DAPO)</b> — мягкий штраф за длину вместо шума обрезки</summary>
+  <pre>L_max — жёсткий лимит длины; L_cache — начало буферной зоны (L_cache &lt; L_max)
+R_len(y) = 0                       , если |y| ≤ L_cache
+R_len(y) = (L_max − |y|) / (L_max − L_cache) , если L_cache &lt; |y| ≤ L_max
+R_len(y) = −1                      , если |y| &gt; L_max   (ответ обрезан → штраф за неверный)
+Итоговая награда: R = R_verdict + R_len</pre>
+  <h4>Символы</h4>
+  <ul>
+    <li><code>|y|</code> — фактическая длина ответа в токенах</li>
+    <li><code>L_max</code> — жёсткий лимит генерации (обрезка), токенов</li>
+    <li><code>L_cache</code> — порог начала буферной зоны наказания, токенов</li>
+    <li><code>R_len(y)</code> — мягкий штраф за длину ∈ [−1; 0]; линейно убывает от 0 до −1 на участке [L_cache; L_max]</li>
+    <li><code>R_verdict</code> — вердикт верификатора (верно/неверно); <code>R</code> — итоговая награда ответа</li>
+  </ul>
+  <h4>Смысл</h4>
+  <p>Обрезка ответа лимитом — не сигнал «ответ неверный», а шум: модель начинает бояться длины
+  неправильно. Вместо бинарного штрафа за перенос вводится линейное наказание, начинающееся в
+  буферной зоне перед жёстким лимитом: чем ближе к L_max, тем сильнее штраф, и только полный
+  перенос даёт −1. Это ответ DAPO на болезнь стадии RL пайплайна R1 — рост длины трасс быстрее
+  роста точности.</p>
+  <h4>Как читать</h4>
+  <p>После вердикта верификатора добавить R_len(|y|) к награде до подсчёта групповых μ_G и σ_G;
+  форма «плато → косой спуск → плато» исключает разрыв градиента на границе лимита.</p>
+  <h4>Границы применимости</h4>
+  <p>Линейность — инженерная эвристика, не выведенный optimum; при очень разных эталонных длинах
+  задач единая пара (L_cache, L_max) искажает. Не заменяет явную цену токена (Kimi k1.5
+  BPE-ratio penalty, LCPO/L1) — это другой слой борьбы с overthinking.</p>
+  <h4>Типовые ошибки</h4>
+  <ul>
+    <li>Штрафовать только за перенос (ступенька) — тот самый шум, ради устранения которого техника введена.</li>
+    <li>Применять к уже нормированным Â вместо наград до групповой статистики (ломает μ_G/σ_G).</li>
+  </ul>
+  <h4>Числовой пример</h4>
+  <p>Нет верифицированного примера.</p>
+</details>
+
+<footer>
+  Курс «Обучение с подкреплением для LLM», раздел 4 (u4-r1 / u4-rlvr / u4-distill). Содержание
+  стадий и их цена — лекция 4.2–4.3 по Guo et al. arXiv:2501.12948, Shao et al. arXiv:2402.03300,
+  Liu et al. arXiv:2503.20783, Chu et al. arXiv:2501.17161. Оценок эффективности по отдельным
+  стадиям статья не приводит, поэтому на странице их нет.
+</footer>
+
+</main>
+<script>
+(function(){
+  "use strict";
+  var CX = {1:70, 2:263, 3:456, 4:650};
+  var btns = document.querySelectorAll(".node-btn"),
+      pathMain = document.getElementById("pathMain"),
+      pathZero = document.getElementById("pathZero"),
+      circles = [document.getElementById("c2"), document.getElementById("c3"), document.getElementById("c4")],
+      cz = document.getElementById("cz"),
+      stages = document.querySelectorAll(".stage");
+
+  function select(stage){
+    var i, s;
+    for (i = 0; i < btns.length; i++){
+      s = btns[i].getAttribute("data-stage");
+      btns[i].setAttribute("aria-pressed", s === String(stage) ? "true" : "false");
+    }
+    for (i = 0; i < stages.length; i++){
+      var st = parseInt(stages[i].getAttribute("data-stage"), 10);
+      if (stage === 0){
+        stages[i].classList.toggle("active", st === 0);
+      } else {
+        stages[i].classList.toggle("active", st !== 0 && st <= stage);
+      }
+    }
+    if (stage === 0){
+      pathMain.setAttribute("x2", "70");
+      pathZero.setAttribute("opacity", "1");
+      cz.setAttribute("fill", "#e8a33d"); cz.setAttribute("stroke", "#e8a33d");
+    } else {
+      pathMain.setAttribute("x2", String(CX[stage]));
+      pathZero.setAttribute("opacity", "0");
+      cz.setAttribute("fill", "#f7f5f0"); cz.setAttribute("stroke", "#dcd7cc");
+    }
+    for (i = 0; i < circles.length; i++){
+      var on = (stage !== 0) && (i + 2 <= stage);
+      circles[i].setAttribute("fill", on ? "#1ab3b0" : "#f7f5f0");
+      circles[i].setAttribute("stroke", on ? "#1ab3b0" : "#dcd7cc");
+    }
+  }
+  for (var b = 0; b < btns.length; b++){
+    (function(btn){
+      btn.addEventListener("click", function(){
+        select(parseInt(btn.getAttribute("data-stage"), 10));
+      });
+    })(btns[b]);
+  }
+  select(1);
+})();
+</script>
+</body>
+</html>
